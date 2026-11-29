@@ -223,6 +223,16 @@ table.prog th{ color:var(--ink-soft); font-size:.8rem; text-transform:uppercase;
 .opt:disabled{ cursor:default; }
 .multi .opt.chosen:not(.good):not(.wrong){ --fill:var(--tq-soft); }
 .opt.missed{ border:2px dashed var(--ok) !important; }
+.bank{ display:flex; flex-wrap:wrap; gap:.35rem; align-items:center; margin:.2rem 0 .7rem; font-size:.9rem; color:var(--ink-soft); }
+.bank .chip{ padding:.15rem .6rem; border-radius:999px; background:var(--or-soft); color:var(--ink); font-weight:700; }
+.cloze{ line-height:2.3; }
+.cloze .inp{ width:9.5rem; padding:.25rem .45rem; }
+.match{ display:flex; flex-direction:column; gap:.45rem; margin:.3rem 0 .6rem; }
+.mrow{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:.6rem; align-items:center; }
+.mleft{ font-weight:700; }
+.msel{ width:100% !important; font-size:.92rem; font-weight:600; }
+@media (max-width:560px){ .mrow{ grid-template-columns:minmax(0,1fr); gap:.2rem; } }
+.th-row{ display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.4rem; }
 
 </style>
 </head><body>
@@ -281,6 +291,7 @@ const pn = n => n<0 ? `(${mn(n)})` : mn(n);                    /* negatief getal
 const dec = (x, k=4) => { let s = (Math.round(x*10**k)/10**k).toFixed(k).replace(/\.?0+$/,''); if(s==='-0') s='0'; return s.replace('-', '−').replace('.', ','); };
 const pdec = x => x<0 ? `(${dec(x)})` : dec(x);
 const nrm = s => String(s).replace(/\s+/g,'').replace(/[−–—]/g,'-');
+const wnorm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[−–—]/g,'-').replace(/[°.]/g,'').replace(/\s+/g,' ').trim();
 function parseNum(s){ const t = nrm(s).replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; }
 
 /* ---- breuken ---- */
@@ -399,6 +410,41 @@ function renderQ(box, q, onDone){
       if(finished) return; const ok = b.dataset.val === String(q.ans);
       b.classList.add(ok?'good':'wrong'); if(!ok) btns.forEach(x => { if(x.dataset.val===String(q.ans)) x.classList.add('good'); });
       btns.forEach(x => x.disabled = true); finish(ok); }));
+  } else if(q.type==='cloze'){
+    /* woorden invullen: q.text met [[0]], [[1]] …; q.ans = [[aanvaarde antwoorden], …]; q.bank = woordenlijst */
+    if(q.bank) box.append(el('div','bank', '<span>Kies uit:</span> ' + q.bank.map(w => `<span class="chip">${w}</span>`).join('')));
+    const row = el('div','q-text block cloze', fillInputs(q.text, 'cl', null)); box.append(row);
+    const inputs = [...row.querySelectorAll('.inp')].sort((a,b) => a.dataset.f - b.dataset.f);
+    const act = el('div','q-act'), btn = el('button','btn','Controleer'); btn.type='button'; act.append(btn); box.append(act, fb, sol);
+    inputs.forEach(inp => { inp.addEventListener('input', () => inp.classList.remove('ok','bad')); inp.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); run(); } }); });
+    setTimeout(() => { try{ inputs[0].focus({preventScroll:true}); }catch(e){} }, 50);
+    function run(){
+      if(finished) return;
+      if(inputs.some(i => i.value.trim()==='')){ fb.className='fb info'; fb.textContent='Vul eerst alle vakjes in.'; return; }
+      const res = inputs.map((inp,i) => q.ans[i].some(a => wnorm(a)===wnorm(inp.value)));
+      inputs.forEach((inp,i) => { inp.classList.add(res[i]?'ok':'bad'); inp.readOnly = true; });
+      const all = res.every(Boolean);
+      if(!all) q.sol = `Juist: ${q.text.replace(/\[\[(\d+)(?::\w+)?\]\]/g, (m,i) => `<b>${q.ans[+i][0]}</b>`)}` + (q.sol ? `<br>${q.sol}` : '');
+      sol.innerHTML = q.sol || ''; btn.hidden = true; finish(all);
+    }
+    btn.addEventListener('click', run);
+  } else if(q.type==='match'){
+    /* verbindingsvraag: q.pairs = [[links, rechts], …], q.extra = extra (foute) keuzes rechts */
+    const rights = shuffle([...new Set([...q.pairs.map(p => p[1]), ...(q.extra||[])])]);
+    const tbl = el('div','match'); box.append(tbl);
+    const sels = q.pairs.map(([l,r], i) => { const rw = el('div','mrow'); rw.append(el('div','mleft', l));
+      const s = el('select','inp msel'); s.innerHTML = `<option value="">– kies –</option>` + rights.map((x,k) => `<option value="${k}">${x.replace(/<[^>]+>/g,'')}</option>`).join('');
+      s.setAttribute('aria-label', 'keuze bij ' + l.replace(/<[^>]+>/g,'')); rw.append(s); tbl.append(rw); s.addEventListener('change', () => s.classList.remove('ok','bad')); return s; });
+    const act = el('div','q-act'), btn = el('button','btn','Controleer'); btn.type='button'; act.append(btn); box.append(act, fb, sol);
+    btn.addEventListener('click', () => {
+      if(finished) return;
+      if(sels.some(s => s.value==='')){ fb.className='fb info'; fb.textContent='Maak eerst bij elke regel een keuze.'; return; }
+      const res = sels.map((s,i) => rights[+s.value] === q.pairs[i][1]);
+      sels.forEach((s,i) => { s.classList.add(res[i]?'ok':'bad'); s.disabled = true; });
+      const all = res.every(Boolean);
+      if(!all){ q.sol = '<b>Juist:</b><br>' + q.pairs.map(([l,r]) => `${l} → ${r}`).join('<br>') + (q.sol ? `<br>${q.sol}` : ''); sol.innerHTML = q.sol; }
+      btn.hidden = true; finish(all);
+    });
   } else if(q.type==='multi'){
     box.append(el('p','muted','Duid alle juiste antwoorden aan en klik dan op Controleer.'));
     const wrap = el('div','choices multi'); box.append(wrap);
@@ -893,6 +939,185 @@ function boxSVG(l, b, h){
   return `<svg class="fig" viewBox="0 0 220 170" width="230" role="img" aria-label="balk">${s}</svg>`;
 }
 
+/* ===================== THEORIE ===================== */
+/* Korte notatie per vraag:
+   {c:'tekst met [[0]] [[1]]', a:['woord','alt1|alt2'], x:['extra woorden voor de woordenlijst'], h:'inleiding'}   woorden invullen
+   {k:'vraag', o:['optie', …], a:index, s:'uitleg'}                                                            één keuze
+   {mu:'vraag', o:[…], a:[indexen], s:'uitleg'}                                                                meerdere keuzes
+   {w:'uitspraak', a:true|false, s:'uitleg'}                                                                  waar / niet waar
+   {m:'vraag', p:[[links, rechts], …], x:['extra keuzes rechts']}                                             verbinden            */
+const THEORY = {};
+function prepT(it){
+  if(it.c) return {type:'cloze', html:it.h || 'Vul de ontbrekende woorden in.', text:it.c.replace(/\[\[(\d+)\]\]/g, '[[$1:md]]'), ans:it.a.map(v => String(v).split('|')),
+    bank: it.nobank ? null : shuffle([...it.a.map(v => String(v).split('|')[0]), ...(it.x||[])]), sol:it.s || '', fig:it.fig};
+  if(it.k){ const o = shuffle(it.o.map((t,i) => [String(i), t])); return {type:'choice', html:it.k, opts: it.keep ? it.o.map((t,i)=>[String(i),t]) : o, ans:String(it.a), sol:it.s || '', fig:it.fig}; }
+  if(it.mu) return {type:'multi', html:it.mu, opts:shuffle(it.o.map((t,i) => [String(i), t])), answers:it.a.map(String), sol:it.s || '', fig:it.fig};
+  if(it.w) return {type:'choice', html:`Waar of niet waar? <span class="stmt">${it.w}</span>`, opts:[['w','Waar'],['n','Niet waar']], ans: it.a ? 'w' : 'n', sol:it.s || '', fig:it.fig};
+  if(it.m) return {type:'match', html:it.m, pairs:it.p, extra:it.x || [], sol:it.s || '', fig:it.fig};
+}
+function topic(mod, key, name, ref, tip, items){
+  const id = `t_${mod}_${key}`; let recent = [];
+  SKILLS[id] = {name, ref, tip, theory:true, gen(){ const free = items.map((_,i)=>i).filter(i => !recent.includes(i)); const k = pick(free.length ? free : items.map((_,i)=>i));
+    recent.push(k); if(recent.length > items.length-1) recent.shift(); return prepT(items[k]); }};
+  (THEORY[mod] = THEORY[mod] || []).push(id);
+  return id;
+}
+
+/* ---------- Diagnostische module ---------- */
+topic('diag','taal','Wiskundetaal: symbolen en verzamelingen','Diagnostische module · 1 Wiskundetaal','∈ is element van, ⊂ is deelverzameling van, ⇒ is als … dan. ℤ⁺, ℤ⁻, ℚ⁺ en ℚ⁻ bevatten 0.',[
+  {m:'Verbind elk symbool met de juiste betekenis.', p:[['∈','… is een element van …'],['∉','… is geen element van …'],['⊂','… is een deelverzameling van …'],['⊄','… is geen deelverzameling van …'],['⇒','als … dan …']]},
+  {c:'ℕ₀ is de verzameling van de natuurlijke getallen [[0]] 0. ℤ⁻ is de verzameling van de negatieve gehele getallen [[1]] 0.', a:['zonder','met'], x:['plus','min']},
+  {k:'Welke verzameling bevat <b>alle breuken, kommagetallen en gehele getallen</b>?', o:['ℚ','ℤ','ℕ','ℕ₀'], a:0, s:'ℚ is de verzameling van de rationale getallen.'},
+  {w:'Elk geheel getal is ook een rationaal getal.', a:true, s:'ℤ ⊂ ℚ.'},
+  {w:'0 is een element van ℤ⁺.', a:true, s:'ℤ⁺ bevat 0.'},
+  {c:'Om aan te tonen dat uitspraak II niet volgt uit uitspraak I, is één [[0]] genoeg.', a:['tegenvoorbeeld'], x:['voorbeeld','bewijs','implicatie']},
+  {k:'Wat betekent <b>a ⫽ b</b>?', o:['a is evenwijdig met b','a staat loodrecht op b','a is gelijk aan b','a deelt b'], a:0}]);
+topic('diag','coord','Coördinaten','Diagnostische module · 2 Coördinaten','Eerst x (horizontale as), dan y (verticale as). De oorsprong is (0, 0).',[
+  {c:'In de coördinaat (3, −2) is 3 het [[0]] coördinaatgetal (x) en −2 het [[1]] coördinaatgetal (y).', a:['eerste','tweede'], x:['derde','laatste']},
+  {c:'Het snijpunt van de x-as en de y-as noemen we de [[0]].', a:['oorsprong'], x:['oppervlakte','as','middelpunt']},
+  {m:'In welk kwadrant ligt een punt met deze tekens?', p:[['(+, +)','eerste kwadrant'],['(−, +)','tweede kwadrant'],['(−, −)','derde kwadrant'],['(+, −)','vierde kwadrant']]},
+  {k:'Waar ligt het punt (0, −4)?', o:['op de y-as','op de x-as','in het vierde kwadrant','in het derde kwadrant'], a:0, s:'x = 0, dus het punt ligt op de y-as.'},
+  {c:'De horizontale as is de [[0]]-as, de verticale as is de [[1]]-as.', a:['x','y'], x:['z']}]);
+topic('diag','tekens','Rekenregels voor gehele getallen','Diagnostische module · 3 en 4','Zelfde tekens: +, verschillende tekens: −. Aftrekken is het tegengestelde optellen.',[
+  {c:'Het product van twee getallen met hetzelfde teken is [[0]]. Het product van twee getallen met een verschillend teken is [[1]].', a:['positief','negatief'], x:['nul']},
+  {c:'Een getal aftrekken is hetzelfde als het [[0]] van dat getal optellen.', a:['tegengestelde'], x:['omgekeerde','kwadraat','dubbel']},
+  {m:'Hoe heten de getallen in elke bewerking?', p:[['som','termen'],['verschil','aftrektal en aftrekker'],['product','factoren'],['quotiënt','deeltal en deler']], x:['grondtal en exponent']},
+  {k:'Een product heeft 3 negatieve factoren en geen factor 0. Het product is …', o:['negatief','positief','nul','dat kun je niet weten'], a:0, s:'Een oneven aantal negatieve factoren geeft een negatief product.'},
+  {w:'Als een van de factoren 0 is, dan is het product 0.', a:true}]);
+topic('diag','breuk','Rekenen met breuken','Diagnostische module · 5 en 6','Optellen: eerst gelijke noemer. Delen door een breuk: vermenigvuldigen met het omgekeerde.',[
+  {c:'Om breuken op te tellen, zet je ze eerst op [[0]] noemer. Daarna tel je de [[1]] op en behoud je de noemer.', a:['gelijke|dezelfde','tellers'], x:['noemers','grootste']},
+  {c:'Delen door een breuk is vermenigvuldigen met het [[0]] van die breuk.', a:['omgekeerde'], x:['tegengestelde','dubbel','kwadraat']},
+  {k:`Wat is het omgekeerde van ${fr(-3,4)}?`, o:[`−${fr(4,3)}`, fr(4,3), fr(3,4), `−${fr(3,4)}`], a:0, s:'Teller en noemer wisselen van plaats, het teken blijft.'},
+  {c:'Om twee breuken te vermenigvuldigen, vermenigvuldig je de tellers met elkaar en de [[0]] met elkaar.', a:['noemers'], x:['tellers','termen']},
+  {w:`${fr(6,8)} is een onvereenvoudigbare breuk.`, a:false, s:`${fr(6,8)} = ${fr(3,4)}: teller en noemer zijn allebei deelbaar door 2.`}]);
+topic('diag','macht','Machten en vierkantswortels','Diagnostische module · 7','In aⁿ is a het grondtal en n de exponent. (−3)² = 9, −3² = −9.',[
+  {c:'In 5³ noemen we 5 het [[0]] en 3 de [[1]].', a:['grondtal','exponent'], x:['product','factor']},
+  {m:'Verbind elke uitdrukking met haar waarde.', p:[['(−3)²','9'],['−3²','−9'],['(−2)³','−8'],['5⁰','1'],['7¹','7']], x:['0','−1']},
+  {c:'Een negatief getal tot een even macht is [[0]]. Een negatief getal tot een oneven macht is [[1]].', a:['positief','negatief'], x:['nul']},
+  {k:'Waarom is √49 = 7?', o:['omdat 7² = 49','omdat 49 : 7 = 7 en 7 · 2 = 14','omdat 7 · 7 · 7 = 49','omdat 49 − 7 = 42'], a:0},
+  {w:'De vierkantswortel van −16 bestaat niet in ℚ.', a:true, s:'Geen enkel getal in het kwadraat is negatief.'}]);
+topic('diag','volg','Volgorde van bewerkingen','Diagnostische module · 8','Haakjes → machten en wortels → maal en gedeeld door → plus en min.',[
+  {m:'In welke volgorde voer je de bewerkingen uit?', p:[['haakjes','eerst'],['machten en vierkantswortels','als tweede'],['vermenigvuldigen en delen','als derde'],['optellen en aftrekken','als laatste']]},
+  {c:'Vermenigvuldigen en delen voer je uit van [[0]] naar [[1]].', a:['links','rechts'], x:['boven','onder']},
+  {k:'Wat reken je eerst uit in −4 + 24 : (−8)?', o:['24 : (−8)','−4 + 24','−4 + (−8)','alles van links naar rechts'], a:0, s:'Delen gaat voor optellen.'},
+  {k:'Wat reken je eerst uit in 9 − 3 · 2²?', o:['2²','9 − 3','3 · 2','9 − 3 · 2'], a:0, s:'Machten gaan voor vermenigvuldigen en aftrekken.'}]);
+
+/* ---------- M01 ---------- */
+topic('m01','begrip','Begrippen bij transformaties','M01 · 1 Transformaties van het vlak','Dekpunt: punt met zichzelf als beeld. Congruent: zelfde vorm en grootte.',[
+  {c:'Een transformatie van het vlak beeldt elk punt uit dat vlak af op [[0]] één punt in dat vlak.', a:['juist|precies'], x:['minstens','hoogstens']},
+  {c:'Een punt dat zichzelf als beeld heeft, noemen we een [[0]].', a:['dekpunt'], x:['middelpunt','snijpunt','beeldpunt']},
+  {c:'Twee vlakke figuren die dezelfde vorm en dezelfde grootte hebben, noemen we [[0]] figuren.', a:['congruente'], x:['gelijkvormige','evenwijdige','symmetrische']},
+  {c:'Een vector bepaalt de richting, de [[0]] en de [[1]] van een translatie. Een ander woord voor translatie is [[2]].', a:['zin','grootte','verschuiving'], x:['draaiing','kleur']},
+  {c:'De vectoren XY en YX hebben een andere zin. We noemen ze [[0]] vectoren.', a:['tegengestelde'], x:['gelijke','omgekeerde','evenwijdige']},
+  {c:'Spiegelen om een punt O is hetzelfde als roteren rond O over [[0]]°. We noemen dit ook een [[1]].', a:['180','puntspiegeling'], x:['90','360','translatie']}]);
+topic('m01','notatie','Notaties en de afspraak over de draaizin','M01 · 1.1–1.4','r(O, 60°): tegenwijzerzin. r(O, −60°): wijzerzin.',[
+  {m:'Verbind elke notatie met de juiste transformatie.', p:[['s<sub>a</sub>','spiegeling om de as a'],['t<sub>XY</sub>','translatie over de vector XY'],['r(O, α)','rotatie rond O over de hoek α'],['s<sub>O</sub>','spiegeling om het punt O']]},
+  {c:'r(O, 60°) is een rotatie in [[0]]. r(O, −60°) is een rotatie in [[1]].', a:['tegenwijzerzin','wijzerzin'], x:['spiegelzin']},
+  {k:'Welke rotatie geeft hetzelfde beeld als r(O, −210°)?', o:['r(O, 150°)','r(O, 210°)','r(O, −150°)','r(O, 30°)'], a:0, s:'210° wijzerzin + 150° tegenwijzerzin = een volledige draai.'}]);
+topic('m01','eig','Eigenschappen van transformaties','M01 · 2.2 Eigenschappen','Isometrieën bewaren lengte, hoekgrootte, evenwijdigheid en collineariteit.',[
+  {c:'Spiegelingen, translaties en rotaties behouden afstanden en hoekgroottes. Zo\'n transformatie noemen we een [[0]].', a:['isometrie'], x:['homothetie','projectie']},
+  {c:'Als drie punten [[0]] zijn, dan zijn hun beeldpunten door een rotatie ook collineair.', a:['collineair'], x:['congruent','evenwijdig']},
+  {c:'Het beeld van een rechte door een translatie of een spiegeling om een punt is een rechte die [[0]] is met de oorspronkelijke rechte.', a:['evenwijdig'], x:['loodrecht','congruent']},
+  {mu:'Wat blijft behouden bij een spiegeling om een as?', o:['de lengte van een lijnstuk','de grootte van een hoek','de evenwijdigheid','de oppervlakte','de oriëntatie'], a:[0,1,2,3], s:'Alles behalve de oriëntatie: de figuur wordt omgeklapt.'},
+  {k:'Welke transformatie is <b>geen</b> isometrie?', o:['een homothetie','een translatie','een rotatie','een puntspiegeling'], a:0, s:'Een homothetie vergroot of verkleint de figuur.'}]);
+topic('m01','sym','Symmetrie','M01 · 3 Symmetrie','Symmetrieas: figuur is haar eigen beeld bij spiegeling om die as. Symmetriemiddelpunt: idem bij spiegeling om dat punt.',[
+  {c:'Een vlakke figuur is spiegelsymmetrisch om een as als ze [[0]] als beeld heeft bij spiegeling om die as. Die as noemen we een [[1]].', a:['zichzelf','symmetrieas'], x:['symmetriemiddelpunt','spiegelbeeld']},
+  {c:'Een vlakke figuur die zichzelf als beeld heeft bij spiegeling om een punt, noemen we [[0]]. Dat punt heet het [[1]].', a:['puntsymmetrisch','symmetriemiddelpunt'], x:['lijnsymmetrisch','dekpunt']},
+  {c:'Bij een parallellogram is het symmetriemiddelpunt het snijpunt van de [[0]].', a:['diagonalen'], x:['zijden','hoogtelijnen','middelloodlijnen']},
+  {c:'Een ruimtefiguur is spiegelsymmetrisch om een [[0]] als ze zichzelf als beeld heeft bij spiegeling om dat vlak. In een kubus en een balk is het snijpunt van de [[1]] het symmetriemiddelpunt.', a:['vlak','ruimtediagonalen'], x:['as','zijvlakken']},
+  {m:'Hoeveel symmetrieassen heeft elke figuur?', p:[['ongelijkbenige driehoek','0'],['gelijkbenige driehoek','1'],['rechthoek','2'],['gelijkzijdige driehoek','3'],['vierkant','4']], x:['6']},
+  {c:'De symmetrieas van een gelijkbenige driehoek is de [[0]] uit de top.', a:['hoogtelijn|zwaartelijn|bissectrice'], x:['basis','diagonaal']}]);
+
+/* ---------- M02 ---------- */
+topic('m02','eenterm','Eentermen en veeltermen','M02 · 1.2–1.5','Eenterm: product van coëfficiënt en letterfactoren. Veelterm: som van eentermen.',[
+  {c:'Een eenterm is een [[0]] van een coëfficiënt en letterfactoren met positieve exponenten.', a:['product'], x:['som','verschil','quotiënt']},
+  {c:'Gelijksoortige eentermen zijn eentermen die hetzelfde [[0]] hebben.', a:['lettergedeelte'], x:['coëfficiënt','teken','getal']},
+  {c:'Een veelterm is een [[0]] van eentermen.', a:['som'], x:['product','quotiënt']},
+  {c:'De graad van een veelterm in één letter is de [[0]] exponent waarmee die letter in de [[1]] veelterm voorkomt.', a:['grootste','herleide'], x:['kleinste','eerste']},
+  {m:'Verbind de eenterm −7ab² met de juiste delen.', p:[['coëfficiënt','−7'],['lettergedeelte','ab²'],['graad in b','2'],['graad in a','1']], x:['7','−7a']},
+  {mu:'Welke eentermen zijn gelijksoortig met 3x²?', o:['−x²','0,5x²','3x','x³','2x²y'], a:[0,1], s:'Ze moeten precies hetzelfde lettergedeelte x² hebben.'},
+  {k:'Wat is de graad in n van 4n − 7 + 2n³?', o:['3','1','2','4'], a:0}]);
+topic('m02','herleid','Herleiden en bewerkingen met veeltermen','M02 · 2, 4 en 5','Enkel gelijksoortige eentermen kun je samentellen. Aftrekken = de tegengestelde veelterm optellen.',[
+  {c:'Enkel [[0]] eentermen kun je herleiden tot één eenterm.', a:['gelijksoortige'], x:['tegengestelde','positieve']},
+  {c:'Twee veeltermen tel je zo op: je laat de [[0]] weg en je telt de gelijksoortige eentermen bij elkaar op.', a:['haakjes'], x:['coëfficiënten','exponenten']},
+  {c:'Een veelterm aftrekken is hetzelfde als de [[0]] veelterm optellen.', a:['tegengestelde'], x:['omgekeerde','herleide']},
+  {k:'Waarom kun je 9p + 2q niet herleiden?', o:['de eentermen zijn niet gelijksoortig','de coëfficiënten zijn verschillend','er staat een plusteken','9 en 2 zijn geen delers van elkaar'], a:0},
+  {k:'Wat is 3x · (x − 5)?', o:['3x² − 15x','3x² − 5','3x − 15x','4x − 5'], a:0, s:'Distributiviteit: 3x · x + 3x · (−5).'}]);
+topic('m02','eig','Eigenschappen in symbolen','M02 · 1.1 en 5','Commutatief: wisselen. Associatief: schakelen. Distributief: a · (b + c) = a · b + a · c.',[
+  {m:'Welke eigenschap staat er in symbolen?', p:[['a + b = b + a','commutativiteit (wisselen)'],['(a · b) · c = a · (b · c)','associativiteit (schakelen)'],['a · (b + c) = a · b + a · c','distributiviteit']], x:['getalwaarde']},
+  {c:'Het symbool ∀ is een [[0]]. Je leest het als "voor [[1]]".', a:['kwantor','alle'], x:['element','sommige']},
+  {c:'Het vermenigvuldigen is [[0]] ten opzichte van de optelling: 4 · (2x + 3) = 8x + 12.', a:['distributief'], x:['commutatief','associatief']},
+  {c:'De getalwaarde van een veelterm bereken je door de letter te [[0]] door een getal en dan uit te rekenen.', a:['vervangen'], x:['vermenigvuldigen','delen']},
+  {k:'Wat is de getalwaarde van −3x² voor x = −2?', o:['−12','12','36','−36'], a:0, s:'−3 · (−2)² = −3 · 4 = −12.'}]);
+
+/* ---------- M03 ---------- */
+topic('m03','paren','Hoekenparen: definities','M03 · 1 t.e.m. 3','Complementair: samen 90°. Supplementair: samen 180°. Nevenhoeken: aanliggend én supplementair.',[
+  {c:'Complementaire hoeken zijn twee hoeken waarvan de som [[0]] is. Supplementaire hoeken zijn twee hoeken waarvan de som [[1]] is.', a:['90°|90','180°|180'], x:['360°','45°']},
+  {c:'Overstaande hoeken zijn twee hoeken waarvan de benen in elkaars [[0]] liggen.', a:['verlengde'], x:['midden','buurt']},
+  {c:'Aanliggende hoeken zijn twee hoeken met een [[0]] been en waarvan het andere been gelegen is aan [[1]] van dat gemeenschappelijk been.', a:['gemeenschappelijk','weerszijden'], x:['evenwijdig','dezelfde kant']},
+  {c:'Nevenhoeken zijn twee hoeken die [[0]] en [[1]] zijn.', a:['aanliggend','supplementair'], x:['overstaand','complementair']},
+  {m:'Verbind elk hoekenpaar met de juiste beschrijving.', p:[['complementaire hoeken','som is 90°'],['supplementaire hoeken','som is 180°'],['overstaande hoeken','benen in elkaars verlengde'],['nevenhoeken','aanliggend en supplementair']], x:['som is 360°']},
+  {c:'Eigenschap: overstaande hoeken zijn [[0]].', a:['even groot|gelijk'], x:['supplementair','complementair']},
+  {k:'Het complement van 35° is …', o:['55°','145°','65°','325°'], a:0, s:'90° − 35° = 55°.'}]);
+const PARFIG = (()=>{ /* twee evenwijdigen a en b, snijlijn c, hoeken genummerd 1 t.e.m. 4 (1 rechtsboven, tegen de klok in: 4 linksboven) */
+  const P=[150,60], Q=[110,140], s=`<line class="ra" x1="10" y1="60" x2="290" y2="60"/><line class="ra" x1="10" y1="140" x2="290" y2="140"/><line class="ra" x1="180" y1="0" x2="80" y2="200"/>`;
+  const lab=(p,t,dx,dy)=>`<text class="labs" x="${p[0]+dx}" y="${p[1]+dy}" text-anchor="middle">${t}</text>`;
+  const nums=p=>lab(p,'1',16,-6)+lab(p,'2',8,16)+lab(p,'3',-16,14)+lab(p,'4',-8,-6);
+  return `<svg class="fig" viewBox="0 0 300 200" width="300" role="img" aria-label="twee evenwijdige rechten a en b gesneden door c">${s}${nums(P)}${nums(Q)}<circle class="pt" cx="150" cy="60" r="3"/><circle class="pt" cx="110" cy="140" r="3"/>${lab(P,'P',22,10).replace('labs','lab')}${lab(Q,'Q',-22,-6).replace('labs','lab')}<text class="lab" x="280" y="52" font-style="italic">a</text><text class="lab" x="280" y="132" font-style="italic">b</text><text class="lab" x="186" y="14" font-style="italic">c</text></svg>`; })();
+const PARNAMES = [['P̂<sub>1</sub> en Q̂<sub>1</sub>','overeenkomstige hoeken'],['P̂<sub>2</sub> en Q̂<sub>2</sub>','overeenkomstige hoeken'],['P̂<sub>3</sub> en Q̂<sub>1</sub>','verwisselende binnenhoeken'],['P̂<sub>2</sub> en Q̂<sub>4</sub>','verwisselende binnenhoeken'],
+  ['P̂<sub>2</sub> en Q̂<sub>1</sub>','binnenhoeken aan dezelfde kant van de snijlijn'],['P̂<sub>3</sub> en Q̂<sub>4</sub>','binnenhoeken aan dezelfde kant van de snijlijn'],['P̂<sub>1</sub> en Q̂<sub>3</sub>','verwisselende buitenhoeken'],['P̂<sub>4</sub> en Q̂<sub>2</sub>','verwisselende buitenhoeken'],
+  ['P̂<sub>1</sub> en Q̂<sub>2</sub>','buitenhoeken aan dezelfde kant van de snijlijn'],['P̂<sub>4</sub> en Q̂<sub>3</sub>','buitenhoeken aan dezelfde kant van de snijlijn']];
+const PARALL = ['overeenkomstige hoeken','verwisselende binnenhoeken','binnenhoeken aan dezelfde kant van de snijlijn','verwisselende buitenhoeken','buitenhoeken aan dezelfde kant van de snijlijn'];
+topic('m03','evw','Hoeken bij twee evenwijdigen en een snijlijn','M03 · 4 Hoeken bij twee evenwijdigen en een snijlijn','Overeenkomstige, verwisselende binnen- en verwisselende buitenhoeken zijn even groot. Binnen- of buitenhoeken aan dezelfde kant zijn supplementair.',[
+  ...PARNAMES.map(([pr, nm]) => ({k:`a ⫽ b. Hoe noem je ${pr}?`, fig:PARFIG, o:PARALL, a:PARALL.indexOf(nm), keep:true})),
+  {m:'Vul de eigenschap aan: als twee evenwijdige rechten gesneden worden door een derde rechte, dan zijn elke twee …', p:[['overeenkomstige hoeken','even groot'],['verwisselende binnenhoeken','even groot'],['binnenhoeken aan dezelfde kant van de snijlijn','supplementair'],['verwisselende buitenhoeken','even groot'],['buitenhoeken aan dezelfde kant van de snijlijn','supplementair']], x:['complementair']},
+  {c:'Als twee evenwijdige rechten gesneden worden door een derde rechte, dan zijn elke twee verwisselende binnenhoeken [[0]].', a:['even groot|gelijk'], x:['supplementair','complementair']},
+  {c:'Als twee evenwijdige rechten gesneden worden door een derde rechte, dan zijn elke twee binnenhoeken aan dezelfde kant van de snijlijn [[0]].', a:['supplementair'], x:['even groot','complementair']},
+  {c:'Omgekeerde eigenschap: als twee overeenkomstige hoeken, bepaald door twee rechten en een snijlijn, [[0]] zijn, dan zijn de twee rechten [[1]].', a:['even groot|gelijk','evenwijdig'], x:['supplementair','loodrecht']}]);
+topic('m03','som','Som van de hoeken in een driehoek','M03 · 5 Som van de hoeken in een driehoek','De som van de hoeken in een driehoek is 180°.',[
+  {c:'Eigenschap: de som van de hoeken in een driehoek is [[0]].', a:['180°|180'], x:['90°','360°']},
+  {k:'In een driehoek is α = 50° en β = 70°. Hoe groot is γ?', o:['60°','120°','70°','40°'], a:0, s:'180° − 50° − 70° = 60°.'},
+  {w:'Een driehoek kan twee stompe hoeken hebben.', a:false, s:'Twee stompe hoeken zijn samen al meer dan 180°.'}]);
+
+/* ---------- M04 ---------- */
+topic('m04','def','Machten: definities','M04 · 1 Machten met een gehele exponent','a¹ = a, a⁰ = 1 (a ≠ 0), a⁻ᵐ = 1/aᵐ.',[
+  {c:'aⁿ = a · a · a · … · a met n [[0]] (n > 1). Daarbij is a het [[1]] en n de [[2]].', a:['factoren','grondtal','exponent'], x:['termen','product']},
+  {m:'Verbind elke macht met wat ze betekent (a ≠ 0).', p:[['a¹','a'],['a⁰','1'],['a⁻¹','1/a'],['a⁻²','1/a²']], x:['0','−a²']},
+  {k:'Waaraan is a⁻ᵐ gelijk (a ≠ 0)?', o:['1/aᵐ','−aᵐ','a/m','−a · m'], a:0},
+  {k:`Waaraan is (${fr('a','b')})⁻ᵐ gelijk (a ≠ 0, b ≠ 0)?`, o:[`(${fr('b','a')})ᵐ`, `−(${fr('a','b')})ᵐ`, `${fr('a','b')} · (−m)`, `(${fr('a','b')})ᵐ`], a:0, s:'Een breuk tot een negatieve macht: omkeren en de exponent positief maken.'},
+  {w:'(−5)⁰ = −1', a:false, s:'Elk getal (≠ 0) tot de macht 0 is 1.'}]);
+topic('m04','regels','Rekenregels voor machten','M04 · 2 t.e.m. 5','Vermenigvuldigen: exponenten optellen. Delen: aftrekken. Macht van een macht: vermenigvuldigen.',[
+  {c:'Om machten met eenzelfde grondtal te vermenigvuldigen, behoud je het [[0]] en tel je de exponenten bij elkaar [[1]].', a:['grondtal','op'], x:['af','exponent']},
+  {c:'Om machten met eenzelfde grondtal te delen, behoud je het grondtal en [[0]] je de exponenten van elkaar af.', a:['trek'], x:['tel','vermenigvuldig','deel']},
+  {c:'Om een macht van een macht te bepalen, behoud je het grondtal en [[0]] je de exponenten met elkaar.', a:['vermenigvuldig'], x:['tel','trek','deel']},
+  {c:'Om een product tot een macht te verheffen, verhef je elke [[0]] van dat product tot die macht.', a:['factor'], x:['term','exponent']},
+  {c:'Om een breuk tot een macht te verheffen, verhef je de [[0]] en de [[1]] tot die macht.', a:['teller','noemer'], x:['grondtal','factor']},
+  {m:'Verbind elke rekenregel met het resultaat (a ≠ 0, b ≠ 0).', p:[['aᵐ · aᵖ','aᵐ⁺ᵖ'],['aᵐ : aᵖ','aᵐ⁻ᵖ'],['(aᵐ)ᵖ','aᵐ·ᵖ'],['(a · b)ᵐ','aᵐ · bᵐ'],['(a : b)ᵐ','aᵐ : bᵐ']], x:['aᵐ + bᵐ']},
+  {k:'Welke berekening is juist?', o:['2³ · 5³ = 10³','2³ · 5³ = 10⁶','2³ · 5³ = 7³','2³ · 5³ = 10⁹'], a:0, s:'Omgekeerde rekenregel: 2³ · 5³ = (2 · 5)³ = 10³.'}]);
+topic('m04','wet','Wetenschappelijke schrijfwijze','M04 · 6 Wetenschappelijke schrijfwijze','Een decimaal getal met 1 cijfer (niet 0) voor de komma, maal een macht van 10.',[
+  {c:'De wetenschappelijke schrijfwijze van een getal (≠ 0) is een product van twee factoren: een decimaal getal met [[0]] cijfer, verschillend van 0, voor de komma, en een macht van [[1]].', a:['1|één','10'], x:['2','100']},
+  {mu:'Welke getallen staan in wetenschappelijke schrijfwijze?', o:['3,5 · 10⁴','35 · 10³','0,35 · 10⁵','7 · 10⁻²','1,08 · 10⁹'], a:[0,3,4], s:'Voor de komma moet juist één cijfer staan dat niet 0 is.'},
+  {k:'Hoe schrijf je 0,000 52 in wetenschappelijke schrijfwijze?', o:['5,2 · 10⁻⁴','5,2 · 10⁴','52 · 10⁻⁵','0,52 · 10⁻³'], a:0}]);
+
+/* ---------- M05 consolidatie: theorie uit alle modules ---------- */
+THEORY.m05 = ['diag','m01','m02','m03','m04'].flatMap(m => THEORY[m]);
+
+/* ---------- Bewijs: som van de hoeken in een driehoek (M03) ---------- */
+const PROOFFIG = (()=>{ const A=[150,40], B=[40,170], C=[250,170];
+  const t=(x,y,s,c)=>`<text class="${c||'labs'}" x="${x}" y="${y}" text-anchor="middle">${s}</text>`;
+  return `<svg class="fig" viewBox="0 0 300 195" width="300" role="img" aria-label="driehoek ABC met door A een evenwijdige a aan BC"><line class="ra" x1="10" y1="40" x2="290" y2="40"/><polygon class="shape" points="${A} ${B} ${C}"/>`+
+  t(150,26,'A','lab')+t(30,186,'B','lab')+t(262,186,'C','lab')+t(282,32,'a','lab').replace('<text','<text font-style="italic"')+
+  t(150,62,'α')+t(120,50,'2')+t(180,50,'1')+t(64,162,'β')+t(226,162,'γ')+`</svg>`; })();
+const PROOF = [
+  {k:'Je wil bewijzen dat α + β + γ = 180°. Welke hulpconstructie heb je nodig?', fig:PROOFFIG, o:['Teken door A de rechte a evenwijdig met BC.','Teken de hoogtelijn uit A.','Teken de bissectrice van α.','Teken het midden van [BC].'], a:0, s:'Je tekent door een hoekpunt een evenwijdige met de overstaande zijde.'},
+  {c:'Gegeven: ΔABC. Te bewijzen: α + β + γ = [[0]].<br>Bewijs: teken door A de [[1]] a aan BC.<br>(1) Â<sub>1</sub> = γ ([[2]] binnenhoeken bij a ⫽ BC en snijlijn [[3]])<br>(2) Â<sub>2</sub> = β (verwisselende binnenhoeken bij a ⫽ BC en snijlijn [[4]])<br>Nu is Â<sub>1</sub> + α + Â<sub>2</sub> = 180° ([[5]] hoek).<br>Uit (1) en (2) volgt: γ + α + β = 180°, dus α + β + γ = 180°.',
+    a:['180°|180','evenwijdige','verwisselende','AC','AB','gestrekte'], x:['overeenkomstige','loodrechte','BC','rechte'], h:'Vul het bewijs aan.', fig:PROOFFIG},
+  {m:'Verbind elke stap van het bewijs met de verantwoording.', fig:PROOFFIG, p:[['Â<sub>1</sub> = γ','verwisselende binnenhoeken (a ⫽ BC, snijlijn AC)'],['Â<sub>2</sub> = β','verwisselende binnenhoeken (a ⫽ BC, snijlijn AB)'],['Â<sub>1</sub> + α + Â<sub>2</sub> = 180°','gestrekte hoek'],['γ + α + β = 180°','Â<sub>1</sub> en Â<sub>2</sub> vervangen door (1) en (2)']], x:['overstaande hoeken']},
+  {m:'Zet de stappen van het bewijs in de juiste volgorde.', fig:PROOFFIG, p:[['Teken door A de evenwijdige a aan BC.','stap 1'],['Â<sub>1</sub> = γ en Â<sub>2</sub> = β','stap 2'],['Â<sub>1</sub> + α + Â<sub>2</sub> = 180°','stap 3'],['γ + α + β = 180°','stap 4']]},
+  {k:'Waarom is Â<sub>1</sub> = γ?', fig:PROOFFIG, o:['Het zijn verwisselende binnenhoeken bij twee evenwijdige rechten.','Het zijn overstaande hoeken.','Het zijn nevenhoeken.','Het zijn complementaire hoeken.'], a:0, s:'a ⫽ BC en AC is de snijlijn: Â<sub>1</sub> en γ liggen aan weerszijden van de snijlijn, tussen de evenwijdigen.'}
+];
+const PROOFIDS = PROOF.map((it,i) => { const id = 'b_m03_'+i; SKILLS[id] = {name:['Hulpconstructie','Het bewijs aanvullen','Verantwoording per stap','Volgorde van de stappen','Waarom zijn de hoeken gelijk?'][i], ref:'M03 · 5 Som van de hoeken in een driehoek (bewijs)', tip:'Hulpconstructie: door A een evenwijdige aan BC. Dan twee keer verwisselende binnenhoeken en een gestrekte hoek.', theory:true, gen(){ return prepT(it); }}; return id; });
+
 /* ===================== MODULES EN LEVELS ===================== */
 const MODULES = [
   { id:'diag', code:'D', ic:'diag', short:'Diagnostische module', title:'Diagnostische module', ready:true,
@@ -917,10 +1142,10 @@ const MODULES = [
       2:{desc:'Beeld van een punt bij rotatie, puntspiegeling en translatie, rotatiehoeken met teken, symmetriemiddelpunt en het beeld van een rechte.', items:['m_herken','m_beeld2','m_hoek','m_notatie','m_sym1','m_sym2','m_eig2']},
       3:{desc:'Samenstellingen, gelijke rotaties, eigenschappen vergelijken, translatie over een vector en symmetrie in de ruimte.', items:['m_samen','m_beeld3','m_hoek2','m_eigm','m_eig2','m_sym3']}
     }},
-  { id:'m02', code:'2', ic:'alg', short:'Algebraïsche uitdrukkingen', title:'Algebraïsche uitdrukkingen', ready:false, desc:'', intro:'', know:[], levels:{}},
-  { id:'m03', code:'3', ic:'angle', short:'Hoeken en evenwijdigen', title:'Hoeken, evenwijdigen en een snijlijn', ready:false, desc:'', intro:'', know:[], levels:{}},
-  { id:'m04', code:'4', ic:'pow', short:'Machten', title:'Machten', ready:false, desc:'', intro:'', know:[], levels:{}},
-  { id:'m05', code:'5', ic:'mix', short:'Consolidatie', title:'Consolidatie', ready:false, desc:'', intro:'', know:[], levels:{}}
+  { id:'m02', code:'2', ic:'alg', short:'Algebraïsche uitdrukkingen', title:'Algebraïsche uitdrukkingen', ready:false, desc:'Algebraïsche uitdrukkingen: eentermen, veeltermen, herleiden, getalwaarde en distributiviteit.', intro:'Algebraïsche uitdrukkingen: eentermen, veeltermen, herleiden, getalwaarde en distributiviteit.', know:[], levels:{}},
+  { id:'m03', code:'3', ic:'angle', short:'Hoeken en evenwijdigen', title:'Hoeken, evenwijdigen en een snijlijn', ready:false, desc:'Hoekenparen, hoeken bij twee evenwijdigen en een snijlijn, en de som van de hoeken in een driehoek (met bewijs).', intro:'Hoekenparen, hoeken bij twee evenwijdigen en een snijlijn, en de som van de hoeken in een driehoek (met bewijs).', know:[], levels:{}},
+  { id:'m04', code:'4', ic:'pow', short:'Machten', title:'Machten', ready:false, desc:'Machten met een gehele exponent, rekenregels en de wetenschappelijke schrijfwijze.', intro:'Machten met een gehele exponent, rekenregels en de wetenschappelijke schrijfwijze.', know:[], levels:{}},
+  { id:'m05', code:'5', ic:'mix', short:'Consolidatie', title:'Consolidatie', ready:false, desc:'Herhaling van alle modules: de theorietoets haalt vragen uit alle modules.', intro:'Herhaling van alle modules: de theorietoets haalt vragen uit alle modules.', know:[], levels:{}}
 ];
 
 /* ===================== SCHERMEN ===================== */
@@ -931,7 +1156,12 @@ const VAKKEN = [
   {id:'eng', name:'Engels', ic:'globe', ready:false},
   {id:'ges', name:'Geschiedenis', ic:'clock', ready:false}
 ];
-const LVLNAME = {1:'basis', 2:'oefenen', 3:'verdieping'};
+const LVLNAME = {1:'basis', 2:'oefenen', 3:'verdieping', T:'theorie', B:'bewijs'};
+const LVLTITLE = l => l==='T' ? 'Theorie' : l==='B' ? 'Bewijs' : 'Level ' + l;
+const hasLevels = m => !!(m.levels && m.levels[1]);
+const hasTheory = m => !!(THEORY[m.id] && THEORY[m.id].length);
+const usable = m => hasLevels(m) || hasTheory(m);
+const THEORY_N = m => m.id==='m05' ? 10 : 8;
 const app = () => document.getElementById('app');
 const modById = id => MODULES.find(m => m.id===id);
 let VIEW = {name:'home'};
@@ -960,7 +1190,7 @@ function renderNav(){
   add('home', '', 'Start', VIEW.name==='home', () => go({name:'home'}));
   if(S.vak==='wis' && S.name){
     add('calc', '', 'Wiskunde', VIEW.name==='subject', () => go({name:'subject'}));
-    MODULES.forEach(m => add(m.ic, m.code, m.short + (m.ready?'':' (binnenkort)'), (VIEW.name==='module'||VIEW.name==='run'||VIEW.name==='result') && VIEW.mod===m.id, () => go({name:'module', mod:m.id}), !m.ready));
+    MODULES.forEach(m => add(m.ic, m.code, m.short, (VIEW.name==='module'||VIEW.name==='run'||VIEW.name==='result') && VIEW.mod===m.id, () => go({name:'module', mod:m.id}), !usable(m)));
     nav.append(el('li','sep'));
     add('chart', '', 'Mijn voortgang', VIEW.name==='progress', () => go({name:'progress'}));
   }
@@ -996,7 +1226,7 @@ function viewHome(a){
   VAKKEN.forEach(vk => { const t = el('button','tile', `<span class="t-ic">${ICON(vk.ic)}</span><b>${vk.name}</b><small>${vk.ready ? vk.desc : '<span class="soon">binnenkort</span>'}</small>`); t.type='button'; t.disabled = !vk.ready;
     t.addEventListener('click', () => { if(!S.name && !saveName()){ inp.focus(); return; } S.vak = vk.id; saveS(); go({name:'subject'}); }); tiles.append(t); });
   c2.append(tiles); a.append(c2);
-  a.append(el('div','info-box', `${ICON('info')}<div>Elke module heeft <strong>3 korte levels</strong> van ongeveer 10 minuten: <strong>basis</strong>, <strong>oefenen</strong> en <strong>verdieping</strong>. Haal je minstens <strong>80 %</strong>, dan gaat het volgende level open. Werk op kladpapier, net als op een echt examen. Je voortgang wordt bewaard in je browser, op dit toestel.</div>`));
+  a.append(el('div','info-box', `${ICON('info')}<div>Elke module heeft <strong>3 korte levels</strong> van ongeveer 10 minuten: <strong>basis</strong>, <strong>oefenen</strong> en <strong>verdieping</strong>. Haal je minstens <strong>80 %</strong>, dan gaat het volgende level open. Daarnaast is er per module een <strong>theorietoets</strong>. Werk op kladpapier, net als op een echt examen. Je voortgang wordt bewaard in je browser, op dit toestel.</div>`));
 }
 
 /* ---- vak: overzicht modules ---- */
@@ -1005,20 +1235,21 @@ function viewSubject(a){
   a.append(head('calc', 'Kies een module'));
   a.append(el('p','lead','Begin bij level 1 van een module. Is dat goed gelukt, dan ga je verder naar level 2 en daarna naar de verdieping.'));
   const tiles = el('div','tiles');
-  MODULES.forEach(m => { const pips = [1,2,3].map(l => { const p = lp(m.id,l); return `<span class="pip ${p.passed?'on':p.tries?'half':''}"></span>`; }).join('');
-    const t = el('button','tile', `<span class="t-ic">${ICON(m.ic)}</span><b>${m.code!=='D'?'Module '+m.code+' · ':''}${m.short}</b><small>${m.ready ? m.desc : '<span class="soon">binnenkort</span>'}</small>${m.ready?`<span class="pips" title="levels">${pips}</span>`:''}`);
-    t.type='button'; t.disabled = !m.ready; t.addEventListener('click', () => go({name:'module', mod:m.id})); tiles.append(t); });
+  MODULES.forEach(m => { const pips = (hasLevels(m) ? [1,2,3] : []).concat(hasTheory(m) ? ['T'] : []).map(l => { const p = lp(m.id,l); return `<span class="pip ${p.passed?'on':p.tries?'half':''}" title="${LVLTITLE(l)}"></span>`; }).join('');
+    const t = el('button','tile', `<span class="t-ic">${ICON(m.ic)}</span><b>${m.code!=='D'?'Module '+m.code+' · ':''}${m.short}</b><small>${hasLevels(m) ? m.desc : 'Theorie staat klaar. <span class="soon">oefenlevels binnenkort</span>'}</small>${usable(m)?`<span class="pips">${pips}</span>`:''}`);
+    t.type='button'; t.disabled = !usable(m); t.addEventListener('click', () => go({name:'module', mod:m.id})); tiles.append(t); });
   a.append(tiles);
-  a.append(el('div','tip', `${ICON('bulb')}<div>Een blauw streepje betekent: level gehaald. Een oranje streepje: geprobeerd, maar nog geen 80 %.</div>`));
+  a.append(el('div','tip', `${ICON('bulb')}<div>De streepjes zijn de 3 levels en (als laatste) de theorie. Blauw: gehaald. Oranje: geprobeerd, maar nog geen 80 %.</div>`));
 }
 
 /* ---- module: de drie levels ---- */
 function viewModule(a, m){
   setHeader('Wiskunde · proefexamens', m.code==='D' ? 'Wiskunde' : 'Module ' + m.code, m.code==='D' ? 'diagnostische module' : m.short.toLowerCase());
   a.append(head(m.ic, m.title, m.code==='D' ? '' : m.code + '.'));
-  a.append(el('p','lead', m.intro));
+  if(m.intro) a.append(el('p','lead', m.intro));
   const list = el('div','lvl-list');
-  [1,2,3].forEach(l => { const L = m.levels[l], p = lp(m.id,l), open = levelOpen(m.id,l);
+  if(!hasLevels(m)) list.append(el('div','tip', `${ICON('bulb')}<div>De oefenlevels van deze module komen binnenkort. De theorie kan je nu al oefenen.</div>`));
+  (hasLevels(m) ? [1,2,3] : []).forEach(l => { const L = m.levels[l], p = lp(m.id,l), open = levelOpen(m.id,l);
     const row = el('div','lvl-row' + (open?'':' locked') + (p.passed?' done':''));
     row.append(el('span','lnum', p.passed ? '✓' : String(l)));
     const status = !open ? `🔒 Gaat open als je level ${l-1} haalt (80 %).` : p.tries ? `Beste score: ${Math.round(p.best*100)} % · ${p.tries} keer geprobeerd · ${fmtTime(p.sec)} geoefend` : `${L.items.length} vragen · ongeveer 10 minuten`;
@@ -1026,13 +1257,27 @@ function viewModule(a, m){
     if(open){ const b = el('button','btn big', p.tries ? (p.passed ? 'Opnieuw' : 'Probeer opnieuw') : 'Start'); b.type='button'; b.addEventListener('click', () => startLevel(m.id, l)); row.append(b); }
     list.append(row); });
   a.append(list);
-  const c = el('div','card'); c.style.marginTop = '1.2rem'; c.append(el('div','card-head','<h3>Wat moet je kennen?</h3>'));
-  c.append(el('ul','skills', m.know.map(k => `<li>${k}</li>`).join(''))); a.append(c);
+  if(hasTheory(m)){
+    a.append(head('book', 'Theorie'));
+    a.append(el('p','lead', 'Ken je de definities, eigenschappen en rekenregels? Woorden invullen, keuzevragen en verbindingsvragen. De theorie hoeft niet in een vaste volgorde: je mag ze altijd maken.'));
+    const tl = el('div','lvl-list');
+    const rows = [['T', `${THEORY_N(m)} vragen over ${m.id==='m05' ? 'de theorie van alle modules' : 'de theorie van deze module'}.`]];
+    if(m.id==='m03') rows.push(['B', 'Het bewijs van de eigenschap: de som van de hoeken in een driehoek is 180°. Hulpconstructie, aanvullen, verantwoorden en de volgorde van de stappen.']);
+    rows.forEach(([l, desc]) => { const p = lp(m.id,l); const row = el('div','lvl-row' + (p.passed?' done':''));
+      row.append(el('span','lnum', p.passed ? '✓' : l==='T' ? 'T' : 'B'));
+      row.append(el('div','ltxt', `<b>${l==='T' ? 'Theorietoets' : 'Bewijs · som van de hoeken in een driehoek'}</b><small>${desc}</small><br><small>${p.tries ? `Beste score: ${Math.round(p.best*100)} % · ${p.tries} keer geprobeerd · ${fmtTime(p.sec)} geoefend` : 'ongeveer 5 à 10 minuten'}</small>`));
+      const b = el('button','btn big', p.tries ? 'Opnieuw' : 'Start'); b.type='button'; b.addEventListener('click', () => startLevel(m.id, l)); row.append(b); tl.append(row); });
+    a.append(tl);
+  }
+  if(m.know && m.know.length){ const c = el('div','card'); c.style.marginTop = '1.2rem'; c.append(el('div','card-head','<h3>Wat moet je kennen?</h3>'));
+    c.append(el('ul','skills', m.know.map(k => `<li>${k}</li>`).join(''))); a.append(c); }
 }
 
 /* ---- level spelen ---- */
 function startLevel(modId, lvl, focus){
-  const m = modById(modId), L = m.levels[lvl];
+  const m = modById(modId);
+  const L = lvl==='T' ? {items: (() => { const pool = shuffle(THEORY[modId]), n = THEORY_N(m), out = []; for(let i=0;i<n;i++) out.push(pool[i % pool.length]); return shuffle(out); })()}
+          : lvl==='B' ? {items: PROOFIDS.slice()} : m.levels[lvl];
   let items = L.items.slice();
   if(focus && focus.length){                                        /* herkansing: foute vaardigheden komen twee keer terug */
     const rest = items.filter(s => !focus.includes(s));
@@ -1045,9 +1290,9 @@ function startLevel(modId, lvl, focus){
 }
 function viewRun(a){
   const m = modById(RUN.mod), sk = SKILLS[RUN.items[RUN.i]];
-  setHeader('Wiskunde · ' + (m.code==='D' ? 'diagnostische module' : 'module ' + m.code), `Level ${RUN.lvl}`, LVLNAME[RUN.lvl] + (RUN.retry ? ' · herkansing' : ''));
+  setHeader('Wiskunde · ' + (m.code==='D' ? 'diagnostische module' : 'module ' + m.code), LVLTITLE(RUN.lvl), (typeof RUN.lvl==='number' ? LVLNAME[RUN.lvl] : m.short.toLowerCase()) + (RUN.retry ? ' · herkansing' : ''));
   const n = RUN.items.length;
-  const top = el('div','run-top', `<span>Vraag ${RUN.i+1} van ${n}</span><span>${m.short} · level ${RUN.lvl}</span>`);
+  const top = el('div','run-top', `<span>Vraag ${RUN.i+1} van ${n}</span><span>${m.short} · ${LVLTITLE(RUN.lvl).toLowerCase()}</span>`);
   const bar = el('div','bar', `<span style="width:${Math.round(RUN.i/n*100)}%"></span>`);
   a.append(top, bar);
   const card = el('div','card'); card.append(el('span','skill-tag', sk.name)); a.append(card);
@@ -1077,15 +1322,16 @@ function finishLevel(){
   RUN.done = true; const m = modById(RUN.mod), n = RUN.items.length, score = RUN.res.filter(r => r.ok).length, p = score/n;
   const st = lp(RUN.mod, RUN.lvl); st.tries++; st.sec += RUN.sec; st.best = Math.max(st.best, p); if(p >= PASS) st.passed = true; saveS();
   const wrong = [...new Set(RUN.res.filter(r => !r.ok).map(r => r.skill))];
-  sendRow({NAAM:S.name, VAK:'Wiskunde', MODULE:(m.code==='D'?'Diagnostische module':'M0'+m.code+' '+m.short), LEVEL:`Level ${RUN.lvl} ${LVLNAME[RUN.lvl]}${RUN.retry?' (herkansing)':''}`,
+  sendRow({NAAM:S.name, VAK:'Wiskunde', MODULE:(m.code==='D'?'Diagnostische module':'M0'+m.code+' '+m.short), LEVEL:`${typeof RUN.lvl==='number' ? 'Level '+RUN.lvl+' '+LVLNAME[RUN.lvl] : LVLTITLE(RUN.lvl)}${RUN.retry?' (herkansing)':''}`,
     SCORE:`${score}/${n} (${Math.round(p*100)}%)`, TIJD:(Math.round(RUN.sec/6)/10).toString().replace('.',','), HERHALEN: wrong.map(s => SKILLS[s].name).join('; ') || '-',
     RESULTAAT: p >= PASS ? 'begrepen' : p >= .6 ? 'bijna' : 'nog niet'});
   VIEW = {name:'result', mod:RUN.mod}; render(); window.scrollTo({top:0, behavior:'smooth'});
 }
 function viewResult(a){
   const m = modById(RUN.mod), n = RUN.items.length, score = RUN.res.filter(r => r.ok).length, p = score/n, passed = p >= PASS;
-  setHeader('Wiskunde · ' + (m.code==='D' ? 'diagnostische module' : 'module ' + m.code), `Level ${RUN.lvl}`, 'resultaat');
-  a.append(head('chart', `Resultaat level ${RUN.lvl} · ${LVLNAME[RUN.lvl]}`));
+  const num = typeof RUN.lvl==='number';
+  setHeader('Wiskunde · ' + (m.code==='D' ? 'diagnostische module' : 'module ' + m.code), LVLTITLE(RUN.lvl), 'resultaat');
+  a.append(head('chart', num ? `Resultaat level ${RUN.lvl} · ${LVLNAME[RUN.lvl]}` : `Resultaat ${LVLTITLE(RUN.lvl).toLowerCase()} · ${m.short}`));
   const lvlTxt = passed ? (p===1 ? 'alles juist!' : 'begrepen') : p >= .6 ? 'bijna' : 'nog niet';
   a.append(el('div','score', `<span class="big">${score} / ${n}</span><span>${Math.round(p*100)} % · geoefend: ${fmtTime(RUN.sec)}</span><span class="lvl">${lvlTxt}</span>`));
   const c = el('div','card');
@@ -1093,10 +1339,10 @@ function viewResult(a){
   const bad = Object.keys(per).filter(s => per[s].ok < per[s].n), good = Object.keys(per).filter(s => per[s].ok === per[s].n);
   if(passed){
     c.append(el('div','card-head', `<h3>${p===1 ? 'Super, alles juist!' : 'Goed gedaan!'}</h3>`));
-    c.append(el('p','', RUN.lvl < 3 ? `Je haalde minstens 80 %. Level ${RUN.lvl+1} staat nu open.` : 'Je haalde ook de verdieping. Deze module zit goed!'));
+    c.append(el('p','', !num ? (RUN.lvl==='B' ? 'Je kent het bewijs. Probeer het nu ook eens volledig zelf op te schrijven op papier!' : 'Je kent de theorie van deze module.') : RUN.lvl < 3 ? `Je haalde minstens 80 %. Level ${RUN.lvl+1} staat nu open.` : 'Je haalde ook de verdieping. Deze module zit goed!'));
   } else {
     c.append(el('div','card-head','<h3>Nog even oefenen</h3>'));
-    c.append(el('p','', `Je hebt 80 % nodig om verder te gaan. Herhaal eerst de leerstof hieronder in je werkboek en probeer dan de herkansing: die gaat vooral over wat nog niet lukte.`));
+    c.append(el('p','', num ? `Je hebt 80 % nodig om verder te gaan. Herhaal eerst de leerstof hieronder in je werkboek en probeer dan de herkansing: die gaat vooral over wat nog niet lukte.` : `Lees de theorie hieronder na in je werkboek en probeer dan opnieuw. Probeer minstens 80 % te halen.`));
   }
   if(bad.length){
     c.append(el('p','', '<b>Dit moet je nog herhalen:</b>'));
@@ -1105,7 +1351,7 @@ function viewResult(a){
   if(good.length){ c.append(el('p','', '<b>Dit kan je al:</b>')); const ul = el('ul','res-list'); good.forEach(s => ul.append(el('li','okk', `<b>${SKILLS[s].name}</b>`))); c.append(ul); }
   const act = el('div','pt-actions');
   const btn = (txt, fn) => { const b = el('button','btn big', txt); b.type='button'; b.addEventListener('click', fn); act.append(b); };
-  if(passed && RUN.lvl < 3){ const lv = RUN.lvl, md = RUN.mod; btn(`Naar level ${lv+1} →`, () => startLevel(md, lv+1)); }
+  if(passed && num && RUN.lvl < 3){ const lv = RUN.lvl, md = RUN.mod; btn(`Naar level ${lv+1} →`, () => startLevel(md, lv+1)); }
   if(!passed){ const lv = RUN.lvl, md = RUN.mod; btn('Herkansing met nieuwe vragen', () => startLevel(md, lv, bad)); }
   const md = RUN.mod; btn('Terug naar de module', () => go({name:'module', mod:md}));
   c.append(act); a.append(c);
@@ -1117,8 +1363,8 @@ function viewProgress(a){
   a.append(head('chart', 'Mijn voortgang'));
   let tot = 0; const c = el('div','card');
   let rows = '';
-  MODULES.filter(m => m.ready).forEach(m => [1,2,3].forEach(l => { const p = lp(m.id,l); tot += p.sec;
-    rows += `<tr><td>${m.code==='D'?'Diagnostische module':'Module '+m.code}</td><td>Level ${l} · ${LVLNAME[l]}</td><td>${p.tries ? Math.round(p.best*100)+' %' : '–'}</td><td>${p.passed ? '✅ gehaald' : p.tries ? 'nog niet' : levelOpen(m.id,l) ? 'open' : '🔒'}</td><td>${p.tries}</td><td>${p.sec ? fmtTime(p.sec) : '–'}</td></tr>`; }));
+  MODULES.filter(usable).forEach(m => (hasLevels(m)?[1,2,3]:[]).concat(hasTheory(m)?['T']:[], m.id==='m03'?['B']:[]).forEach(l => { const p = lp(m.id,l); tot += p.sec;
+    rows += `<tr><td>${m.code==='D'?'Diagnostische module':'Module '+m.code}</td><td>${typeof l==='number' ? 'Level '+l+' · '+LVLNAME[l] : LVLTITLE(l)}</td><td>${p.tries ? Math.round(p.best*100)+' %' : '–'}</td><td>${p.passed ? '✅ gehaald' : p.tries ? 'nog niet' : (typeof l!=='number' || levelOpen(m.id,l)) ? 'open' : '🔒'}</td><td>${p.tries}</td><td>${p.sec ? fmtTime(p.sec) : '–'}</td></tr>`; }));
   c.append(el('p','', `Totale oefentijd op dit toestel: <b>${fmtTime(tot)}</b>`));
   const wrap = el('div',''); wrap.style.overflowX = 'auto';
   wrap.innerHTML = `<table class="prog"><thead><tr><th>Module</th><th>Level</th><th>Beste score</th><th>Status</th><th>Pogingen</th><th>Oefentijd</th></tr></thead><tbody>${rows}</tbody></table>`;
