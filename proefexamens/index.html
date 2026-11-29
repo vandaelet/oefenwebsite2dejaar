@@ -234,6 +234,19 @@ table.prog th{ color:var(--ink-soft); font-size:.8rem; text-transform:uppercase;
 @media (max-width:560px){ .mrow{ grid-template-columns:minmax(0,1fr); gap:.2rem; } }
 .th-row{ display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.4rem; }
 .lvl-list + .sec-head{ margin-top:1.6rem; }
+/* vector: pijl boven de letters */
+.vec{ display:inline-block; position:relative; padding-top:.42em; line-height:1; }
+.vec::before{ content:""; position:absolute; left:.05em; right:.18em; top:.16em; border-top:1.5px solid currentColor; }
+.vec::after{ content:""; position:absolute; right:0; top:.16em; width:.32em; height:.32em; border-top:1.5px solid currentColor; border-right:1.5px solid currentColor; transform:translateY(-50%) rotate(45deg); transform-origin:center; }
+sub .vec{ padding-top:.5em; }
+.story .stab, .sol .stab{ border-collapse:collapse; margin:.5rem 0; font-size:.93rem; }
+.stab td, .stab th{ border-top:1px solid var(--border); padding:.3rem .6rem; text-align:left; vertical-align:top; }
+.stab th{ color:var(--accent-dark); }
+.sbox{ margin:.7rem 0; padding:.6rem .8rem; border-left:4px solid var(--orange); background:var(--or-soft); border-radius:.4rem; font-size:.95rem; }
+.story h3{ margin:1.2rem 0 .4rem; color:var(--accent-dark); font-size:1.12rem; }
+.story p, .story li{ font-size:1.02rem; line-height:1.6; }
+.story-box{ margin-top:.8rem; padding:.8rem 1rem; border:2px dashed var(--tq); border-radius:1rem; background:var(--accent-soft); }
+.story-box h4{ margin:.1rem 0 .4rem; color:var(--accent-dark); }
 
 </style>
 </head><body>
@@ -792,7 +805,7 @@ SKILLS.m_notatie = {name:'Notaties lezen en schrijven', ref:'M01 · 1.1–1.4 (i
       [`r(O, −${a}°)(P) = P′`, `P′ is het beeld van P door een rotatie rond O over ${a}° in wijzerzin`, [`P′ is het beeld van P door een rotatie rond O over ${a}° in tegenwijzerzin`,`P is het beeld van P′ door een rotatie rond O over ${a}° in wijzerzin`,`P′ is het beeld van P door een spiegeling om O`]],
       [`r(O, ${a}°)(P) = P′`, `P′ is het beeld van P door een rotatie rond O over ${a}° in tegenwijzerzin`, [`P′ is het beeld van P door een rotatie rond O over ${a}° in wijzerzin`,`P′ is het beeld van P door een rotatie rond O over −${a}° in tegenwijzerzin`,`P′ is het beeld van P door een translatie over ${a}°`]],
       [`s<sub>O</sub>(ΔABC) = ΔA′B′C′`, 'ΔA′B′C′ is het beeld van ΔABC door een spiegeling om het punt O', ['ΔA′B′C′ is het beeld van ΔABC door een spiegeling om de as O','ΔABC is het beeld van ΔA′B′C′ door een rotatie over 90°','ΔA′B′C′ is het beeld van ΔABC door een translatie over O']],
-      [`t<sub>XY</sub>(A) = A′`, 'A′ is het beeld van A door een translatie over de vector XY', ['A′ is het beeld van A door een spiegeling om de rechte XY','A is het beeld van A′ door een translatie over de vector XY','A′ is het beeld van A door een rotatie rond X over Y']]];
+      [`t<sub><span class="vec">XY</span></sub>(A) = A′`, 'A′ is het beeld van A door een translatie over de vector <span class="vec">XY</span>', ['A′ is het beeld van A door een spiegeling om de rechte XY','A is het beeld van A′ door een translatie over de vector XY','A′ is het beeld van A door een rotatie rond X over Y']]];
     if(Math.random()<.4){ const w = Math.random()<.5;
       const opts = shuffle([[ 'ok', `r(O, ${w?'−':''}${a}°)(P) = P′`], ['x1', `r(O, ${w?'':'−'}${a}°)(P) = P′`], ['x2', `r(P, ${w?'−':''}${a}°)(O) = P′`], ['x3', `s<sub>O</sub>(P) = P′`]]);
       return {type:'choice', html:`P′ is het beeld van P door een rotatie rond O over ${a}° in <b>${w?'wijzerzin':'tegenwijzerzin'}</b>. Hoe noteer je dat?`, opts, ans:'ok', sol:`In ${w?'wijzerzin':'tegenwijzerzin'} krijgt de hoek een ${w?'minteken':'plusteken'}: <b>r(O, ${w?'−':''}${a}°)(P) = P′</b>`}; }
@@ -822,8 +835,8 @@ SKILLS.m_beeld3 = {name:'Translatie over een vector en samenstellingen', ref:'M0
   gen(){
     let x, y; do{ x = nz(-5,5); y = nz(-5,5); }while(x===y);
     if(Math.random()<.5){ const v = [ri(-4,4), ri(-4,4)]; let w; do{ w = [ri(-4,4), ri(-4,4)]; }while(w[0]===v[0] || w[1]===v[1]); const dx = w[0]-v[0], dy = w[1]-v[1], r = [x+dx, y+dy];
-      return {type:'input', html:`Gegeven: V(${mn(v[0])}, ${mn(v[1])}) en W(${mn(w[0])}, ${mn(w[1])}). Het punt P(${mn(x)}, ${mn(y)}) wordt verschoven over de vector VW. Wat is de coördinaat van P′?`, fields:'P′( [[0:xs]] , [[1:xs]] )', check:isCoord(r[0],r[1]),
-        sol:`Van V naar W: ${mn(w[0])} − ${pn(v[0])} = ${mn(dx)} in x en ${mn(w[1])} − ${pn(v[1])} = ${mn(dy)} in y. Dus P′(${mn(x)} + ${pn(dx)}, ${mn(y)} + ${pn(dy)}) = <b>P′(${mn(r[0])}, ${mn(r[1])})</b>.`}; }
+      return {type:'input', html:`Gegeven: V(${mn(v[0])}, ${mn(v[1])}) en W(${mn(w[0])}, ${mn(w[1])}). Het punt P(${mn(x)}, ${mn(y)}) wordt verschoven over de vector <span class="vec">VW</span>. Wat is de coördinaat van P′?`, fields:'P′( [[0:xs]] , [[1:xs]] )', check:isCoord(r[0],r[1]),
+        sol:`Van V naar W (vector <span class="vec">VW</span>): ${mn(w[0])} − ${pn(v[0])} = ${mn(dx)} in x en ${mn(w[1])} − ${pn(v[1])} = ${mn(dy)} in y. Dus P′(${mn(x)} + ${pn(dx)}, ${mn(y)} + ${pn(dy)}) = <b>P′(${mn(r[0])}, ${mn(r[1])})</b>.`}; }
     const c = pick([['x','y'],['y','x'],['x','x'],['y','O']]);
     const ap = (p, k) => k==='x' ? [p[0],-p[1]] : k==='y' ? [-p[0],p[1]] : [-p[0],-p[1]];
     const m = ap([x,y], c[0]), r = ap(m, c[1]), nm = k => k==='O' ? 'het punt O' : `de ${k}-as`;
@@ -875,9 +888,9 @@ const EIG1 = [['Een translatie bewaart de lengte van een lijnstuk.','w','Alle be
 const EIG2 = [['Het beeld van een rechte door een rotatie over 90° is evenwijdig met die rechte.','n','Bij een rotatie over 90° staat het beeld loodrecht op de rechte.'],['Het beeld van een rechte door een translatie is evenwijdig met die rechte.','w','Dat is een eigenschap van translaties.'],
   ['Het beeld van een rechte door een spiegeling om een punt is evenwijdig met die rechte.','w','Dat is een eigenschap van puntspiegelingen.'],['Het beeld van een rechte door een spiegeling om een as is altijd evenwijdig met die rechte.','n','Een schuine rechte heeft vaak een beeld dat niet evenwijdig is.'],
   ['Bij een rotatie rond O (niet over 0° of 360°) is O het enige dekpunt.','w','Enkel het centrum blijft op zijn plaats.'],['Als A, B en C collineair zijn, dan zijn hun beelden door een rotatie ook collineair.','w','Transformaties bewaren collineariteit.'],
-  ['Een homothetie is een isometrie.','n','Een homothetie vergroot of verkleint: lengtes blijven niet behouden.'],['Een translatie verandert de oriëntatie van een figuur.','n','Enkel een spiegeling om een as verandert de oriëntatie.'],
+  ['Een translatie verandert de oriëntatie van een figuur.','n','Enkel een spiegeling om een as verandert de oriëntatie.'],
   ['De loodrechte stand van twee rechten blijft behouden bij een spiegeling om een as.','w','Hoekgroottes blijven behouden, dus ook 90°.'],['Een spiegeling om een as en een spiegeling om een punt geven altijd hetzelfde beeld.','n','Een spiegeling om een as klapt om, een puntspiegeling draait 180°.']];
-SKILLS.m_eig1 = {name:'Eigenschappen van transformaties', ref:'M01 · 2.2 Eigenschappen', tip:'Spiegelingen, translaties en rotaties zijn isometrieën: ze bewaren lengte, hoekgrootte, evenwijdigheid en collineariteit.',
+SKILLS.m_eig1 = {name:'Eigenschappen van transformaties', ref:'M01 · 2.2 Eigenschappen', tip:'Spiegelingen, translaties en rotaties bewaren lengte, hoekgrootte, evenwijdigheid en collineariteit.',
   gen(){ const [h,a,w] = pick(EIG1); return {type:'choice', html:`Waar of niet waar? <span class="stmt">${h}</span>`, opts:[['w','Waar'],['n','Niet waar']], ans:a, sol:w}; }};
 SKILLS.m_eig2 = {name:'Eigenschappen: beeld van een rechte en dekpunten', ref:'M01 · 2.2 Eigenschappen (B en D)', tip:'Enkel bij een translatie en een puntspiegeling is het beeld van een rechte altijd evenwijdig met die rechte.',
   gen(){ const [h,a,w] = pick(EIG2); return {type:'choice', html:`Waar of niet waar? <span class="stmt">${h}</span>`, opts:[['w','Waar'],['n','Niet waar']], ans:a, sol:w}; }};
@@ -885,7 +898,7 @@ SKILLS.m_eigm = {name:'Eigenschappen vergelijken', ref:'M01 · 2.2 Eigenschappen
   gen(){
     const O = [['as','spiegeling om een as'],['t','translatie'],['r','rotatie over 90°'],['so','spiegeling om een punt']];
     const L = [['Bij welke transformaties is het beeld van <b>elke</b> rechte evenwijdig met die rechte?',['t','so'],'Enkel bij een translatie en een spiegeling om een punt.'],
-      ['Welke transformaties bewaren de lengte van een lijnstuk?',['as','t','r','so'],'Alle vier: het zijn isometrieën.'],
+      ['Welke transformaties bewaren de lengte van een lijnstuk?',['as','t','r','so'],'Alle vier bewaren de lengte: het beeld is congruent met de figuur.'],
       ['Welke transformaties veranderen de oriëntatie van een figuur?',['as'],'Enkel de spiegeling om een as klapt de figuur om.'],
       ['Bij welke transformaties zijn er dekpunten?',['as','r','so'],'Spiegeling om een as: de punten op de as. Rotatie en puntspiegeling: het centrum. Een translatie heeft geen dekpunten.'],
       ['Welke transformaties bewaren de evenwijdigheid?',['as','t','r','so'],'Alle vier bewaren de evenwijdigheid.']];
@@ -1009,18 +1022,18 @@ topic('m01','begrip','Begrippen bij transformaties','M01 · 1 Transformaties van
   {c:'Een punt dat zichzelf als beeld heeft, noemen we een [[0]].', a:['dekpunt'], x:['middelpunt','snijpunt','beeldpunt']},
   {c:'Twee vlakke figuren die dezelfde vorm en dezelfde grootte hebben, noemen we [[0]] figuren.', a:['congruente'], x:['gelijkvormige','evenwijdige','symmetrische']},
   {c:'Een vector bepaalt de richting, de [[0]] en de [[1]] van een translatie. Een ander woord voor translatie is [[2]].', a:['zin','grootte','verschuiving'], x:['draaiing','kleur']},
-  {c:'De vectoren XY en YX hebben een andere zin. We noemen ze [[0]] vectoren.', a:['tegengestelde'], x:['gelijke','omgekeerde','evenwijdige']},
+  {c:'De vectoren <span class="vec">XY</span> en <span class="vec">YX</span> hebben een andere zin. We noemen ze [[0]] vectoren.', a:['tegengestelde'], x:['gelijke','omgekeerde','evenwijdige']},
   {c:'Spiegelen om een punt O is hetzelfde als roteren rond O over [[0]]°. We noemen dit ook een [[1]].', a:['180','puntspiegeling'], x:['90','360','translatie']}]);
 topic('m01','notatie','Notaties en de afspraak over de draaizin','M01 · 1.1–1.4','r(O, 60°): tegenwijzerzin. r(O, −60°): wijzerzin.',[
-  {m:'Verbind elke notatie met de juiste transformatie.', p:[['s<sub>a</sub>','spiegeling om de as a'],['t<sub>XY</sub>','translatie over de vector XY'],['r(O, α)','rotatie rond O over de hoek α'],['s<sub>O</sub>','spiegeling om het punt O']]},
+  {m:'Verbind elke notatie met de juiste transformatie.', p:[['s<sub>a</sub>','spiegeling om de as a'],['t<sub><span class="vec">XY</span></sub>','translatie over een vector'],['r(O, α)','rotatie rond O over de hoek α'],['s<sub>O</sub>','spiegeling om het punt O']]},
   {c:'r(O, 60°) is een rotatie in [[0]]. r(O, −60°) is een rotatie in [[1]].', a:['tegenwijzerzin','wijzerzin'], x:['spiegelzin']},
   {k:'Welke rotatie geeft hetzelfde beeld als r(O, −210°)?', o:['r(O, 150°)','r(O, 210°)','r(O, −150°)','r(O, 30°)'], a:0, s:'210° wijzerzin + 150° tegenwijzerzin = een volledige draai.'}]);
-topic('m01','eig','Eigenschappen van transformaties','M01 · 2.2 Eigenschappen','Isometrieën bewaren lengte, hoekgrootte, evenwijdigheid en collineariteit.',[
-  {c:'Spiegelingen, translaties en rotaties behouden afstanden en hoekgroottes. Zo\'n transformatie noemen we een [[0]].', a:['isometrie'], x:['homothetie','projectie']},
+topic('m01','eig','Eigenschappen van transformaties','M01 · 2.2 Eigenschappen','Spiegelingen, translaties en rotaties bewaren lengte, hoekgrootte, evenwijdigheid en collineariteit.',[
+  {c:'Bij een spiegeling, translatie of rotatie is het beeld van een vlakke figuur [[0]] met de oorspronkelijke figuur: dezelfde vorm en dezelfde grootte.', a:['congruent'], x:['evenwijdig','loodrecht']},
   {c:'Als drie punten [[0]] zijn, dan zijn hun beeldpunten door een rotatie ook collineair.', a:['collineair'], x:['congruent','evenwijdig']},
   {c:'Het beeld van een rechte door een translatie of een spiegeling om een punt is een rechte die [[0]] is met de oorspronkelijke rechte.', a:['evenwijdig'], x:['loodrecht','congruent']},
   {mu:'Wat blijft behouden bij een spiegeling om een as?', o:['de lengte van een lijnstuk','de grootte van een hoek','de evenwijdigheid','de oppervlakte','de oriëntatie'], a:[0,1,2,3], s:'Alles behalve de oriëntatie: de figuur wordt omgeklapt.'},
-  {k:'Welke transformatie is <b>geen</b> isometrie?', o:['een homothetie','een translatie','een rotatie','een puntspiegeling'], a:0, s:'Een homothetie vergroot of verkleint de figuur.'}]);
+  {mu:'Welke eigenschappen gelden voor alle vier de transformaties (spiegeling om een as, translatie, rotatie, puntspiegeling)?', o:['ze bewaren de lengte van een lijnstuk','ze bewaren de grootte van een hoek','ze bewaren de evenwijdigheid','het beeld van een rechte is altijd evenwijdig met die rechte'], a:[0,1,2], s:'Het beeld van een rechte is enkel bij een translatie en een puntspiegeling altijd evenwijdig met die rechte.'}]);
 topic('m01','sym','Symmetrie','M01 · 3 Symmetrie','Symmetrieas: figuur is haar eigen beeld bij spiegeling om die as. Symmetriemiddelpunt: idem bij spiegeling om dat punt.',[
   {c:'Een vlakke figuur is spiegelsymmetrisch om een as als ze [[0]] als beeld heeft bij spiegeling om die as. Die as noemen we een [[1]].', a:['zichzelf','symmetrieas'], x:['symmetriemiddelpunt','spiegelbeeld']},
   {c:'Een vlakke figuur die zichzelf als beeld heeft bij spiegeling om een punt, noemen we [[0]]. Dat punt heet het [[1]].', a:['puntsymmetrisch','symmetriemiddelpunt'], x:['lijnsymmetrisch','dekpunt']},
@@ -1436,22 +1449,428 @@ const MODULES = [
     }}
 ];
 
+/* ===================== GESCHIEDENIS: KLASSIEKE OUDHEID (2de jaar) ===================== */
+/* Per les: een verhaal (STORY) om te leren, en vragen in drie niveaus:
+   1 = Ken je het? (begrippen en feiten)   2 = Leg verbanden (oorzaak-gevolg, chronologie, vergelijken)   3 = Inzicht (bronnen, waarom, toepassen) */
+const STORY = {};
+const HT = {};                                         /* HT[les][niveau] = lijst van onderwerp-id's */
+function htopic(les, key, lvl, name, sec, tip, items){
+  const id = `g_${les}_${key}`; let recent = [];
+  SKILLS[id] = {name, ref:`Geschiedenis · les ${les.replace('g','')}`, tip, story:{les, sec}, n: items.some(it => it.gen) ? 99 : items.length, gen(){
+    const free = items.map((_,i)=>i).filter(i => !recent.includes(i)); const k = pick(free.length ? free : items.map((_,i)=>i));
+    recent.push(k); if(recent.length > items.length-1) recent.shift(); return prepT(items[k]); }};
+  ((HT[les] = HT[les] || {})[lvl] = HT[les][lvl] || []).push(id);
+  return id;
+}
+const SB = (title, txt) => `<div class="sbox"><b>${title}</b> ${txt}</div>`;
+
+/* ------------------------------------------------------------------ LES 1 */
+STORY.g1 = [
+  {t:'Een reis van 2 500 jaar terug', h:`<p>Dit jaar reis je naar de <b>klassieke oudheid</b>: de tijd van de <b>Grieken</b> en de <b>Romeinen</b>, ongeveer van <b>800 v.C. tot 500 n.C.</b> Zij bouwen een bloeiende wereld <b>rond de Middellandse Zee</b>.</p><p>Misschien denk je: wat heb ik daarmee te maken? Heel veel! De Grieken en Romeinen leggen voor een groot deel de <b>basis van onze samenleving</b>. Je vindt hun sporen in onze taal, onze gebouwen, onze wetten en zelfs in de sport.</p>`},
+  {t:'Bronnen: de sporen van het verleden', h:`<p>Hoe weten we iets over mensen van zo lang geleden? Via <b>bronnen</b>. Die deel je op drie manieren in:</p><ul><li><b>Historische bronnen</b> zijn voorwerpen en getuigenissen <i>uit</i> het verleden. <b>Historische werken</b> zijn het resultaat van wetenschappelijk onderzoek <i>achteraf</i>, met behulp van bronnen (bijvoorbeeld een geschiedenisboek).</li><li><b>Primaire bronnen</b> dateren uit de tijd zelf. <b>Secundaire bronnen</b> zijn later gemaakt.</li><li><b>Geschreven</b> bronnen tegenover <b>ongeschreven</b> bronnen. Die laatste zijn <b>mondeling</b> (verhalen die verteld worden) of <b>materieel</b> (voorwerpen, gebouwen).</li></ul><p>De wetenschap die de overblijfselen van oude culturen opgraaft en onderzoekt, heet <b>archeologie</b>.</p>`},
+  {t:'Romeinse sporen tot ver buiten Italië', h:`<p>De Romeinen laten sporen na van <b>Noord-Afrika</b> tot in het <b>noorden van Engeland</b>:</p><ul><li>de ruïnes van de stad <b>Volubilis</b> in <b>Marokko</b>;</li><li>de <b>muur van Hadrianus</b> in het noorden van Engeland;</li><li>de <b>Pont du Gard</b>, een <b>aquaduct</b> (een brug voor de waterleiding: <i>aqua</i> = water) dat de stad Nîmes van water voorzag;</li><li>het <b>Colosseum</b>, het grote amfitheater in het hart van Rome;</li><li>bij ons: <b>Tongeren</b>, een stad die door de Romeinen werd gesticht.</li></ul>`},
+  {t:'Sporen in onze taal', h:`<p>Het <b>Latijn</b> was de taal van de Romeinen. Daaruit ontstaan rechtstreeks de <b>Romaanse talen</b>: <b>Italiaans, Frans, Spaans, Portugees en Roemeens</b>. Daarom lijken die talen zo op elkaar!</p><p>Ook het Nederlands (een <b>Germaanse</b> taal) zit vol woorden uit het Grieks en het Latijn. We gebruiken ze <b>elke dag</b>. Een voorbeeld: <b>democratie</b> komt van de Griekse woorden <i>dèmos</i> (<b>volk</b>) en <i>krateo</i> (heersen): het volk heerst.</p>${SB('Wist je dat?', 'Caesar zei na een snelle overwinning: <i>veni, vidi, vici</i> (ik kwam, ik zag, ik overwon). De eerste letter van het Griekse alfabet is de <b>alfa</b>.')}`},
+  {t:'De grondslag van onze samenleving', h:`<p>Onze samenleving ontstaat door een <b>samensmelting</b> van drie culturen: de <b>klassieke</b> (Grieken en Romeinen), de <b>Germaanse</b> en de <b>christelijke</b>. Onze politieke organisatie, onze manier van denken en onze kunst hebben wortels in de klassieke oudheid.</p><ul><li>Ons <b>parlement</b> vertegenwoordigt het <b>volk</b> (denk aan democratie).</li><li>Het <b>Romeinse recht</b> is de basis van veel van onze wetten.</li><li><b>Romeinse cijfers</b> zie je nog op klokken en gebouwen: M = 1 000.</li><li>De maanden <b>juli</b> en <b>augustus</b> zijn genoemd naar Julius Caesar en keizer Augustus.</li><li>Veel <b>olympische disciplines</b>, zoals hardlopen en discuswerpen, gaan terug op de Griekse spelen.</li></ul>`}];
+htopic('g1','tijd',1,'De klassieke oudheid situeren',0,'Klassieke oudheid: Grieken en Romeinen, ca. 800 v.C. – 500 n.C., rond de Middellandse Zee.',[
+  {k:'Wanneer situeren we de klassieke oudheid?', o:['ca. 800 v.C. tot ca. 500 n.C.','ca. 3500 v.C. tot ca. 800 v.C.','ca. 500 tot ca. 1450','vanaf 1945'], a:0},
+  {k:'Rond welke zee bouwen de Grieken en de Romeinen hun wereld uit?', o:['de Middellandse Zee','de Noordzee','de Oostzee','de Rode Zee'], a:0},
+  {w:'De Grieken en de Romeinen leggen voor een groot deel de basis van onze samenleving.', a:true},
+  {k:'Welke twee volkeren staan centraal in de klassieke oudheid?', o:['de Grieken en de Romeinen','de Egyptenaren en de Perzen','de Kelten en de Germanen','de Feniciërs en de Etrusken'], a:0}]);
+htopic('g1','bron',1,'Soorten bronnen',1,'Primair = uit de tijd zelf, secundair = later gemaakt. Ongeschreven bronnen zijn mondeling of materieel.',[
+  {c:'Primaire bronnen dateren uit de [[0]] zelf. Secundaire bronnen zijn [[1]] gemaakt.', a:['tijd','later'], x:['vroeger','plaats']},
+  {c:'Ongeschreven bronnen worden verder verdeeld in [[0]] en [[1]] bronnen.', a:['mondelinge','materiële'], x:['primaire','geschreven']},
+  {c:'Historische [[0]] zijn voorwerpen en getuigenissen uit het verleden. Historische [[1]] zijn het resultaat van wetenschappelijk onderzoek na de feiten.', a:['bronnen','werken'], x:['vondsten','verhalen']},
+  {k:'Welke wetenschap onderzoekt de overblijfselen van oude culturen?', o:['archeologie','astronomie','biologie','aardrijkskunde'], a:0},
+  {m:'Wat voor bron is dit?', p:[['het Colosseum in Rome','ongeschreven materiële bron'],['een verhaal dat van generatie op generatie verteld wordt','ongeschreven mondelinge bron'],['een brief van een Romeinse soldaat','geschreven bron'],['een geschiedenisboek over Rome uit 2020','historisch werk']]}]);
+htopic('g1','sporen',1,'Sporen van de klassieke oudheid',2,'Tongeren (Romeinse stad), Pont du Gard (aquaduct), muur van Hadrianus, Colosseum, Volubilis in Marokko.',[
+  {k:'Welke Vlaamse stad werd gesticht door de Romeinen?', o:['Tongeren','Brugge','Gent','Antwerpen'], a:0},
+  {k:'Wat is een aquaduct, zoals de Pont du Gard?', o:['een brug voor de waterleiding','een Romeins theater','een stadsmuur','een tempel voor de zeegod'], a:0, s:'<i>Aqua</i> is het Latijnse woord voor water.'},
+  {k:'Welk Romeins bouwwerk in het noorden van Engeland is grotendeels bewaard gebleven?', o:['de muur van Hadrianus','het Colosseum','de Pont du Gard','het Parthenon'], a:0},
+  {k:'In welk land liggen de ruïnes van de Romeinse stad Volubilis?', o:['Marokko','Engeland','Griekenland','België'], a:0},
+  {k:'Hoe heet het grote Romeinse amfitheater in het hart van Rome?', o:['het Colosseum','de Akropolis','het Pantheon','Olympia'], a:0}]);
+htopic('g1','taal',1,'Sporen in onze taal',3,'Romaanse talen stammen af van het Latijn. Democratie: dèmos = volk.',[
+  {mu:'Welke talen zijn Romaanse talen (afgeleid van het Latijn)?', o:['Italiaans','Frans','Spaans','Roemeens','Nederlands','Duits'], a:[0,1,2,3], s:'Nederlands en Duits zijn Germaanse talen.'},
+  {k:'Wat betekent het Griekse woord <i>dèmos</i> in "democratie"?', o:['volk','macht','stad','wet'], a:0},
+  {k:'Hoe vaak gebruiken wij Nederlandse woorden met een Latijnse of Griekse oorsprong?', o:['elke dag','bijna nooit','alleen op school','alleen in de kerk'], a:0},
+  {c:'Caesar zei: "[[0]], vidi, vici". De eerste letter van het Griekse alfabet is de [[1]].', a:['veni','alfa'], x:['omega','vini']}]);
+htopic('g1','samenl',2,'De grondslag van onze samenleving',4,'Onze samenleving = klassieke + Germaanse + christelijke cultuur.',[
+  {mu:'Uit welke drie culturen ontstaat onze samenleving?', o:['de klassieke cultuur','de Germaanse cultuur','de christelijke cultuur','de Chinese cultuur','de Egyptische cultuur'], a:[0,1,2]},
+  {m:'Welk soort spoor van de klassieke oudheid is dit?', p:[['de ruïnes van Volubilis','archeologische vondst'],['het woord "democratie"','spoor in onze taal'],['het Romeinse recht in onze wetten','spoor in onze samenleving'],['Frans en Spaans lijken op elkaar','spoor in onze taal'],['de muur van Hadrianus','archeologische vondst']]},
+  {k:'Waarom lijken Italiaans, Spaans en Frans zo op elkaar?', o:['Ze stammen allemaal af van het Latijn van de Romeinen.','Ze stammen af van het Grieks.','De landen liggen aan dezelfde zee.','Ze zijn uitgevonden door Caesar.'], a:0},
+  {k:'Naar wie is de maand augustus genoemd?', o:['naar keizer Augustus','naar de zeegod Poseidon','naar de stad Athene','naar de Germanen'], a:0},
+  {k:'Welke Romeinse letter staat voor het getal 1 000?', o:['M','C','D','X'], a:0}]);
+htopic('g1','inzicht',3,'Bronnen herkennen in voorbeelden',1,'Gemaakt in de tijd zelf = primair. Later gemaakt = secundair. Onderzoek achteraf = historisch werk.',[
+  {k:'Een historica schrijft in 2023 een boek over Julius Caesar, op basis van oude teksten. Wat is dat boek?', o:['een historisch werk','een primaire bron','een materiële bron uit de oudheid','een mondelinge bron'], a:0},
+  {k:'Een munt uit de tijd van keizer Augustus wordt opgegraven in Tongeren. Wat is die munt voor wie de Romeinse tijd onderzoekt?', o:['een primaire bron','een secundaire bron','een historisch werk','een mondelinge bron'], a:0, s:'De munt komt uit de tijd zelf.'},
+  {k:'Een tekening van het Colosseum, gemaakt in 1850. Wat is dat voor wie de Romeinse tijd onderzoekt?', o:['een secundaire bron','een primaire bron','een mondelinge bron','een archeologische vondst uit de oudheid'], a:0, s:'De tekening is later gemaakt dan de Romeinse tijd.'},
+  {k:'Waarom vind je Romeinse sporen van Marokko tot in Engeland?', o:['Het Romeinse Rijk strekte zich uit rond de Middellandse Zee en tot ver in Europa.','De Romeinen reisden graag op vakantie.','Iemand heeft ze later overal naartoe gebracht.','Alle volkeren bouwden toen zoals de Romeinen, zonder contact.'], a:0}]);
+
+/* ------------------------------------------------------------------ LES 2 */
+STORY.g2 = [
+  {t:'Het verleden ordenen in de tijd', h:`<p>Om je weg te vinden in duizenden jaren geschiedenis, delen we de tijd in <b>zeven tijdvakken</b> in:</p><table class="stab"><tr><td><b>prehistorie</b></td><td>tot ca. 3500 v.C.</td></tr><tr><td><b>oude nabije oosten</b></td><td>ca. 3500 v.C. – ca. 800 v.C.</td></tr><tr><td><b>klassieke oudheid</b></td><td>ca. 800 v.C. – ca. 500 n.C.</td></tr><tr><td><b>middeleeuwen</b></td><td>ca. 500 – ca. 1450</td></tr><tr><td><b>vroegmoderne tijd</b></td><td>ca. 1450 – ca. 1750</td></tr><tr><td><b>moderne tijd</b></td><td>ca. 1750 – 1945</td></tr><tr><td><b>hedendaagse tijd</b></td><td>vanaf 1945</td></tr></table><p>De jaren waarin een tijdvak begint of eindigt, heten <b>scharnierdata</b>. Ze verwijzen naar een symbolische gebeurtenis:</p><ul><li>ca. 3500 v.C.: het eerste <b>schrift</b>;</li><li>ca. 800 v.C.: de <b>stichting van Rome</b> (volgens de mythe in 753 v.C.);</li><li>ca. 500: de <b>val van het West-Romeinse Rijk</b>;</li><li>ca. 1450: de <b>val van het Oost-Romeinse Rijk</b>;</li><li>ca. 1750: het begin van de <b>industrialisatie</b>;</li><li>1945: het <b>einde van de Tweede Wereldoorlog</b>.</li></ul>`},
+  {t:'Een indeling is een afspraak', h:`<p>Die zeven tijden zijn een <b>hulpmiddel</b>, gebaseerd op <b>afspraken</b>. Het is niet de enige juiste indeling. In werkelijkheid gaan veranderingen meestal heel <b>langzaam</b>: de scharnierdata zijn <b>symbolisch</b>. Indelingen zijn ook <b>tijds- en plaatsgebonden</b>: de indeling in zeven tijden is de meest gebruikte voor de <b>westerse</b> geschiedenis, maar de Grieken en Romeinen kenden ze zelf nog niet. Hoe recenter de geschiedenis, hoe <b>korter</b> de tijdvakken.</p><p>Naast de <b>christelijke tijdrekening</b> bestaan er nog andere, zoals de <b>joodse</b> en de <b>islamitische</b>. Handige woorden: een <b>decennium</b> = 10 jaar, een <b>eeuw</b> = 100 jaar, een <b>millennium</b> = 1 000 jaar.</p>`},
+  {t:'Het verleden ordenen in de ruimte', h:`<p>Je kunt een gebeurtenis bekijken op verschillende schaal:</p><ul><li><b>lokaal</b>: het plaatselijke (wijk, gemeente, stad);</li><li><b>regionaal</b>: de streek, provincie of het gewest;</li><li><b>nationaal</b>: de staat of het land;</li><li><b>continentaal</b>: het werelddeel;</li><li><b>globaal</b>: de hele wereld.</li></ul><p>Ruimte kan ook zijn: <b>stedelijk</b> (de stad) of <b>ruraal</b> (het platteland); <b>open</b> of <b>gesloten</b> (een open of gesloten landschap of samenleving); <b>continentaal</b> (landinwaarts, niet gericht op de zee) of <b>maritiem</b> (in of aan zee).</p>`},
+  {t:'Het verleden ordenen in domeinen', h:`<p>Tot slot ordenen we de geschiedenis volgens <b>vier maatschappelijke domeinen</b>:</p><ul><li><b>politiek</b>: wie heeft de macht, besturen, oorlog, staten (bv. steden groeien uit tot staten; de Kelten worden verslagen);</li><li><b>sociaal</b>: groepen mensen en hoe ze samenleven (bv. de speciale positie van druïden; loonarbeiders bouwen piramiden);</li><li><b>economisch</b>: hoe mensen in hun levensonderhoud voorzien: landbouw, handel, nijverheid (bv. irrigatielandbouw; jagers en verzamelaars);</li><li><b>cultureel</b>: godsdienst, kunst, wetenschap, schrift (bv. tempels bouwen; schrijven op papyrus).</li></ul>`},
+  {t:'Redeneren over bronnen', h:`<p>Bronnen hebben altijd <b>beperkingen</b>. Stel jezelf drie vragen:</p><ul><li>Is de bron <b>bruikbaar</b>? Geeft ze een antwoord op mijn historische vraag?</li><li>Is de bron <b>representatief</b>? Geeft ze een typerend beeld?</li><li>Is de bron <b>betrouwbaar</b>? Vertelt ze de waarheid?</li></ul><p>De betrouwbaarheid hangt af van de <b>maker</b>, het <b>doelpubliek</b> en de <b>bedoeling</b> (informeren, overtuigen, ontspannen, ontroeren, activeren). Let op de <b>standplaatsgebondenheid</b> van de maker: wie is hij, wanneer en waar leeft hij, wat is zijn maatschappelijke positie?</p><p>Bronnen in je boek zijn vaak <b>bewerkt</b>: <b>vertaald</b> (origineel in een andere taal), <b>"naar …"</b> (geen letterlijke weergave), <b>(…)</b> (er is geknipt) of <b>detail</b> (een materiële bron wordt niet volledig getoond).</p>`},
+  {t:'Geschiedenis is niet het verleden', h:`<p>Het <b>verleden</b> is wat echt gebeurd is, en dat <b>verandert niet meer</b>. <b>Geschiedenis</b> is een <b>reconstructie</b> van dat verleden: ons beeld ervan. Die kennis is altijd <b>onvolledig</b>, want over sommige periodes hebben we weinig bronnen. Onze kennis kan <b>veranderen</b> als er een <b>nieuwe bron</b> ontdekt wordt, of als historici een bron <b>anders interpreteren</b>. Ook onze eigen standplaatsgebondenheid beïnvloedt hoe wij naar het verleden kijken.</p>`}];
+const TV = ['prehistorie','oude nabije oosten','klassieke oudheid','middeleeuwen','vroegmoderne tijd','moderne tijd','hedendaagse tijd'];
+htopic('g2','tijdvak',1,'De zeven tijdvakken',0,'Prehistorie – oude nabije oosten – klassieke oudheid – middeleeuwen – vroegmoderne tijd – moderne tijd – hedendaagse tijd.',[
+  {m:'Verbind elke periode met het juiste tijdvak.', p:[['tot ca. 3500 v.C.','prehistorie'],['ca. 3500 v.C. – ca. 800 v.C.','oude nabije oosten'],['ca. 800 v.C. – ca. 500 n.C.','klassieke oudheid'],['ca. 500 – ca. 1450','middeleeuwen']], x:['moderne tijd']},
+  {m:'Verbind elke periode met het juiste tijdvak.', p:[['ca. 500 – ca. 1450','middeleeuwen'],['ca. 1450 – ca. 1750','vroegmoderne tijd'],['ca. 1750 – 1945','moderne tijd'],['vanaf 1945','hedendaagse tijd']], x:['klassieke oudheid']},
+  {k:'In welk tijdvak leven de Grieken en de Romeinen?', o:TV, a:2, keep:true},
+  {k:'In welk tijdvak valt het jaar 1300?', o:TV, a:3, keep:true},
+  {k:'In welk tijdvak valt het jaar 1600?', o:TV, a:4, keep:true},
+  {c:'Een decennium duurt [[0]] jaar, een millennium duurt [[1]] jaar.', a:['10','1 000|1000'], x:['100','50']}]);
+htopic('g2','ruimte',1,'Begrippen over ruimte',2,'Lokaal < regionaal < nationaal < continentaal < globaal. Ruraal = platteland, maritiem = aan zee.',[
+  {m:'Verbind elk begrip met de juiste omschrijving.', p:[['lokaal','het plaatselijke: wijk, gemeente, stad'],['regionaal','de streek, provincie of het gewest'],['nationaal','de staat of het land'],['continentaal','het werelddeel'],['globaal','de hele wereld']]},
+  {m:'Verbind elk begrip met de juiste omschrijving.', p:[['stedelijke ruimte','de stad'],['rurale ruimte','het platteland'],['maritieme ruimte','in of aan zee'],['continentale ruimte','landinwaarts, niet gericht op de zee']], x:['een gesloten samenleving']},
+  {k:'Een dorp in de Ardennen, ver van de zee, is …', o:['een rurale, continentale ruimte','een stedelijke, maritieme ruimte','een stedelijke, continentale ruimte','een rurale, maritieme ruimte'], a:0}]);
+htopic('g2','domein',1,'De vier domeinen',3,'Politiek = macht en bestuur, sociaal = groepen mensen, economisch = levensonderhoud, cultureel = godsdienst, kunst, wetenschap.',[
+  ...[['De Egyptische schrijvers gebruiken papyrus, rieten pennen en inkt.','cultureel'],['De piramiden zijn niet gebouwd door slaven, maar door loonarbeiders.','sociaal'],['De Egyptenaren bouwen tempels voor hun goden.','cultureel'],['De irrigatielandbouw is heel succesvol.','economisch'],['De steden aan de stromen groeien uit tot ontwikkelde staten.','politiek'],['De Kelten worden verslagen door Germanen en Romeinen.','politiek'],['De druïden en barden hebben een speciale positie in de Keltische samenleving.','sociaal'],['Tot ca. 10 000 jaar geleden leven alle mensen als jagers en verzamelaars.','economisch']]
+    .map(([z,d]) => ({k:`Bij welk domein hoort deze zin? <i>"${z}"</i>`, o:['politiek','sociaal','economisch','cultureel'], a:['politiek','sociaal','economisch','cultureel'].indexOf(d), keep:true}))]);
+htopic('g2','scharnier',2,'Scharnierdata en de tijdlijn',0,'3500 v.C. schrift – 753 v.C. stichting Rome – ca. 500 val West-Romeinse Rijk – ca. 1450 val Oost-Romeinse Rijk – ca. 1750 industrialisatie – 1945 einde WO II.',[
+  {m:'Naar welke gebeurtenis verwijst elke scharnierdatum?', p:[['ca. 3500 v.C.','het eerste schrift'],['ca. 800 v.C.','de stichting van Rome'],['ca. 500','de val van het West-Romeinse Rijk'],['ca. 1450','de val van het Oost-Romeinse Rijk']], x:['het einde van de Tweede Wereldoorlog']},
+  {m:'Naar welke gebeurtenis verwijst elke scharnierdatum?', p:[['ca. 500','de val van het West-Romeinse Rijk'],['ca. 1750','het begin van de industrialisatie'],['1945','het einde van de Tweede Wereldoorlog']], x:['de stichting van Rome','het eerste schrift']},
+  {m:'Zet in de juiste volgorde, van oud naar recent.', p:[['het eerste schrift','1'],['de stichting van Rome','2'],['de val van het West-Romeinse Rijk','3'],['het begin van de industrialisatie','4']]},
+  {k:'Welke gebeurtenis luidt het einde van de klassieke oudheid in?', o:['de val van het West-Romeinse Rijk','de stichting van Rome','het eerste schrift','de val van het Oost-Romeinse Rijk'], a:0},
+  {k:'Volgens de mythe wordt Rome gesticht in …', o:['753 v.C.','476 n.C.','3500 v.C.','1450 n.C.'], a:0}]);
+htopic('g2','indeling',2,'Een indeling is een afspraak',1,'De zeven tijden zijn een hulpmiddel, geen realiteit. Scharnierdata zijn symbolisch.',[
+  {w:'De indeling in zeven tijden is eerder een hulpmiddel gebaseerd op afspraken dan een realiteit.', a:true},
+  {w:'De indeling in zeven tijden is de enige juiste indeling van de geschiedenis.', a:false},
+  {w:'In werkelijkheid gebeuren veranderingen vaak heel langzaam. De scharnierdata zijn symbolisch.', a:true},
+  {w:'Hoe recenter de geschiedenis, hoe langer de tijdvakken.', a:false, s:'Omgekeerd: recente tijdvakken zijn korter.'},
+  {w:'Naast de christelijke tijdrekening bestaan er nog andere, zoals de joodse en de islamitische.', a:true},
+  {w:'De indeling in zeven tijden werd al gebruikt in de klassieke oudheid.', a:false, s:'Die indeling is veel later gemaakt.'},
+  {w:'Indelingen van de geschiedenis zijn tijds- en plaatsgebonden.', a:true}]);
+htopic('g2','bronvraag',2,'Bronnen beoordelen',4,'Bruikbaar = antwoord op je vraag. Representatief = typerend beeld. Betrouwbaar = vertelt de waarheid (maker, doelpubliek, bedoeling).',[
+  {m:'Welke vraag hoort bij welke beperking?', p:[['Is de bron bruikbaar?','Geeft de bron een antwoord op de historische vraag?'],['Is de bron representatief?','Geeft de bron een typerend beeld?'],['Is de bron betrouwbaar?','Vertelt de bron de waarheid?']]},
+  {mu:'Waarvan hangt de betrouwbaarheid van een bron af?', o:['de maker','het doelpubliek','de bedoeling','de kleur van het papier','de grootte van de bron'], a:[0,1,2]},
+  {m:'Wat betekent die vermelding bij een bron?', p:[['Vertaald','De originele bron is in een andere taal.'],['"Naar …"','Het is geen letterlijke weergave van de originele tekst.'],['(…)','Er is op die plaats in de originele bron geknipt.'],['Detail','Een materiële bron wordt niet in haar geheel getoond.']]},
+  {c:'Let bij de maker van een bron op zijn [[0]]: wie is hij, wanneer en waar leeft hij, wat is zijn maatschappelijke positie?', a:['standplaatsgebondenheid'], x:['representativiteit','tijdrekening']}]);
+htopic('g2','situeer',3,'Situeren in tijd, ruimte en domein',0,'Zoek eerst het jaartal en zet het in het juiste tijdvak.',[
+  {k:'De mummie van farao Ramses II (Egypte). In welk tijdvak situeer je die?', o:TV, a:1, keep:true},
+  {k:'De Pont du Gard, gebouwd in de 1e eeuw na de dood van keizer Augustus. In welk tijdvak?', o:TV, a:2, keep:true},
+  {k:'De aanslag op de WTC-torens in New York, 11 september 2001. In welk tijdvak?', o:TV, a:6, keep:true},
+  {k:'Een schildering uit de 14e eeuw. In welk tijdvak?', o:TV, a:3, keep:true},
+  {k:'Een Romeinse weg tussen Tongeren en Bavay. Op welke schaal kijk je als je onderzoekt hoe die weg de streek rond Tongeren veranderde?', o:['regionaal','globaal','continentaal','nationaal'], a:0}]);
+htopic('g2','reconstr',3,'Geschiedenis en het verleden',5,'Het verleden verandert niet. Geschiedenis is een onvolledige reconstructie die kan veranderen.',[
+  {k:'Wat is het verschil tussen het verleden en de geschiedenis?', o:['Het verleden is wat echt gebeurde; geschiedenis is onze reconstructie ervan.','Er is geen verschil.','Geschiedenis is wat echt gebeurde; het verleden is een verhaal.','Het verleden gaat over oorlogen, geschiedenis over kunst.'], a:0},
+  {k:'Waardoor kan onze kennis over het verleden veranderen?', o:['door een nieuwe bron of een nieuwe interpretatie van een bron','doordat het verleden zelf verandert','doordat historici zich vergissen in de jaartallen','dat kan niet: geschiedenis ligt vast'], a:0},
+  {w:'Onze kennis over het verleden is volledig.', a:false, s:'Over sommige periodes hebben we heel weinig bronnen.'},
+  {w:'Onze eigen standplaatsgebondenheid beïnvloedt hoe wij naar het verleden kijken.', a:true},
+  {w:'Het verleden kan veranderen.', a:false, s:'Het verleden blijft hetzelfde. Onze kennis erover (de geschiedenis) kan veranderen.'}]);
+
+/* ------------------------------------------------------------------ LES 3 */
+STORY.g3 = [
+  {t:'Het Middellandse Zeeklimaat', h:`<p>De Griekse en Romeinse samenlevingen ontstaan in het <b>Middellandse Zeegebied</b>. Daar heerst het <b>Middellandse Zeeklimaat</b>, ook <b>mediterraan klimaat</b> genoemd: <b>warme, droge zomers</b> met weinig neerslag en <b>zachte, natte</b> herfst- en wintermaanden. In de zomer is het er veel warmer dan bij ons.</p><p>Typische landbouwproducten: <b>olijven</b> (olijfolie), <b>druiven</b> (wijn), <b>graan</b> (brood) en ook sinaasappelen.</p>`},
+  {t:'Twee heel verschillende bekkens', h:`<p>De Middellandse Zee heeft twee delen, en die verschillen sterk:</p><table class="stab"><tr><th></th><th>westelijk bekken (Italië)</th><th>oostelijk bekken (Griekenland)</th></tr><tr><td>eilanden</td><td>weinig</td><td>veel</td></tr><tr><td>kustlijn</td><td>eerder recht</td><td>grillig</td></tr><tr><td>reliëf</td><td>bergachtig</td><td>bergachtig</td></tr><tr><td>landschap</td><td>grote vruchtbare vlakten, <b>open ruimte</b></td><td>kleine vruchtbare vlakten, <b>gesloten ruimte</b></td></tr><tr><td>scheepvaart</td><td>minder afhankelijk</td><td><b>meer afhankelijk</b> (visvangst, handel)</td></tr><tr><td>landbouw</td><td>meer opbrengst</td><td>minder opbrengst</td></tr><tr><td>gemeenschappen</td><td>groot</td><td>klein</td></tr></table><p>Zie je het verband? In Griekenland scheiden bergen en zee de mensen van elkaar. Er is weinig vruchtbare grond, dus trekken de Grieken de zee op, en ze leven in <b>kleine gemeenschappen</b>.</p>`},
+  {t:'Op de kaart', h:`<p><b>Italië</b> (het Italische schiereiland): de <b>Alpen</b> in het noorden, de <b>Apennijnen</b> als bergrug door het midden, de rivier de <b>Po</b> in het noorden, de <b>Tiber</b> waaraan <b>Rome</b> ligt, het eiland <b>Sicilië</b> in het zuiden, en de <b>Adriatische Zee</b> aan de oostkant.</p><p><b>De Griekse wereld</b>: het <b>Griekse schiereiland</b>, de <b>Egeïsche Zee</b> vol eilanden tussen Griekenland en <b>Klein-Azië</b> (de huidige westkust van Turkije), het eiland <b>Kreta</b> in het zuiden, de <b>Peloponnesos</b> met <b>Sparta</b>, en <b>Attica</b> met <b>Athene</b>.</p>`},
+  {t:'Buren in het centrum en de periferie', h:`<p>Griekenland en Italië vormen het <b>centrum</b> van de klassieke oudheid. Rondom, in de <b>periferie</b>, leven andere volkeren:</p><ul><li><b>Kretenzers</b> (minoïsche samenleving, vanaf 2000 v.C.): handel en visvangst; rond 1450 v.C. nemen de Grieken het eiland over.</li><li><b>Mesopotamië</b>, tussen <b>Eufraat en Tigris</b>: de oudste stroomcultuur (ca. 3500 v.C.).</li><li><b>Perzen</b>: vanaf 550 v.C. veroveren ze een groot rijk (Klein-Azië, Fenicië, Palestina, Egypte). Hun hoofdstad <b>Persepolis</b> ligt in het huidige <b>Iran</b>.</li><li><b>Feniciërs</b>: kleine stadstaten ten noorden van Palestina, uitstekende <b>zeevaarders en handelaars</b> met handelsposten en kolonies, zoals <b>Carthago</b> in Noord-Afrika.</li><li><b>Israëlieten</b>: oorspronkelijk nomaden, vestigen zich rond 1200 v.C. in Kanaän (Palestina) en geloven in <b>één god</b>.</li><li><b>Kelten</b> (Galliërs): vanaf de 8e eeuw over Centraal- en West-Europa verspreid, vormen <b>nooit één groot rijk</b>.</li><li><b>Iberiërs</b>: in het huidige Spanje en Portugal, handel met Feniciërs en Grieken.</li><li><b>Etrusken</b>: de belangrijkste samenleving in Italië in de 8e eeuw v.C.; ze hebben een <b>grote invloed op het jonge Rome</b>. Sommige Romeinse koningen zijn Etrusken.</li><li><b>Egypte</b>: de stroomcultuur aan de <b>Nijl</b>.</li></ul>${SB('Een mythe uit Kreta:', 'koning <b>Minos</b> sluit de <b>Minotauros</b>, half mens half stier, op in een <b>labyrint</b>. De Atheense held <b>Theseus</b> doodt hem met de hulp van Ariadne. Naar Minos heet de Kretenzische samenleving <b>minoïsch</b>.')}`}];
+htopic('g3','klimaat',1,'Het Middellandse Zeeklimaat',0,'Warme, droge zomers en zachte, natte winters. Olijven, druiven en graan.',[
+  {c:'Het Middellandse Zeeklimaat heet ook het [[0]] klimaat. De zomers zijn warm en [[1]], de winters zacht en [[2]].', a:['mediterraan|mediterrane','droog','nat'], x:['continentaal','koud']},
+  {mu:'Welke landbouwproducten zijn typisch voor het Middellandse Zeegebied?', o:['olijven','druiven','graan','aardappelen','rijst'], a:[0,1,2]},
+  {k:'In welk seizoen valt er in Griekenland en Italië het minst neerslag?', o:['in de zomer','in de winter','in de herfst','overal evenveel'], a:0},
+  {k:'Van welk product is wijn het eindresultaat?', o:['druiven','olijven','graan','sinaasappelen'], a:0}]);
+htopic('g3','kaart',1,'Aardrijkskunde van Italië en Griekenland',2,'Italië: Alpen, Apennijnen, Po, Tiber (Rome), Sicilië, Adriatische Zee. Griekenland: Egeïsche Zee, Kreta, Klein-Azië, Peloponnesos (Sparta), Attica (Athene).',[
+  {k:'Aan welke rivier ligt Rome?', o:['de Tiber','de Po','de Nijl','de Eufraat'], a:0},
+  {k:'Welke bergketen loopt als een ruggengraat door Italië?', o:['de Apennijnen','de Alpen','de Pyreneeën','de Olympos'], a:0},
+  {k:'Op welk schiereiland ligt Sparta?', o:['de Peloponnesos','Attica','Klein-Azië','Sicilië'], a:0},
+  {k:'Welke zee ligt tussen Griekenland en Klein-Azië?', o:['de Egeïsche Zee','de Adriatische Zee','de Zwarte Zee','de Noordzee'], a:0},
+  {k:'In welke landstreek ligt Athene?', o:['Attica','de Peloponnesos','Kreta','Sicilië'], a:0},
+  {k:'Welke zee ligt ten oosten van Italië?', o:['de Adriatische Zee','de Egeïsche Zee','de Rode Zee','de Oostzee'], a:0}]);
+htopic('g3','volk',1,'Volkeren rond de Middellandse Zee',3,'Feniciërs = zeevaarders en handelaars (Carthago). Perzen = groot rijk vanaf 550 v.C. Etrusken = invloed op Rome. Israëlieten = één god.',[
+  {m:'Verbind elk volk met het juiste kenmerk.', p:[['Feniciërs','zeevaarders en handelaars, stichten Carthago'],['Perzen','veroveren vanaf 550 v.C. een groot rijk'],['Israëlieten','geloven in één god'],['Etrusken','hebben veel invloed op het jonge Rome']], x:['leven aan de Nijl']},
+  {m:'Verbind elk volk met het juiste kenmerk.', p:[['Kretenzers','minoïsche samenleving op een eiland'],['Kelten','vormen nooit één groot rijk'],['Iberiërs','leven in het huidige Spanje en Portugal'],['Mesopotamiërs','oudste stroomcultuur tussen Eufraat en Tigris']]},
+  {k:'In welk huidig land ligt Persepolis, de hoofdstad van het Perzische Rijk?', o:['Iran','Griekenland','Egypte','Italië'], a:0},
+  {c:'Griekenland en Italië vormen het [[0]] van de klassieke oudheid. De andere volkeren leven in de [[1]].', a:['centrum','periferie'], x:['kolonie','hoofdstad']},
+  {k:'Naar welke mythische koning is de minoïsche samenleving op Kreta genoemd?', o:['Minos','Theseus','Zeus','Agamemnon'], a:0}]);
+htopic('g3','bekken',2,'Westelijk en oostelijk bekken vergelijken',1,'Oost (Griekenland): veel eilanden, grillige kust, kleine vlakten, gesloten ruimte, meer scheepvaart, kleine gemeenschappen.',[
+  {m:'Hoort dit kenmerk bij het westelijke of het oostelijke bekken?', p:[['veel eilanden','oostelijk bekken'],['grote vruchtbare vlakten','westelijk bekken'],['grillige kustlijn','oostelijk bekken'],['kleine gemeenschappen','oostelijk bekken'],['meer landbouwopbrengst','westelijk bekken']]},
+  {m:'Hoort dit kenmerk bij het westelijke of het oostelijke bekken?', p:[['eerder rechte kustlijn','westelijk bekken'],['gesloten ruimte','oostelijk bekken'],['meer afhankelijk van scheepvaart','oostelijk bekken'],['grote gemeenschappen','westelijk bekken']]},
+  {k:'Welk kenmerk hebben het westelijke en het oostelijke bekken gemeenschappelijk?', o:['Ze zijn allebei bergachtig.','Ze hebben allebei veel eilanden.','Ze hebben allebei een grillige kust.','Ze hebben allebei grote vlakten.'], a:0}]);
+htopic('g3','gevolg',2,'Oorzaak en gevolg: natuur en samenleving',1,'Weinig vruchtbare grond en veel zee → scheepvaart. Bergen en kleine vlakten → kleine gemeenschappen.',[
+  {k:'Waarom zijn de Grieken sterk afhankelijk van de scheepvaart?', o:['Er is weinig vruchtbare grond, maar veel kust en eilanden.','Ze houden niet van landbouw.','Er zijn geen bergen in Griekenland.','De Romeinen verbieden hen landbouw.'], a:0},
+  {k:'Waarom ontstaan er in Griekenland kleine gemeenschappen?', o:['Bergen en zee scheiden de kleine vruchtbare vlakten van elkaar.','Griekenland is een groot, vlak land.','Er wonen maar weinig mensen.','Het klimaat is te koud.'], a:0},
+  {m:'Verbind de oorzaak met het gevolg.', p:[['weinig vruchtbare grond','minder landbouwopbrengst'],['veel eilanden en een grillige kust','veel scheepvaart, visvangst en handel'],['bergen scheiden de vlakten','kleine gemeenschappen'],['grote vruchtbare vlakten in Italië','grote gemeenschappen']]},
+  {c:'Een landschap dat door bergen in kleine stukken verdeeld is, noemen we een [[0]] ruimte. Een ruimte in of aan zee is een [[1]] ruimte.', a:['gesloten','maritieme'], x:['open','continentale']}]);
+htopic('g3','inzicht',3,'Inzicht: het Middellandse Zeegebied',3,'Denk aan het verband tussen natuur, samenleving en contact met andere volkeren.',[
+  {k:'Waarom komen de Grieken zo vaak in contact met andere volkeren zoals de Feniciërs en de Egyptenaren?', o:['Ze varen veel over zee voor handel.','Ze wonen allemaal in hetzelfde land.','Ze spreken dezelfde taal.','Ze zijn allemaal Perzen.'], a:0},
+  {k:'De Griekse landschappen zijn …', o:['maritiem','continentaal','enkel stedelijk','vlak en open'], a:0},
+  {k:'Wat kun je afleiden uit de mythe van de Minotauros en het labyrint?', o:['Kreta was een machtige zeemacht die andere gebieden onderwierp.','Kreta lag in Noord-Europa.','Op Kreta woonden echte monsters.','De Kretenzers kenden geen zee.'], a:0, s:'Volgens de mythe moesten onderworpen gebieden jongeren naar Kreta sturen. De macht van Minos steunde op de zee.'},
+  {k:'Welk volk had de meeste invloed op het ontstaan van het jonge Rome?', o:['de Etrusken','de Kelten','de Israëlieten','de Perzen'], a:0}]);
+
+/* ------------------------------------------------------------------ LES 4 */
+STORY.g4 = [
+  {t:'Nieuwkomers rond 2000 v.C.', h:`<p>Stel je voor: rond <b>2000 v.C.</b> trekken <b>Indo-Europese stammen</b> het Griekse schiereiland binnen. Ze onderwerpen de oorspronkelijke inwoners. Die eerste Grieken uit de <b>bronstijd</b> noemen we <b>Mykeners</b>, naar hun indrukwekkendste vindplaats: <b>Mykene</b>.</p><p>Rond <b>1400 v.C.</b> reikt hun macht over het <b>Griekse schiereiland</b>, de <b>eilanden van de Egeïsche Zee</b>, <b>Kreta</b> en de <b>westkust van Klein-Azië</b>. In de 14e eeuw v.C. nemen ze de leiding over van de Kretenzers.</p>`},
+  {t:'Koningen in burchten', h:`<p>De Mykeense cultuur schittert van ca. <b>1600 tot 1200 v.C.</b> De belangrijkste centra zijn ommuurde burchten of paleizen in <b>Mykene, Pylos en Argos</b> op de Peloponnesos. Elk centrum is een <b>zelfstandig koninkrijkje</b>.</p><ul><li>De <b>koning</b> heeft <b>alle macht</b>: militair, politiek, economisch, sociaal en godsdienstig.</li><li>De <b>edellieden</b> geven hem <b>militaire steun</b>.</li><li>Het <b>gewone volk</b> moet <b>gehoorzamen</b>; het zijn landbouwers en handelaars.</li></ul><p>De hele economie draait rond het paleis: het bewaart de voorraden, verdeelt het graan en bestuurt de dorpen. Dat heet een <b>paleiseconomie</b>. De Mykeners leven van de <b>landbouw</b>, maar door de groeiende bevolking moeten ze ook <b>handel</b> drijven (met Syrië, Egypte en Zuid-Italië). Misschien plunderden ze ook.</p>`},
+  {t:'Kleitabletten en het Lineair B', h:`<p>De Kretenzers hadden een eigen schrift, het <b>Lineair A</b>, dat <b>niemand volledig kan ontcijferen</b>. De Mykeners ontwikkelen een gelijkaardig schrift: het <b>Lineair B</b>. Omdat de taal ervan <b>vroeg-Grieks</b> is, kunnen geleerden het wél lezen. Zo weten we: <b>de Mykeners spreken Grieks</b>.</p><p>Ze schrijven op <b>kleitabletten</b>, vooral om de <b>voorraden bij te houden</b>. Normaal werden die tabletten schoongeveegd en opnieuw gebruikt. Maar de paleizen zijn verwoest door <b>branden</b>, en daardoor werden de tabletten <b>gebakken</b> en bewaard. Een ramp voor de Mykeners, een geluk voor de historici!</p>`},
+  {t:'Wat de graven en muren vertellen', h:`<p>In <b>1876</b> vindt <b>Heinrich Schliemann</b> in Mykene een <b>gouden dodenmasker</b>. In de koninklijke graven liggen gouden voorwerpen, sieraden en veel <b>wapens</b>. Er zijn ook enorme <b>koepelgraven</b>, zoals het "schathuis van Atreus". Wat leer je daaruit?</p><ul><li>De koningen waren <b>rijk en machtig</b>; <b>oorlog voeren</b> was belangrijk.</li><li>Ze geloofden in een <b>leven na de dood</b> (ze kregen schatten mee in hun graf).</li><li>Ze waren <b>verfijnde kunstenaars</b> (goudsmeden) en <b>goede bouwers</b>.</li></ul><p>Mykene ligt op een <b>hoogte</b>, met <b>ringmuren van 3 tot 8 meter dik</b>: de Mykeners zijn een strijdlustig volk en willen zich beschermen. De muren zijn gebouwd met gigantische blokken. De Grieken dachten later dat <b>cyclopen</b> (eenogige reuzen) ze gebouwd hadden: <b>cyclopische muren</b>. Die mythe is misschien ontstaan door schedels van prehistorische dwergolifanten, met een groot gat in het midden.</p>`},
+  {t:'Troje en het houten paard', h:`<p>Volgens de dichter <b>Homeros</b> verwoest een verbond van Griekse steden de stad <b>Troje</b> tijdens de <b>Trojaanse Oorlog</b>. Homeros schreef de twee oudste werken van de westerse literatuur: de <b>Ilias</b> (over de Trojaanse Oorlog) en de <b>Odyssee</b>. Het beroemde <b>paard van Troje</b> komt niet in de Ilias voor, maar wel in de Odyssee: Griekse <b>soldaten</b> verstoppen zich in de buik van een houten paard, de Trojanen trekken het zelf binnen, en 's nachts stormen de Grieken naar buiten.</p><p>Schliemann vond de fundamenten van Troje. Maar of de oorlog echt gebeurd is, weten we <b>niet zeker</b>. Mythen kunnen een kern van waarheid bevatten.</p>`},
+  {t:'Het einde van Mykene', h:`<p>Rond <b>1250–1000 v.C.</b> verzwakken de Mykeense rijkjes. Waarom precies, weten <b>ook historici niet</b>: waren de natuurlijke rijkdommen uitgeput? Kon de landbouw de groeiende bevolking niet meer voeden? Was er oorlog tussen de vorsten? Vielen vreemde volkeren binnen? Zeker is dat rond <b>1200 v.C.</b> centra verwoest worden en grote groepen mensen rondzwerven. Rond <b>1000 v.C.</b> is de Mykeense cultuur verdwenen: ze gaat ten onder aan <b>oorlogen en migraties</b>. Het duurt eeuwen voor Griekenland zich herstelt.</p>`}];
+htopic('g4','feiten',1,'De Mykeners: tijd en plaats',0,'Ca. 2000 v.C. komen Indo-Europese stammen; bloei ca. 1600–1200 v.C.; centra Mykene, Pylos, Argos.',[
+  {k:'Wanneer trekken Indo-Europese stammen het Griekse schiereiland binnen?', o:['rond 2000 v.C.','rond 776 v.C.','rond 500 n.C.','rond 3500 v.C.'], a:0},
+  {k:'Waarom heten de eerste Grieken "Mykeners"?', o:['naar hun belangrijkste vindplaats Mykene','naar hun koning Mykos','omdat ze uit Mykonos komen','naar de god Mykè'], a:0},
+  {mu:'Welke steden zijn belangrijke Mykeense centra?', o:['Mykene','Pylos','Argos','Rome','Carthago'], a:[0,1,2]},
+  {k:'In welke periode bloeit de Mykeense cultuur?', o:['ca. 1600 – ca. 1200 v.C.','ca. 800 v.C. – ca. 500 n.C.','ca. 3500 – ca. 3000 v.C.','ca. 500 – ca. 1450'], a:0},
+  {mu:'Over welke gebieden strekt de macht van de Mykeners zich rond 1400 v.C. uit?', o:['het Griekse schiereiland','de eilanden van de Egeïsche Zee','de westkust van Klein-Azië','het westelijke bekken van de Middellandse Zee','Egypte'], a:[0,1,2]}]);
+htopic('g4','samenl',1,'De Mykeense samenleving',1,'Koning: alle macht. Edellieden: militaire steun. Volk: gehoorzamen. Paleiseconomie.',[
+  {m:'Wie doet wat in de Mykeense samenleving?', p:[['de koning','heeft alle macht'],['de edellieden','geven militaire steun'],['het gewone volk','moet gehoorzamen']], x:['kiest de koning']},
+  {c:'Het paleis bewaart de voorraden, verdeelt het graan en bestuurt de omliggende dorpen. Dat noemen we een [[0]].', a:['paleiseconomie'], x:['geldeconomie','democratie']},
+  {k:'Waarvan leven de Mykeners vooral?', o:['van de landbouw, aangevuld met handel','enkel van de visvangst','van de mijnbouw','van toerisme'], a:0},
+  {k:'Waarom moeten de Mykeners handel drijven?', o:['De bevolking groeit en ze hebben extra voedsel nodig.','Ze hebben te veel graan.','De koning houdt van reizen.','Ze kennen geen landbouw.'], a:0}]);
+htopic('g4','schrift',1,'Lineair A en Lineair B',2,'Lineair A (Kretenzers) is niet ontcijferd. Lineair B is vroeg-Grieks en wel ontcijferd. Kleitabletten voor voorraden.',[
+  {c:'Het schrift van de Kretenzers, het Lineair [[0]], is niet ontcijferd. Het schrift van de Mykeners, het Lineair [[1]], wel.', a:['A','B'], x:['C','Z'], nobank:false},
+  {k:'Waarvoor gebruiken de Mykeners het Lineair B vooral?', o:['om de voorraden bij te houden','om gedichten te schrijven','om brieven naar Egypte te sturen','om wetten in steen te kappen'], a:0},
+  {k:'Welke taal spreken de Mykeners?', o:['Grieks','Latijn','Egyptisch','een onbekende taal'], a:0, s:'Het Lineair B is vroeg-Grieks.'},
+  {k:'Waarop schrijven de Mykeners?', o:['op kleitabletten','op papier','op perkament','op houten plankjes'], a:0}]);
+htopic('g4','troje',1,'Homeros en de Trojaanse Oorlog',4,'Homeros schreef de Ilias en de Odyssee. Het paard van Troje staat in de Odyssee.',[
+  {k:'Wie schreef de Ilias en de Odyssee?', o:['Homeros','Herodotos','Pausanias','Schliemann'], a:0},
+  {k:'Wat zat er verstopt in de romp van het paard van Troje?', o:['Griekse soldaten','een tijdbom','giftige stoffen','goud'], a:0},
+  {w:'Het paard van Troje komt voor in de Ilias.', a:false, s:'Het komt voor in de Odyssee, niet in de Ilias.'},
+  {k:'Wie vond de fundamenten van Troje en het gouden dodenmasker in Mykene?', o:['Heinrich Schliemann','Homeros','Herodotos','Patrick Gouw'], a:0}]);
+htopic('g4','oorzaak',2,'Verbanden: oorzaak en gevolg bij de Mykeners',2,'Branden bakten de kleitabletten. Lineair B is Grieks, dus leesbaar. Dikke muren: bescherming tegen invallen.',[
+  {k:'Waarom zijn er duizenden Mykeense kleitabletten bewaard gebleven?', o:['De paleizen brandden af, waardoor de tabletten gebakken werden.','De Mykeners begroeven ze om ze te bewaren.','Klei vergaat nooit, ook niet als het nat wordt.','Schliemann heeft ze nagemaakt.'], a:0},
+  {k:'Waarom kunnen geleerden het Lineair B wel lezen en het Lineair A niet?', o:['De taal van het Lineair B is vroeg-Grieks.','Het Lineair B is in het Latijn.','Van het Lineair A zijn geen tabletten bewaard.','Het Lineair A is te klein geschreven.'], a:0},
+  {k:'Waarom ligt Mykene op een hoogte, met muren van 3 tot 8 meter dik?', o:['Het is een strijdlustig volk dat zich wil beschermen tegen invallen.','Om beter naar de sterren te kijken.','Omdat er beneden geen water was.','Omdat de goden dat bevolen.'], a:0},
+  {m:'Zet in de juiste volgorde.', p:[['Indo-Europese stammen trekken Griekenland binnen','1'],['De Mykeense cultuur bloeit','2'],['Mykeense centra worden verwoest','3'],['De Mykeense cultuur is verdwenen','4']]},
+  {m:'Verbind elke datum met wat er gebeurt.', p:[['ca. 2000 v.C.','de eerste Grieken komen'],['ca. 1600 v.C.','begin van de Mykeense bloei'],['ca. 1200 v.C.','centra worden verwoest'],['ca. 1000 v.C.','einde van de Mykeense cultuur']]}]);
+htopic('g4','ondergang',2,'De ondergang van Mykene',5,'Rond 1200 v.C. verwoesting, rond 1000 v.C. einde: oorlogen en migraties. De precieze oorzaken zijn onbekend.',[
+  {c:'De Mykeense cultuur gaat ten onder aan [[0]] en [[1]].', a:['oorlogen','migraties'], x:['overstromingen','ziektes']},
+  {k:'Wanneer komt er een einde aan de Mykeense cultuur?', o:['ca. 1000 v.C.','ca. 1600 v.C.','ca. 2000 v.C.','ca. 500 n.C.'], a:0},
+  {mu:'Welke mogelijke oorzaken van de ondergang noemen historici? (Ze weten het niet zeker.)', o:['uitgeputte natuurlijke rijkdommen','de landbouw kan de bevolking niet meer voeden','oorlog tussen de vorstendommen','vreemde invallers','een aanval van de Romeinen'], a:[0,1,2,3], s:'De Romeinen komen pas veel later.'}]);
+htopic('g4','inzicht',3,'Inzicht: wat vondsten ons leren',3,'Rijke graven → macht en rijkdom. Wapens → oorlog. Schatten in het graf → geloof in een leven na de dood.',[
+  {m:'Wat leert elke vondst ons?', p:[['gouden dodenmaskers en sieraden','de koningen waren rijk en machtig'],['veel wapens in de graven','oorlog voeren was belangrijk'],['schatten meegegeven in het graf','ze geloofden in een leven na de dood'],['enorme koepelgraven','ze waren goede bouwers']]},
+  {k:'Waarom spreken we van "cyclopische" muren?', o:['De Grieken dachten dat eenogige reuzen, cyclopen, ze gebouwd hadden.','Ze zijn rond als een cirkel.','Ze zijn gebouwd door koning Cyclops.','Ze hebben maar één poort, als een oog.'], a:0},
+  {k:'Waarom weten historici niet precies waarom de Mykeense cultuur verdween?', o:['Er zijn te weinig bronnen die het vertellen.','Ze hebben er nog nooit over nagedacht.','Het staat duidelijk in de Ilias.','De Mykeners hebben nooit bestaan.'], a:0},
+  {k:'Is het zeker dat de Trojaanse Oorlog echt gebeurd is?', o:['Nee: Troje bestond, maar of het verhaal waargebeurd is, weten we niet zeker.','Ja, Homeros was er zelf bij.','Ja, het paard is teruggevonden.','Nee, want Troje heeft nooit bestaan.'], a:0},
+  {k:'Schliemann dacht dat het gouden masker van de mythische koning Agamemnon was. Wat zegt dat over het gebruik van mythen als bron?', o:['Mythen kunnen een kern van waarheid bevatten, maar je moet ze controleren.','Mythen zijn altijd volledig waar.','Mythen zijn nooit bruikbaar.','Archeologen mogen geen mythen lezen.'], a:0}]);
+
+/* ------------------------------------------------------------------ LES 5 */
+STORY.g5 = [
+  {t:'Hellas: een land van bergen en dalen', h:`<p>De Grieken noemen hun land <b>Hellas</b>. (De Romeinen noemden het later Graecia, Griekenland.) Hellas bestaat uit veel <b>steile bergketens, diepe dalen en een aantal kleine vlakten</b>. In zo'n <b>gesloten ruimte</b> ontstaat niet makkelijk één groot rijk, zoals het Oude Egypte. Wel ontstaan er veel <b>onafhankelijke stadstaten</b>: <b>poleis</b> (enkelvoud: <b>polis</b>). De bergen maken het contact tussen de poleis moeilijk.</p>`},
+  {t:'Hoe een polis ontstaat', h:`<ol><li>Het reliëf maakt het moeilijk om in grote groepen samen te leven: er ontstaan overal <b>kleine boerennederzettingen</b>.</li><li>Op een goed verdedigbare plaats, een hoge rots of steile helling, bouwt men een <b>burcht</b>: de <b>akropolis</b> (een hogergelegen gebied met een politieke en/of religieuze functie).</li><li>Rond die burcht drijft men <b>handel</b> en maakt men producten. Er komen openbare gebouwen, tempels en theaters.</li><li>Zo ontstaat een <b>centrum</b>. Samen met de omliggende landbouwgebieden en dorpen vormt het een <b>polis</b>.</li></ol>`},
+  {t:'Wat maakt een polis?', h:`<p>De reiziger <b>Pausanias</b> (2e eeuw) beschrijft Hellas polis per polis. Hij vindt dat een polis bestuursgebouwen, een gymnasion, een theater, een openbaar plein en watertoevoer hoort te hebben. Toch noemt hij Panopeus een polis, hoewel het dat allemaal mist! Wat een polis echt nodig heeft: een <b>afgebakend gebied</b>, een <b>eigen bestuur</b> en een <b>eigen naam</b>.</p><p>Elke polis wil onafhankelijk zijn:</p><ul><li><b>autarkie</b> = <b>economisch</b> onafhankelijk: zelf genoeg voedsel en gebruiksvoorwerpen maken;</li><li><b>autonomie</b> = <b>politiek</b> onafhankelijk: eigen bestuur, wetten, leger en rechtspraak.</li></ul><p>De poleis zijn <b>klein</b>, meestal veel kleiner dan een Belgische provincie. Athene (ongeveer 2 550 km²) was uitzonderlijk groot. Vlaanderen is meer dan 13 000 km².</p>`},
+  {t:'Toch één volk: de culturele eenheid', h:`<p>Politiek zijn de Grieken <b>verdeeld</b>: geen één staat, en de poleis voeren soms oorlog tegen elkaar. Maar <b>cultureel</b> vormen ze <b>één geheel</b>. De geschiedschrijver <b>Herodotos</b> (de "vader van de geschiedschrijving") noemt wat hen bindt: <b>bloed- en taalverwantschap</b>, <b>gemeenschappelijke heiligdommen en goden</b>, <b>offerplechtigheden</b> en <b>gelijksoortige zeden</b>.</p><p>De dichter <b>Homeros</b> (8e eeuw v.C.) speelt een grote rol: overal in Hellas kent men zijn verhalen. Zo krijgen alle Grieken <b>dezelfde kijk op het leven</b> en dezelfde <b>deugden</b>: dapperheid, verstand, trouw, eergevoel en zelfopoffering. En ze gaan <b>dezelfde goden</b> vereren. In de Ilias toont de held Hector <b>dapperheid</b>: hij wil niet roemloos sterven.</p><p>Ook de <b>Panhelleense Spelen</b>, zoals de Olympische Spelen, de heilige berg <b>Olympos</b> en dezelfde stijl van kunst en bouwwerken verbinden de Grieken. Vandaar de titel van de les: <b>politiek verdeeld, maar cultureel één</b>.</p>`}];
+htopic('g5','begrip',1,'Hellas, polis en akropolis',0,'Hellas = het land van de Grieken. Polis = stadstaat (meervoud poleis). Akropolis = hogergelegen burcht.',[
+  {m:'Verbind het begrip met de omschrijving.', p:[['Hellas','zo noemen de Grieken hun land'],['polis','een stadstaat'],['akropolis','een hogergelegen gebied in de polis met een politieke en/of religieuze functie'],['poleis','het meervoud van polis']], x:['een groot rijk met één koning']},
+  {c:'Een polis is een onafhankelijke [[0]]. Het meervoud van polis is [[1]].', a:['stadstaat','poleis'], x:['provincie','polissen']},
+  {k:'Waarom ontstaat er in Hellas geen groot rijk zoals in Egypte?', o:['Het land is verdeeld door steile bergen: een gesloten ruimte.','De Grieken willen geen koning.','Er is te weinig zee.','Egypte verbiedt het.'], a:0},
+  {k:'Wat leert de kaart je over het reliëf van Hellas?', o:['veel steile bergketens, diepe dalen en een aantal kleine vlakten','een grote vlakte zonder bergen','vooral woestijn','grote rivieren zoals de Nijl'], a:0}]);
+htopic('g5','auto',1,'Autarkie en autonomie',2,'Autarkie = economisch onafhankelijk. Autonomie = politiek onafhankelijk (eigen bestuur, wetten, leger, rechtspraak).',[
+  {m:'Verbind het begrip met de juiste uitleg.', p:[['autarkie','economisch onafhankelijk: zelf genoeg voedsel en producten maken'],['autonomie','politiek onafhankelijk: eigen bestuur, wetten, leger en rechtspraak']], x:['afhankelijk van een groot rijk']},
+  {c:'Elke polis heeft haar eigen bestuur, wetten, leger en rechtspraak. Dat noemen we [[0]].', a:['autonomie'], x:['autarkie','democratie']},
+  {c:'Elke polis probeert voor zichzelf genoeg voedsel en gebruiksvoorwerpen te maken. Dat noemen we [[0]].', a:['autarkie'], x:['autonomie','kolonisatie']},
+  {k:'Hoe groot zijn de meeste poleis?', o:['klein: meestal veel kleiner dan een Belgische provincie','groter dan Vlaanderen','zo groot als Egypte','ongeveer zo groot als Europa'], a:0}]);
+htopic('g5','eenheid',1,'De culturele eenheid van de Grieken',3,'Taal, verwantschap, dezelfde goden en heiligdommen, offers, zeden, Homeros, de Panhelleense Spelen.',[
+  {mu:'Wat verbindt de Grieken volgens Herodotos?', o:['bloed- en taalverwantschap','gemeenschappelijke heiligdommen en goden','offerplechtigheden','gelijksoortige zeden','één gemeenschappelijke koning','één leger voor heel Hellas'], a:[0,1,2,3]},
+  {k:'Welke deugd toont Hector als hij zegt dat hij niet roemloos wil sterven?', o:['dapperheid','bescheidenheid','verstand','gierigheid'], a:0},
+  {mu:'Welke deugden toont Homeros in zijn verhalen?', o:['dapperheid','verstand','trouw','eergevoel','luiheid'], a:[0,1,2,3]},
+  {w:'De Grieken vereren dezelfde goden.', a:true},
+  {w:'Alle poleis hebben hetzelfde politieke bestuur.', a:false, s:'Elke polis heeft een eigen bestuur (autonomie).'},
+  {w:'De Grieken beseffen dat zij in één grote staat, Hellas, wonen.', a:false, s:'Hellas is geen staat: het bestaat uit onafhankelijke poleis.'}]);
+htopic('g5','ontstaan',2,'Hoe een polis ontstaat',1,'Kleine nederzettingen → burcht op een hoogte → handel en openbare gebouwen → centrum met omliggende dorpen = polis.',[
+  {m:'Zet de stappen in de juiste volgorde.', p:[['Het bergachtige reliëf maakt grote groepen moeilijk: er ontstaan kleine boerennederzettingen.','stap 1'],['Op een goed verdedigbare hoogte bouwt men een burcht.','stap 2'],['Rond de burcht drijft men handel en bouwt men tempels en theaters.','stap 3'],['Het centrum vormt samen met de omliggende dorpen een polis.','stap 4']]},
+  {k:'Waarom bouwt men de burcht op een hoge rots of steile helling?', o:['Daar is ze goed te verdedigen.','Daar is het warmer.','Daar groeien de beste olijven.','Daar is er meer water.'], a:0}]);
+htopic('g5','verband',2,'Politiek verdeeld, cultureel één',3,'Politiek: aparte poleis met eigen bestuur. Cultureel: zelfde taal, goden, spelen, Homeros.',[
+  {m:'Toont dit de politieke verdeeldheid of de culturele eenheid van de Grieken?', p:[['Elke polis heeft een eigen leger.','politieke verdeeldheid'],['Alle Grieken kennen de verhalen van Homeros.','culturele eenheid'],['Atleten uit heel Hellas komen naar Olympia.','culturele eenheid'],['De poleis voeren soms oorlog tegen elkaar.','politieke verdeeldheid'],['Alle Grieken spreken Grieks.','culturele eenheid']]},
+  {k:'Wat betekent de titel "politiek verdeeld, maar cultureel één"?', o:['De Grieken hebben geen gemeenschappelijk bestuur, maar wel dezelfde taal, goden en gewoonten.','De Grieken hebben één koning, maar elke stad heeft een andere taal.','De Grieken zijn het altijd met elkaar eens.','De Grieken hebben geen cultuur.'], a:0},
+  {k:'Hoe zorgt Homeros voor eenheid bij de Grieken?', o:['Door zijn verhalen krijgen alle Grieken dezelfde levensvisie en vereren ze dezelfde goden.','Hij wordt koning van heel Hellas.','Hij schrijft de wetten voor alle poleis.','Hij sticht de Olympische Spelen.'], a:0}]);
+htopic('g5','bron',3,'Inzicht: bronnen over de polis',2,'Bruikbaar = geeft antwoord op de vraag. Betrouwbaarheid: kijk naar de maker en zijn bedoeling.',[
+  {mu:'Pausanias beschrijft de "polis" Panopeus: die heeft geen bestuursgebouwen, gymnasion, theater of plein, maar wel een eigen afgebakend gebied, afgevaardigden en een eigen naam. Wat is dus echt nodig voor een polis?', o:['een afgebakend gebied','een eigen bestuur','een eigen naam','een theater','minstens 10 000 inwoners'], a:[0,1,2]},
+  {k:'Historische vraag: "Voelen de Griekse poleis zich verwant?" Is het fragment van Herodotos over bloed, taal, goden en zeden daarvoor bruikbaar?', o:['Ja, het geeft informatie over wat de Grieken verbindt.','Nee, het gaat over de Perzen.','Nee, want het is een mythe.','Nee, want Herodotos was geen Griek.'], a:0},
+  {k:'Is Herodotos eerder betrouwbaar?', o:['Eerder wel: hij zoekt bronnen en controleert ze, al is hij soms lichtgelovig.','Nee, hij verzint alles.','Ja, volledig, hij vergist zich nooit.','Nee, hij leefde 2 000 jaar na de feiten.'], a:0},
+  {k:'Op een Grieks mengvat uit de 5e eeuw v.C. staat de strijd tussen Achilles en Hector. Wat leer je daaruit?', o:['De verhalen van Homeros zijn in de 5e eeuw nog steeds populair.','Achilles en Hector leefden in de 5e eeuw.','Homeros schilderde zelf vazen.','De Grieken hielden niet van Homeros.'], a:0}]);
+
+/* ------------------------------------------------------------------ LES 6 */
+STORY.g6 = [
+  {t:'Spelen voor de goden', h:`<p>De Grieken organiseren sportwedstrijden <b>ter ere van hun goden</b>. De vier grote <b>Panhelleense Spelen</b> staan open voor atleten uit <b>heel Hellas</b> (pan = alle, Hellenen = Grieken). De bekendste vinden plaats in <b>Olympia</b>, vanaf <b>776 v.C.</b>, ter ere van <b>Zeus</b>, de oppergod. In de 5e eeuw v.C. offert men er 100 ossen voor Zeus, en op het altaar van de godin Hestia brandt een heilig vuur.</p><p>De periode van <b>vier jaar</b> tussen twee spelen heet een <b>olympiade</b>. Tijdens de spelen geldt een <b>heilige vrede</b>: geen oorlog, zodat atleten en toeschouwers veilig kunnen reizen. Olympia is <b>geen stad, maar een heiligdom</b>, met tempels (zoals die van Zeus en Hera). Handelaars zorgen voor eten, slaapplaatsen en vermaak.</p><p>De klassieke spelen lopen van de <b>8e eeuw v.C. tot de 4e eeuw n.C.</b> Ongeveer 1 500 jaar later, in <b>1896</b>, organiseert men opnieuw Olympische Spelen (op initiatief van Pierre de Coubertin). De <b>olympische vlam</b> van nu, die in Olympia ontstoken wordt, is een eerbetoon aan de oude spelen.</p>`},
+  {t:'Strijd op leven en dood', h:`<p>Voor een publiek van <b>uitsluitend mannen</b> strijden <b>naakte</b> atleten in hardlopen, vuistvechten, worstelen, <b>pankration</b> en paardenrennen. De <b>vijfkamp</b> bestaat uit hardlopen, verspringen, worstelen, speerwerpen en discuswerpen. Bij de <b>hoplietenloop</b> lopen de deelnemers als soldaten, met een volledige wapenuitrusting.</p><p><b>Pankration</b> is een uiterst gewelddadige vechtsport. Er zijn maar twee regels: <b>niet bijten</b> en <b>geen ogen uitsteken</b>. Er zijn geen gewichtsklassen, geen tijdslimiet en geen hoofdbescherming. Je tegenstander doodslaan is geen reden voor diskwalificatie!</p>${SB('Kyniska:', 'vrouwen mochten niet meedoen en zelfs niet kijken. Toch werd de Spartaanse prinses Kyniska olympisch kampioen: bij de wagenrennen krijgt de <b>eigenaar</b> van het winnende span de overwinning, niet de menner. Ze zette zelf geen voet in Olympia.')}`},
+  {t:'Wat wint een kampioen?', h:`<p>Op de spelen zelf krijgt de winnaar enkel een <b>olijfkrans</b> (of lauwerkrans) en een vermelding in de lijsten. Maar in zijn eigen polis is hij een <b>held</b> en wordt hij rijk beloond: een <b>geldbedrag</b>, <b>gratis maaltijden</b> voor de rest van zijn leven, <b>vrijstelling van belastingen</b> …</p>`},
+  {t:'Deelnemen belangrijker dan winnen?', h:`<p>Vandaag hoor je: "deelnemen is belangrijker dan winnen". Gold dat ook voor de Grieken? Vergelijk twee bronnen.</p><ul><li><b>Herodotos</b> (480–430 v.C.) vertelt dat Perzen verbaasd waren dat de Grieken streden voor een krans van olijftakken: "Ze doen het niet voor geld, maar voor de eer!" Herodotos is een <b>tijdgenoot</b>, wil eerlijk zijn en haalt zijn informatie uit gesprekken, maar is soms <b>lichtgelovig</b>. En de Grieken in zijn verhaal vertellen enkel over de prijs op de spelen zelf, <b>niet over de beloningen thuis</b>.</li><li><b>Patrick Gouw</b> (historicus, 2008) zegt: dat motto is een <b>misvatting</b>, "de meest on-Griekse gedachte". Ook dat de antieke sport <b>niet om geld</b> draaide, is onzin. Hij is <b>geen tijdgenoot</b>, maar baseert zich op bronnen en historische werken.</li></ul><p>Besluit: <b>winnen</b> was voor de Grieken alles. Ze waren heel <b>competitief</b>.</p>`}];
+htopic('g6','feiten',1,'De Olympische Spelen: feiten',0,'Olympia, vanaf 776 v.C., ter ere van Zeus, elke 4 jaar (olympiade), heilige vrede.',[
+  {k:'Ter ere van welke god worden de Olympische Spelen gehouden?', o:['Zeus','Poseidon','Apollo','Hades'], a:0},
+  {k:'Sinds wanneer worden de spelen in Olympia georganiseerd?', o:['776 v.C.','1896 n.C.','2000 v.C.','476 n.C.'], a:0},
+  {c:'De periode van vier jaar tussen twee Olympische Spelen heet een [[0]]. Tijdens de spelen geldt een heilige [[1]].', a:['olympiade','vrede'], x:['marathon','oorlog']},
+  {k:'Wat is Olympia?', o:['een heiligdom, geen stad','de hoofdstad van Hellas','een polis met een koning','een eiland in de Egeïsche Zee'], a:0},
+  {k:'Wat betekent "Panhelleense" Spelen?', o:['spelen voor atleten uit heel Hellas','spelen enkel voor Atheners','spelen voor de Romeinen','spelen voor vrouwen'], a:0},
+  {k:'In welk jaar worden de Olympische Spelen opnieuw georganiseerd?', o:['1896','1945','776','1500'], a:0}]);
+htopic('g6','sport',1,'Disciplines en beloningen',1,'Vijfkamp: hardlopen, verspringen, worstelen, speer, discus. Pankration: 2 regels. Winnaar: olijfkrans; thuis geld, maaltijden, belastingvrijstelling.',[
+  {mu:'Welke onderdelen horen bij de vijfkamp?', o:['hardlopen','verspringen','worstelen','speerwerpen','discuswerpen','zwemmen'], a:[0,1,2,3,4]},
+  {c:'Bij pankration zijn er maar twee regels: niet [[0]] en geen [[1]] uitsteken.', a:['bijten','ogen'], x:['slaan','tanden']},
+  {k:'Wat is er bijzonder aan de hoplietenloop?', o:['De lopers dragen een volledige wapenuitrusting.','De lopers zijn vrouwen.','Er wordt achteruit gelopen.','Er wordt te paard gereden.'], a:0},
+  {k:'Wat krijgt de winnaar op de spelen zelf?', o:['een olijfkrans (of lauwerkrans)','een gouden medaille','een zak geld','een huis in Olympia'], a:0},
+  {mu:'Hoe wordt een olympische kampioen in zijn eigen polis beloond?', o:['een geldbedrag','gratis maaltijden voor de rest van zijn leven','vrijstelling van belastingen','hij wordt automatisch koning'], a:[0,1,2]},
+  {k:'Wie mochten deelnemen aan de klassieke spelen?', o:['enkel mannen','mannen en vrouwen','enkel vrouwen','enkel kinderen'], a:0}]);
+htopic('g6','vergelijk',2,'Toen en nu vergelijken',0,'Klassiek: enkel mannen, naakt, ter ere van Zeus, olijfkrans. Hedendaags: vanaf 1896, mannen en vrouwen, medailles.',[
+  {m:'Hoort dit bij de klassieke of de hedendaagse Olympische Spelen?', p:[['ter ere van Zeus','klassieke spelen'],['ook vrouwen nemen deel','hedendaagse spelen'],['de winnaar krijgt een olijfkrans','klassieke spelen'],['opnieuw opgestart in 1896','hedendaagse spelen'],['atleten strijden naakt','klassieke spelen']]},
+  {mu:'Waarnaar verwijst de hedendaagse olympische vlam?', o:['het heilige vuur dat tijdens de klassieke spelen brandde','dat de klassieke spelen in Olympia plaatsvonden','dat de spelen open waren voor heel de Griekse wereld en zo symbool staan voor vrede','dat de Romeinen het vuur uitvonden'], a:[0,1,2]},
+  {k:'Hoeveel jaar liggen er ongeveer tussen het einde van de klassieke spelen en 1896?', o:['ongeveer 1 500 jaar','ongeveer 150 jaar','ongeveer 3 000 jaar','ongeveer 500 jaar'], a:0},
+  {k:'Waarom geldt er tijdens de spelen een heilige vrede?', o:['Zodat atleten en toeschouwers veilig naar Olympia kunnen reizen.','Omdat de soldaten moeten meedoen.','Omdat de Perzen dat eisen.','Omdat het dan winter is.'], a:0}]);
+htopic('g6','kyniska',2,'Een mannenwereld',1,'Vrouwen mochten niet deelnemen of kijken. Kyniska won als eigenaar van een vierspan.',[
+  {k:'Hoe kon de Spartaanse prinses Kyniska olympisch kampioen worden?', o:['Bij de wagenrennen wint de eigenaar van het span, niet de menner.','Ze vermomde zich als man.','Ze liep de marathon.','Vrouwen mochten gewoon meedoen.'], a:0},
+  {k:'Waarom kon Kyniska zich niet als man vermommen?', o:['Alle atleten streden naakt.','Ze was te klein.','Iedereen kende haar gezicht.','Er waren geen kleren in Olympia.'], a:0},
+  {k:'Wat bewijst het verhaal van Kyniska volgens de les?', o:['De Griekse wereld is en blijft een mannenwereld.','Vrouwen hadden evenveel rechten als mannen.','Sparta won alle spelen.','Wagenrennen waren ongevaarlijk.'], a:0}]);
+htopic('g6','bron',3,'Inzicht: deelnemen of winnen?',3,'Herodotos: tijdgenoot maar lichtgelovig, spreekt enkel over de krans. Gouw: historicus, geen tijdgenoot, gebaseerd op bronnen. Winnen was alles.',[
+  {k:'Waarom denken de Perzen bij Herodotos dat de Grieken enkel voor de eer strijden?', o:['De Grieken vertellen enkel over de krans op de spelen, niet over de beloningen thuis.','Er waren echt geen beloningen.','De Perzen begrepen geen Grieks.','Herodotos was zelf een Pers.'], a:0},
+  {m:'Klopt dit voor Herodotos of voor Patrick Gouw?', p:[['is een tijdgenoot van de spelen die hij beschrijft','Herodotos'],['is een historicus uit de 21e eeuw','Patrick Gouw'],['haalt zijn informatie vaak uit gesprekken','Herodotos'],['baseert zich op historische werken en bronnen','Patrick Gouw']]},
+  {mu:'Over welke twee misvattingen spreekt Patrick Gouw?', o:['Deelnemen is belangrijker dan winnen.','De antieke sport draaide niet om geld.','De spelen vonden plaats in Olympia.','Zeus werd vereerd in Olympia.'], a:[0,1]},
+  {k:'Is deelnemen belangrijker dan winnen voor de Grieken?', o:['Nee: winnen was alles, de Grieken waren heel competitief.','Ja, enkel deelnemen telde.','Ja, want er waren geen prijzen.','Dat weten we helemaal niet.'], a:0},
+  {k:'Waarom is pankration een heel gevaarlijke sport? Kies de beste uitleg.', o:['Er zijn geen gewichtsklassen, geen tijdslimiet, geen hoofdbescherming en doden mag.','Er wordt met zwaarden gevochten.','Het gebeurt op paarden.','Het is in het water.'], a:0},
+  {k:'Een vaasafbeelding uit de 4e eeuw v.C. toont een hoplietenloop. Wat is dat voor bron over de Olympische Spelen?', o:['een bruikbare en eerder betrouwbare primaire bron','een historisch werk','een mondelinge bron','een onbruikbare bron, want het is kunst'], a:0}]);
+
+/* ------------------------------------------------------------------ LES 7 */
+STORY.g7 = [
+  {t:'Honger en ruzie in Hellas', h:`<p>Rond <b>1000 v.C.</b> leven de Grieken van <b>landbouw en veeteelt</b>. Maar Hellas heeft <b>weinig vruchtbare grond</b>, en de <b>bevolking groeit</b>. Er dreigt een <b>voedselprobleem</b>. Bovendien is de beste grond in handen van een kleine groep <b>grootgrondbezitters</b>. De grote groep armen vindt dat oneerlijk: er dreigen <b>conflicten tussen arm en rijk</b>.</p>${SB('Een nieuwe stad:', 'in het verhaal uit je boek lijdt het volk honger, de oogst mislukt door hitte en droogte en de stenen hellingen zijn niet geschikt voor graan. Het <b>orakel van Delphi</b> zegt dat ze overzee vruchtbare grond zullen vinden en een stad moeten bouwen: <b>Kyrene</b>.')}`},
+  {t:'De oplossing: kolonies overzee', h:`<p>De Grieken bedenken een slimme oplossing: ze trekken weg en stichten nieuwe steden <b>overzee</b>. Een <b>moederpolis</b> sticht een <b>dochterpolis</b> of <b>kolonie</b>. Dat gebeurt tussen <b>750 en 550 v.C.</b> (de 8e tot de 6e eeuw v.C.), rond de <b>Middellandse Zee</b> en de <b>Zwarte Zee</b>, bijvoorbeeld in Zuid-Italië (Magna Graecia), Zuid-Frankrijk en Spanje. Dat heet <b>kolonisatie</b>.</p><p>De kolonies zijn <b>onafhankelijk</b>, maar blijven <b>handel</b> drijven met de moederpolis.</p>`},
+  {t:'Een bloeiende handel', h:`<p>Eerst zorgen de kolonies vooral voor <b>landbouw</b>: zo vult de moederpolis haar graantekort aan. Maar al snel draait alles om handel:</p><ul><li>De <b>kolonie</b> levert <b>grondstoffen</b>: <b>graan, metalen, slaven</b> en plaatselijke producten (<b>import</b> voor Hellas).</li><li>De <b>moederpolis</b> verwerkt die en verkoopt <b>afgewerkte producten</b>: <b>wijn, olijfolie en aardewerk</b> (<b>export</b>).</li></ul><p>Zo bloeien <b>handel en nijverheid</b>. Vooral de <b>pottenbakkers</b> van Athene (Attica) hebben het druk: hun beschilderde vazen dienen vaak als <b>verpakking</b> (amforen voor wijn en olie). Grieks aardewerk vind je terug tot ver landinwaarts, langs <b>rivieren</b>: die waren goed <b>bevaarbaar</b>. Ook gaat men steeds meer met <b>geld</b> betalen in plaats van te ruilen: van <b>ruileconomie</b> naar <b>geldeconomie</b>. De Atheense <b>uil</b> stond op munten, en vandaag op de Griekse euro.</p>`},
+  {t:'De gevolgen op een rijtje', h:`<ul><li><b>Cultureel</b>: de Grieken verspreiden hun <b>taal, godsdienst en levenswijze</b> rond de Middellandse Zee, en nemen zelf gebruiken van andere volkeren over.</li><li><b>Economisch</b>: een bloeiende <b>handel en nijverheid</b>, veel <b>ambachten</b>, <b>geldeconomie</b>.</li><li><b>Sociaal</b>: er ontstaat een <b>nieuwe groep rijken</b>: de <b>handelaars-ondernemers</b>. De Griekse <b>landbouwers</b> krijgen het opnieuw moeilijk, want ze moeten concurreren met het <b>goedkope graan uit de kolonies</b>. Wie zijn schulden niet kan betalen, kan zelfs in <b>schuldslavernij</b> belanden.</li></ul>`}];
+htopic('g7','oorzaak',1,'Waarom koloniseren de Grieken?',0,'Weinig vruchtbare grond + bevolkingsgroei = voedselprobleem. Grond bij grootgrondbezitters = conflict arm-rijk.',[
+  {mu:'Welke problemen zetten de Grieken aan tot kolonisatie?', o:['Hellas heeft weinig vruchtbare grond.','De bevolking groeit.','De grond is in handen van een kleine groep grootgrondbezitters.','Er is te veel vruchtbare grond.','De Romeinen vallen Hellas aan.'], a:[0,1,2]},
+  {k:'Welk conflict dreigt er in Hellas voor de kolonisatie?', o:['tussen arm en rijk','tussen mannen en vrouwen','tussen Grieken en Romeinen','tussen goden en mensen'], a:0},
+  {k:'Wie raadplegen de Grieken in het verhaal "Een nieuwe stad" voor ze vertrekken?', o:['het orakel van Delphi','de koning van Perzië','de farao','de Romeinse senaat'], a:0},
+  {k:'Waarom dreigt er hongersnood in het verhaal?', o:['De oogst mislukt door hitte en droogte en er zijn steeds meer monden te voeden.','De boeren staken.','De Perzen stelen het graan.','Er is te veel regen.'], a:0}]);
+htopic('g7','kolonie',1,'Kolonies: wat, waar en wanneer',1,'Kolonie = dochterpolis overzee, gesticht tussen 750 en 550 v.C. rond de Middellandse Zee en de Zwarte Zee.',[
+  {c:'De Grieken stichten kolonies tussen [[0]] en [[1]] v.C.', a:['750','550'], x:['2000','1896']},
+  {k:'Waar stichten de Grieken hun kolonies?', o:['rond de Middellandse Zee en de Zwarte Zee','in Noord-Europa','in Azië tot China','enkel op Kreta'], a:0},
+  {c:'Een polis die een nieuwe stad overzee sticht, heet de [[0]]. De nieuwe stad heet een dochterpolis of [[1]].', a:['moederpolis','kolonie'], x:['hoofdstad','akropolis']},
+  {w:'De kolonies zijn onafhankelijk, maar drijven handel met de moederpolis.', a:true},
+  {m:'Hoort dit bij de moederpolis of bij de kolonie?', p:[['koopt grondstoffen','moederpolis'],['verkoopt afgewerkte producten','moederpolis'],['ligt meestal overzee','kolonie'],['gesticht tussen de 8e en de 6e eeuw v.C.','kolonie']]}]);
+htopic('g7','handel',2,'Handel tussen moederpolis en kolonie',2,'Import: graan, metalen, slaven, plaatselijke producten. Export: wijn, olie, aardewerk.',[
+  {m:'Is dit import (naar Hellas) of export (uit Hellas)?', p:[['graan','import'],['metalen','import'],['wijn','export'],['olijfolie','export'],['beschilderd aardewerk','export']], x:[]},
+  {k:'Welke producten importeren de moederpoleis uit de kolonies?', o:['graan, metalen, slaven en plaatselijke producten','wijn, olie en aardewerk','enkel goud','auto’s en computers'], a:0},
+  {k:'Waarvoor diende veel Grieks aardewerk?', o:['als verpakking, bv. amforen voor wijn en olie','enkel als versiering','als munten','als bouwsteen'], a:0},
+  {k:'Waarom vindt men Grieks aardewerk ver landinwaarts, langs rivieren?', o:['De rivieren waren goed bevaarbaar, zo kon men het binnenland in.','Het aardewerk dreef vanzelf mee.','De Grieken woonden enkel aan rivieren.','Rivieren waren heilig.'], a:0},
+  {c:'Door de handel betaalt men steeds meer met munten in plaats van te ruilen: van een [[0]] naar een [[1]].', a:['ruileconomie','geldeconomie'], x:['paleiseconomie','landbouweconomie']}]);
+htopic('g7','gevolg',2,'De gevolgen van de kolonisatie',3,'Cultureel: taal, godsdienst, levenswijze verspreid. Economisch: handel en nijverheid. Sociaal: handelaars-ondernemers, landbouwers in moeilijkheden.',[
+  {m:'Is dit een cultureel, economisch of sociaal gevolg?', p:[['De Griekse taal en godsdienst verspreiden zich.','cultureel gevolg'],['Handel en nijverheid bloeien.','economisch gevolg'],['Er ontstaat een nieuwe groep rijken: de handelaars-ondernemers.','sociaal gevolg'],['Landbouwers krijgen het moeilijk door het goedkope graan.','sociaal gevolg'],['De pottenbakkers hebben het druk.','economisch gevolg']]},
+  {k:'Waarom krijgen de Griekse landbouwers het opnieuw moeilijk na de kolonisatie?', o:['Ze moeten concurreren met het goedkope graan uit de kolonies.','Ze mogen niet meer verkopen.','Alle boeren verhuizen naar Olympia.','De kolonies kopen geen graan.'], a:0},
+  {k:'Welke nieuwe groep rijken ontstaat er door de kolonisatie?', o:['de handelaars-ondernemers','de grootgrondbezitters','de priesters','de edellieden'], a:0},
+  {w:'De Grieken nemen door de kolonisatie ook gebruiken van andere volkeren over.', a:true}]);
+htopic('g7','inzicht',3,'Inzicht: kolonisatie en bronnen',2,'Vazen tonen economische activiteiten (bruikbaar), maar vooral voor Athene in een bepaalde periode (representativiteit).',[
+  {k:'Beschilderde Atheense vazen (550–425 v.C.) tonen vrouwen aan een weefgetouw, mannen die olijven oogsten en een pottenbakkersatelier. Wat is de beste beoordeling?', o:['Bruikbaar om de economie te leren kennen, maar vooral representatief voor Athene in die periode.','Onbruikbaar, want het zijn kunstwerken.','Representatief voor alle Griekse steden in alle eeuwen.','Het zijn secundaire bronnen uit de middeleeuwen.'], a:0},
+  {m:'Verbind het probleem met hoe de kolonisatie het oplost.', p:[['te weinig vruchtbare grond','nieuwe landbouwgrond overzee'],['graantekort in de moederpolis','graan uit de kolonies'],['te veel monden te voeden','een deel van de bevolking vertrekt']]},
+  {k:'Op de Griekse euro staat de Atheense uil, zoals op munten uit de 5e eeuw v.C. Wat toont dat?', o:['De Grieken zijn trots op dat stuk van hun geschiedenis.','De uil is nog steeds een Griekse god.','De euro werd uitgevonden in Athene.','Uilen waren het belangrijkste exportproduct.'], a:0},
+  {k:'Waarom is de kolonisatie een "oplossing" voor de spanningen tussen arm en rijk?', o:['Arme Grieken krijgen overzee eigen grond, dus minder ruzie over de grond in Hellas.','De rijken moeten allemaal vertrekken.','Iedereen wordt rijk door goud uit de kolonies.','De armen worden slaven.'], a:0}]);
+
+/* ------------------------------------------------------------------ LES 12 */
+STORY.g12 = [
+  {t:'Veel goden op de berg Olympos', h:`<p>De Grieken zijn <b>polytheïstisch</b>: ze vereren <b>veel goden</b>. De dichters <b>Homeros</b> en <b>Hesiodos</b> vertellen over de goden alsof het <b>mensen</b> zijn, met goede en slechte kantjes. De <b>twaalf belangrijkste</b> vormen één familie en wonen op de <b>berg Olympos</b>: de <b>Olympische goden</b>.</p><p>Er zijn ook <b>halfgoden</b>: kinderen van een god en een mens. Ze zijn mooier, slimmer en sterker dan gewone mensen. <b>Herakles</b> is de bekendste.</p>`},
+  {t:'De twaalf Olympische goden', h:`<table class="stab"><tr><td><b>Zeus</b></td><td>oppergod, met een staf en bliksems</td></tr><tr><td><b>Hera</b></td><td>echtgenote van Zeus, godin van het huwelijk, met een pauw</td></tr><tr><td><b>Poseidon</b></td><td>zeegod, met een drietand</td></tr><tr><td><b>Athena</b></td><td>godin van de wijsheid, met schild, speer en uil; beschermgodin van Athene</td></tr><tr><td><b>Aphrodite</b></td><td>godin van de liefde, met een spiegel</td></tr><tr><td><b>Apollo</b></td><td>god van het licht en de muziek, met een muziekinstrument (lier)</td></tr><tr><td><b>Hefaistos</b></td><td>god van het vuur (en de smeden)</td></tr><tr><td><b>Ares</b></td><td>god van de oorlog</td></tr><tr><td><b>Artemis</b></td><td>godin van de jacht</td></tr><tr><td><b>Demeter</b></td><td>godin van de landbouw</td></tr><tr><td><b>Hermes</b></td><td>god van de handel (en boodschapper)</td></tr><tr><td><b>Hestia</b></td><td>godin van de huiselijkheid (de haard)</td></tr></table>`},
+  {t:'Mythen verklaren de wereld', h:`<p>De Grieken hebben niet voor alles een wetenschappelijke verklaring. Leven en dood, de seizoenen, het ontstaan van de wereld … verklaren ze met <b>mythen</b>: verhalen waarin <b>goden</b> vaak de hoofdrol spelen. Zo'n verzameling verhalen heet de <b>mythologie</b>.</p><p>Voorbeeld: <b>Persephone</b>, dochter van <b>Demeter</b> en Zeus, wordt ontvoerd door <b>Hades</b>, de god van de onderwereld. Demeter is zo verdrietig dat de aarde dor wordt. Zeus komt tussenbeide: Persephone woont voortaan een deel van het jaar bij haar moeder en een deel bij Hades. Telkens ze vertrekt, wordt Demeter verdrietig en sterft de natuur af. Zo verklaart de mythe de <b>wisseling van de seizoenen</b>.</p><p>De Grieken geloven in een <b>leven na de dood</b>. De meeste doden komen in het sombere <b>schimmenrijk</b> van <b>Hades</b>. De gunstelingen van de goden mogen naar het <b>Elysium</b>, waar ze zich eeuwig amuseren.</p>`},
+  {t:'Tempels, priesters en orakels', h:`<p>De goden worden vereerd <b>in en rond een tempel</b>. De meeste <b>priesters</b> zijn <b>gewone burgers</b> die de <b>offergaven</b> regelen en de erediensten verzorgen. De meeste poleis hebben een <b>beschermgod(in)</b>: <b>Athena</b> beschermt <b>Athene</b>. De Grieken houden ook <b>spelen</b> ter ere van hun goden.</p><p>De Grieken geloven dat je levensloop <b>vastligt</b> van bij je geboorte. Wil je iets weten over je toekomst, dan raadpleeg je een <b>orakel</b>. Het bekendste is het orakel van <b>Apollo</b> in <b>Delphi</b>. De zieneres, de <b>Pythia</b>, zit op een <b>driepoot</b> boven een opening in de rotsen waaruit <b>dampen</b> komen. Ze kauwt op <b>laurierbladeren</b> (het symbool van Apollo) en drinkt uit de heilige bron. Zo raakt ze in extase en doet ze voorspellingen. Die zijn vaak <b>vaag en dubbelzinnig</b>; priesters proberen ze te verklaren. Zelfs vreemde koningen komen er om raad.</p>`}];
+const GODS = [['Zeus','oppergod'],['Hera','godin van het huwelijk'],['Poseidon','god van de zee'],['Athena','godin van de wijsheid'],['Aphrodite','godin van de liefde'],['Apollo','god van het licht en de muziek'],['Hefaistos','god van het vuur'],['Ares','god van de oorlog'],['Artemis','godin van de jacht'],['Demeter','godin van de landbouw'],['Hermes','god van de handel'],['Hestia','godin van de huiselijkheid']];
+const ATTR = [['Zeus','bliksems en een staf'],['Hera','een pauw'],['Poseidon','een drietand'],['Athena','schild, speer en uil'],['Aphrodite','een spiegel'],['Apollo','een muziekinstrument']];
+htopic('g12','goden',1,'De Olympische goden',1,'Zeus oppergod, Hera huwelijk, Poseidon zee, Athena wijsheid, Aphrodite liefde, Apollo licht en muziek, Hefaistos vuur, Ares oorlog, Artemis jacht, Demeter landbouw, Hermes handel, Hestia huiselijkheid.',[
+  ...[0,1,2].map(() => ({gen:true})),
+  {k:'Wie is de beschermgodin van Athene?', o:['Athena','Hera','Aphrodite','Artemis'], a:0},
+  {k:'Waar wonen de twaalf belangrijkste goden volgens de Grieken?', o:['op de berg Olympos','in Olympia','in Delphi','in de zee'], a:0}]);
+htopic('g12','attr',1,'Goden herkennen aan hun attribuut',1,'Zeus: bliksem. Hera: pauw. Poseidon: drietand. Athena: schild, speer, uil. Aphrodite: spiegel. Apollo: muziekinstrument.',[{gen:'attr'},{gen:'attr'},{gen:'attr'},{gen:'attr'}]);
+htopic('g12','begrip',1,'Polytheïsme, halfgoden en mythen',0,'Polytheïsme = veel goden vereren. Halfgod = kind van een god en een mens (Herakles). Mythe = verhaal dat de wereld verklaart.',[
+  {c:'De Grieken vereren veel goden: ze zijn [[0]]. Een kind van een god en een mens heet een [[1]].', a:['polytheïstisch','halfgod'], x:['monotheïstisch','held']},
+  {k:'Wie is een beroemde halfgod?', o:['Herakles','Zeus','Hades','Homeros'], a:0},
+  {c:'Een verhaal waarmee de Grieken de wereld verklaren, en waarin goden vaak de hoofdrol spelen, heet een [[0]].', a:['mythe'], x:['orakel','olympiade']},
+  {k:'Hoe beschrijven Homeros en Hesiodos de goden?', o:['alsof het mensen zijn, met goede en slechte kantjes','als volmaakt en zonder fouten','als dieren','als onzichtbare krachten zonder gevoelens'], a:0}]);
+htopic('g12','dood',2,'Mythen en het leven na de dood',2,'Persephone verklaart de seizoenen. Doden: schimmenrijk van Hades; gunstelingen: Elysium.',[
+  {k:'Welk verschijnsel verklaart de mythe van Persephone en Hades?', o:['de wisseling van de seizoenen','het ontstaan van de zee','dag en nacht','onweer'], a:0},
+  {m:'Verbind.', p:[['Hades','god van de onderwereld'],['schimmenrijk','plaats waar de meeste doden komen'],['Elysium','plaats voor de gunstelingen van de goden'],['Demeter','moeder van Persephone']], x:['god van de handel']},
+  {k:'Waarom wordt de aarde dor in de mythe van Persephone?', o:['Demeter, godin van de landbouw, is verdrietig om haar dochter.','Zeus is boos op de mensen.','Poseidon laat de zee overstromen.','Hades steelt alle zaden.'], a:0},
+  {w:'De Grieken geloven in een leven na de dood.', a:true}]);
+htopic('g12','tempel',2,'Tempels, priesters en orakels',3,'Priesters zijn meestal gewone burgers. Orakel van Apollo in Delphi: de Pythia, op een driepoot, met laurier en dampen.',[
+  {k:'Wie zijn de meeste Griekse priesters?', o:['gewone burgers','de koning','slaven','enkel vrouwen uit Sparta'], a:0},
+  {k:'Waarom raadpleegt een Griek een orakel?', o:['om iets over zijn toekomst te weten','om een tempel te bouwen','om belastingen te betalen','om te sporten'], a:0},
+  {c:'Het bekendste orakel is dat van de god [[0]] in [[1]]. De zieneres heet de [[2]].', a:['Apollo','Delphi','Pythia'], x:['Zeus','Olympia']},
+  {mu:'Wat hoort bij het orakel van Delphi?', o:['een driepoot boven dampen uit de rotsen','laurierbladeren','water uit de heilige bron','een olijfkrans voor de winnaar','100 geofferde ossen'], a:[0,1,2]}]);
+htopic('g12','inzicht',3,'Inzicht: godsdienst in het leven van de Grieken',3,'De goden zijn overal: in het dagelijks leven, de spelen, de polis en de toekomst.',[
+  {k:'Waarom zijn de uitspraken van de Pythia zo vaag en dubbelzinnig, denk je?', o:['Ze is bedwelmd door de dampen; zo kan de voorspelling ook altijd "juist" uitkomen.','Ze spreekt een andere taal.','Ze wil niemand helpen.','Ze kan niet praten.'], a:0},
+  {k:'Waarom komen zelfs vreemde koningen naar Delphi?', o:['Ze willen raad voor een belangrijke beslissing.','Ze willen meedoen aan de Olympische Spelen.','Ze willen er wonen.','Ze komen er belastingen innen.'], a:0},
+  {m:'Waar zie je de godsdienst terug in het leven van de Grieken?', p:[['de Olympische Spelen','ter ere van Zeus'],['de polis Athene','beschermd door Athena'],['een belangrijke beslissing','het orakel raadplegen'],['de seizoenen','verklaard met een mythe']]},
+  {k:'De Grieken geloven dat je levensloop vastligt vanaf je geboorte. Welk gedrag past daarbij?', o:['een orakel raadplegen om je lot te kennen','nooit naar een tempel gaan','geen offers brengen','alle mythen verbieden'], a:0}]);
+
+
+/* ---- extra vragen voor verbanden en inzicht ---- */
+htopic('g1','verband2',2,'Verbanden: oudheid en vandaag',4,'Zoek telkens het spoor uit de oudheid in iets van vandaag.',[
+  {m:'Welk spoor uit de oudheid zit hierin?', p:[['de olympische vlam','de Griekse Olympische Spelen'],['het woord "democratie"','het Grieks'],['de maand juli','Julius Caesar'],['de cijfers op een oude klok (XII)','de Romeinse cijfers']]},
+  {k:'Waarom raakten bij ons sommige zuiderse vruchten bekend?', o:['Door de uitbreiding van het Romeinse Rijk raakten ze bij ons bekend.','Ze groeiden hier altijd al.','De Germanen brachten ze uit het noorden mee.','Ze zijn pas in de 20e eeuw ontdekt.'], a:0},
+  {k:'Welke rol speelt het parlement in een democratie?', o:['Het vertegenwoordigt het volk.','Het vertegenwoordigt de koning.','Het vertegenwoordigt de goden.','Het vertegenwoordigt de Romeinen.'], a:0}]);
+htopic('g1','inzicht2',3,'Inzicht: waarom de oudheid ertoe doet',4,'De klassieke oudheid is de basis van onze taal, wetten, politiek, kunst en sport.',[
+  {k:'Waarom zegt men dat de klassieke oudheid "zichtbaarder aanwezig is dan je zou denken"?', o:['Onze taal, wetten, politiek, kunst en sport hebben er hun wortels.','Er lopen nog Romeinen rond.','Alle gebouwen in België zijn Romeins.','We spreken nog Latijn op straat.'], a:0},
+  {k:'Een archeoloog vindt in Tongeren een Romeinse muur. Wat is de beste volgende stap om er iets over te weten te komen?', o:['De vondst vergelijken met andere bronnen en vondsten.','Meteen een verhaal verzinnen.','De muur afbreken.','Enkel naar een film over Rome kijken.'], a:0}]);
+htopic('g3','inzicht2',3,'Inzicht: natuur bepaalt het leven',1,'Het reliëf en het klimaat bepalen landbouw, scheepvaart en de grootte van de gemeenschappen.',[
+  {k:'Een Griekse boer heeft een klein stukje vruchtbare grond in een dal tussen de bergen. Wat doet zijn zoon die geen grond krijgt het best, gezien de natuur van Griekenland?', o:['Hij trekt de zee op als visser of handelaar.','Hij begint een groot graanbedrijf in de bergen.','Hij verhuist naar de Noordpool.','Hij wordt jager in de woestijn.'], a:0},
+  {k:'Waarom kan Rome later uitgroeien tot een grote gemeenschap, en Athene minder?', o:['Italië heeft grotere vruchtbare vlakten en een open ruimte.','Rome ligt op een eiland.','In Italië zijn er geen bergen.','Athene ligt in een woestijn.'], a:0},
+  {k:'Welk gevolg heeft het droge zomerklimaat voor de landbouw?', o:['Men teelt vooral planten die droogte verdragen, zoals olijven en druiven.','Men teelt vooral rijst.','Landbouw is onmogelijk.','Men oogst enkel in de zomer.'], a:0}]);
+htopic('g5','verband2',2,'Verbanden: van landschap naar polis',0,'Gesloten ruimte → geen groot rijk → veel kleine, onafhankelijke poleis.',[
+  {m:'Verbind oorzaak en gevolg.', p:[['steile bergen scheiden de dalen','het contact tussen de poleis is beperkt'],['gesloten ruimte','geen groot rijk maar veel stadstaten'],['een hoge rots is goed te verdedigen','daar bouwt men de burcht'],['iedereen kent de verhalen van Homeros','alle Grieken hebben dezelfde levensvisie']]},
+  {k:'Waarom streeft elke polis naar autarkie?', o:['Ze wil voor haar voedsel en producten niet afhankelijk zijn van anderen.','Ze wil een groot rijk stichten.','Ze wil de Olympische Spelen winnen.','Ze wil de goden tevredenstellen.'], a:0},
+  {k:'Waarom komen Grieken uit verschillende poleis toch samen in Olympia?', o:['De spelen ter ere van Zeus zijn voor alle Grieken: ze verbinden hen cultureel.','Olympia is de hoofdstad van Hellas.','Ze moeten er belastingen betalen.','Ze willen er wonen.'], a:0}]);
+htopic('g5','inzicht2',3,'Inzicht: verdeeldheid en eenheid',3,'Vergelijk Hellas met een groot rijk zoals Egypte.',[
+  {k:'Wat is het grootste verschil tussen Hellas en het Oude Egypte?', o:['Egypte is één groot rijk; Hellas bestaat uit veel onafhankelijke poleis.','Egypte heeft geen goden.','In Hellas spreekt men geen Grieks.','Egypte ligt aan de Zwarte Zee.'], a:0},
+  {k:'Een Athener en een Spartaan ontmoeten elkaar in Olympia. Wat hebben ze zeker gemeen?', o:['dezelfde taal en dezelfde goden','hetzelfde bestuur en dezelfde wetten','hetzelfde leger','dezelfde koning'], a:0}]);
+htopic('g7','inzicht2',3,'Inzicht: kolonisatie in het groot',2,'Verbind problemen, oplossingen en gevolgen.',[
+  {k:'Waarom komen de Griekse landbouwers door de kolonisatie eigenlijk terug in de problemen waar alles mee begon?', o:['Goedkoop graan uit de kolonies maakt hun eigen graan minder waard, ze raken in de schulden.','Ze mogen niet meer op het land werken.','De kolonies sturen geen graan meer.','De goden zijn boos.'], a:0},
+  {k:'Hoe komt het dat we vandaag in Zuid-Italië en Zuid-Frankrijk Griekse tempels en steden terugvinden?', o:['Het waren Griekse kolonies.','De Romeinen bouwden ze na.','Ze zijn gebouwd door de Perzen.','Ze zijn in de 19e eeuw gebouwd.'], a:0}]);
+htopic('g12','inzicht2',3,'Inzicht: mythen als verklaring',2,'Een mythe verklaart iets uit de natuur of het leven met een verhaal over goden.',[
+  {k:'Een mythe vertelt dat Zeus bliksems gooit als hij boos is. Wat probeerden de Grieken daarmee te verklaren?', o:['onweer','de seizoenen','het ontstaan van de zee','eb en vloed'], a:0},
+  {k:'Waarom vertelden de Grieken mythen?', o:['Ze hadden niet voor alles een wetenschappelijke verklaring.','Om kinderen bang te maken.','Omdat de Romeinen dat vroegen.','Om de Olympische Spelen te winnen.'], a:0},
+  {k:'Een zeeman offert aan Poseidon voor hij vertrekt. Waarom?', o:['Hij vraagt de zeegod om een veilige tocht.','Hij wil de oorlog winnen.','Hij wil een goede oogst.','Hij wil trouwen.'], a:0}]);
+
+/* goden-vragen met wisselende god */
+(function(){
+  const gq = SKILLS.g_g12_goden, ga = SKILLS.g_g12_attr, og = gq.gen, oa = ga.gen;
+  gq.gen = function(){ if(Math.random()<.6){ const [g, d] = pick(GODS), wrong = shuffle(GODS.filter(x => x[0]!==g)).slice(0,3).map(x => x[1]);
+      return prepT(Math.random()<.5 ? {k:`Wie of wat is <b>${g}</b>?`, o:[d, ...wrong], a:0} : {k:`Wie is de <b>${d}</b>?`, o:[g, ...shuffle(GODS.filter(x => x[0]!==g)).slice(0,3).map(x => x[0])], a:0}); }
+    if(Math.random()<.5){ const six = shuffle(GODS).slice(0,4); return prepT({m:'Verbind elke god met zijn of haar taak.', p:six.map(([g,d]) => [g,d]), x:[shuffle(GODS.filter(x => !six.includes(x)))[0][1]]}); }
+    let q; do{ q = og.call(gq); }while(!q || !q.html); return q; };
+  ga.gen = function(){ const [g, at] = pick(ATTR);
+    if(Math.random()<.6) return prepT({k:`Welke god of godin wordt afgebeeld met <b>${at}</b>?`, o:[g, ...shuffle(ATTR.filter(x => x[0]!==g)).slice(0,3).map(x => x[0])], a:0});
+    const four = shuffle(ATTR).slice(0,4); return prepT({m:'Verbind elke god met zijn of haar attribuut.', p:four.map(([g,a]) => [g,a])}); };
+})();
+
+/* ===================== LESSEN ALS MODULES ===================== */
+const GES_MODULES = [
+  ['g1','1','Sporen van de klassieke oudheid','Overal vind je sporen van de klassieke oudheid','Bronnen, sporen in onze taal en samenleving.'],
+  ['g2','2','Even je geheugen opfrissen','Even je geheugen opfrissen','Tijdvakken, ruimte, domeinen en bronnen beoordelen.'],
+  ['g3','3','Landschappen en mensen','Landschappen en mensen in het Middellandse Zeegebied','Klimaat, de twee bekkens en de volkeren rond de Middellandse Zee.'],
+  ['g4','4','De komst van de Grieken','De komst van de Grieken','De Mykeners, het Lineair B, Troje en de ondergang van Mykene.'],
+  ['g5','5','Politiek verdeeld, cultureel één','De Griekse samenleving: politiek verdeeld, maar cultureel één','Hellas, de polis, autarkie en autonomie, de culturele eenheid.'],
+  ['g6','6','De Olympische Spelen','De Olympische Spelen','Olympia, de disciplines, beloningen en: deelnemen of winnen?'],
+  ['g7','7','Boeren, kolonisten en handelaars','Boeren, kolonisten en handelaars in Hellas','Oorzaken, verloop en gevolgen van de Griekse kolonisatie.'],
+  ['g12','12','De godsdienst bij de Grieken','De godsdienst bij de Grieken','Goden, mythen, het leven na de dood, tempels en orakels.']
+].map(([id, code, short, title, desc]) => {
+  const pad = (arr, n) => { const cap = arr.reduce((t,id) => t + SKILLS[id].n, 0), m = Math.min(n, cap), out = []; for(let i=0;i<m;i++) out.push(arr[i % arr.length]); return out; };
+  return {id, code, subject:'ges', ic:'book', short, title, desc, intro:desc, ready:true, know:[],
+    levels:{ 1:{desc:'Ken je het? Begrippen, namen, feiten en jaartallen.', items:pad(HT[id][1], 10)},
+             2:{desc:'Leg verbanden: oorzaak en gevolg, chronologie, vergelijken en indelen.', items:pad(HT[id][2], 8)},
+             3:{desc:'Inzicht: bronnen beoordelen, uitleggen waarom, toepassen op nieuwe voorbeelden.', items:pad(HT[id][3], 7)} }};
+});
+GES_MODULES.push({id:'gH', code:'H', subject:'ges', ic:'mix', short:'Alles door elkaar', title:'Herhaling: alle lessen door elkaar', desc:'Een gemengde toets over alle lessen.', intro:'Net als op het examen: vragen uit alle lessen door elkaar.', ready:true, know:[],
+  levels:{1:{desc:'Ken je het? Uit alle lessen.', items:shuffle(Object.keys(HT).flatMap(l => HT[l][1])).slice(0,10)},
+          2:{desc:'Leg verbanden: uit alle lessen.', items:shuffle(Object.keys(HT).flatMap(l => HT[l][2])).slice(0,8)},
+          3:{desc:'Inzicht: uit alle lessen.', items:shuffle(Object.keys(HT).flatMap(l => HT[l][3])).slice(0,7)}}, mix:true});
+
 /* ===================== SCHERMEN ===================== */
 const VAKKEN = [
   {id:'wis', name:'Wiskunde', ic:'calc', ready:true, desc:'Diagnostische module en modules 1 tot 5'},
   {id:'ned', name:'Nederlands', ic:'book', ready:false},
   {id:'fra', name:'Frans', ic:'chat', ready:false},
   {id:'eng', name:'Engels', ic:'globe', ready:false},
-  {id:'ges', name:'Geschiedenis', ic:'clock', ready:false}
+  {id:'ges', name:'Geschiedenis', ic:'clock', ready:true, desc:'De klassieke oudheid: les 1 tot 7 en les 12'}
 ];
 const LVLNAME = {1:'basis', 2:'oefenen', 3:'verdieping', T:'theorie', B:'bewijs'};
+const GESLVL = {1:'Ken je het?', 2:'Leg verbanden', 3:'Inzicht'};
 const LVLTITLE = l => l==='T' ? 'Theorie' : l==='B' ? 'Bewijs' : 'Level ' + l;
 const hasLevels = m => !!(m.levels && m.levels[1]);
 const hasTheory = m => !!(THEORY[m.id] && THEORY[m.id].length);
 const usable = m => hasLevels(m) || hasTheory(m);
 const THEORY_N = m => m.id==='m05' ? 10 : 8;
 const app = () => document.getElementById('app');
-const modById = id => MODULES.find(m => m.id===id);
+const ALLMODS = () => [...MODULES, ...GES_MODULES];
+const modById = id => ALLMODS().find(m => m.id===id);
+const subjMods = () => S.vak==='ges' ? GES_MODULES : MODULES;
+const isGes = m => m && m.subject==='ges';
+const vakName = m => isGes(m) ? 'Geschiedenis' : 'Wiskunde';
+const modLabel = m => m.code==='D' ? 'diagnostische module' : isGes(m) ? (m.code==='H' ? 'herhaling' : 'les ' + m.code) : 'module ' + m.code;
+const modFull = m => m.code==='D' ? 'Diagnostische module' : isGes(m) ? (m.code==='H' ? 'Herhaling alle lessen' : 'Les ' + m.code + ' ' + m.short) : 'M0' + m.code + ' ' + m.short;
 let VIEW = {name:'home'};
 
 function setHeader(eyebrow, title, em){
@@ -1476,9 +1895,10 @@ function renderNav(){
     if(cur) b.setAttribute('aria-current','page'); if(dis){ b.disabled = true; b.style.opacity = .45; b.style.cursor = 'not-allowed'; }
     b.addEventListener('click', () => leave(fn)); li.append(b); nav.append(li); };
   add('home', '', 'Start', VIEW.name==='home', () => go({name:'home'}));
-  if(S.vak==='wis' && S.name){
-    add('calc', '', 'Wiskunde', VIEW.name==='subject', () => go({name:'subject'}));
-    MODULES.forEach(m => add(m.ic, m.code, m.short, (VIEW.name==='module'||VIEW.name==='run'||VIEW.name==='result') && VIEW.mod===m.id, () => go({name:'module', mod:m.id}), !usable(m)));
+  if((S.vak==='wis' || S.vak==='ges') && S.name){
+    const vk = VAKKEN.find(v => v.id===S.vak);
+    add(vk.ic, '', vk.name, VIEW.name==='subject', () => go({name:'subject'}));
+    subjMods().forEach(m => add(m.ic, m.code, m.short, (VIEW.name==='module'||VIEW.name==='run'||VIEW.name==='result'||VIEW.name==='story') && VIEW.mod===m.id, () => go({name:'module', mod:m.id}), !usable(m)));
     nav.append(el('li','sep'));
     add('chart', '', 'Mijn voortgang', VIEW.name==='progress', () => go({name:'progress'}));
   }
@@ -1491,6 +1911,7 @@ function render(){
   if(v==='home' || !S.name) return viewHome(a);
   if(v==='subject') return viewSubject(a);
   if(v==='module') return viewModule(a, modById(VIEW.mod));
+  if(v==='story') return viewStory(a, modById(VIEW.mod), VIEW.sec);
   if(v==='run') return viewRun(a);
   if(v==='result') return viewResult(a);
   if(v==='progress') return viewProgress(a);
@@ -1519,6 +1940,7 @@ function viewHome(a){
 
 /* ---- vak: overzicht modules ---- */
 function viewSubject(a){
+  if(S.vak==='ges') return viewGesSubject(a);
   setHeader('Wiskunde · proefexamens', 'Wiskunde', 'kies een module');
   a.append(head('calc', 'Kies een module'));
   a.append(el('p','lead','Studeer eerst de theorie van een module en maak de theorietoets. Daarna gaan de oefenlevels open: level 1 (basis), level 2 (oefenen) en level 3 (verdieping).'));
@@ -1530,11 +1952,46 @@ function viewSubject(a){
   a.append(el('div','tip', `${ICON('bulb')}<div>Het eerste streepje is de theorie, daarna volgen de 3 levels. Blauw: gehaald. Oranje: geprobeerd, maar nog geen 80 %.</div>`));
 }
 
+function viewGesSubject(a){
+  setHeader('Geschiedenis · klassieke oudheid', 'Geschiedenis', 'kies een les');
+  a.append(head('clock', 'Kies een les'));
+  a.append(el('p','lead','Elke les heeft een <b>verhaal</b> om te leren en drie korte levels: <b>Ken je het?</b>, <b>Leg verbanden</b> en <b>Inzicht</b>. Haal je 80 %, dan gaat het volgende level open. Twijfel je nog? Lees dan eerst het verhaal.'));
+  const tiles = el('div','tiles');
+  GES_MODULES.forEach(m => { const pips = [1,2,3].map(l => { const p = lp(m.id,l); return `<span class="pip ${p.passed?'on':p.tries?'half':''}"></span>`; }).join('');
+    const t = el('button','tile', `<span class="t-ic">${ICON(m.ic)}</span><b>${m.code==='H' ? '' : 'Les '+m.code+' · '}${m.short}</b><small>${m.desc}</small><span class="pips">${pips}</span>`);
+    t.type='button'; t.addEventListener('click', () => go({name:'module', mod:m.id})); tiles.append(t); });
+  a.append(tiles);
+  a.append(el('div','tip', `${ICON('bulb')}<div>Een blauw streepje betekent: level gehaald. Een oranje streepje: geprobeerd, maar nog geen 80 %.</div>`));
+}
+function viewStory(a, m, sec){
+  const st = STORY[m.id] || [];
+  setHeader('Geschiedenis · ' + modLabel(m), 'Het verhaal', m.short);
+  a.append(head('book', `${m.code}. ${m.title}`));
+  a.append(el('p','lead','Lees rustig. De belangrijke woorden staan in het vet: die moet je kennen en kunnen uitleggen.'));
+  const c = el('div','card story');
+  st.forEach((s,i) => { const h = el('h3','', `${i+1}. ${s.t}`); h.id = 'sec' + i; c.append(h, el('div','', s.h)); });
+  const act = el('div','pt-actions');
+  const b1 = el('button','btn big','Test jezelf: level 1 →'); b1.type='button'; b1.addEventListener('click', () => startLevel(m.id, 1));
+  const b2 = el('button','btn big','Terug naar de les'); b2.type='button'; b2.addEventListener('click', () => go({name:'module', mod:m.id}));
+  act.append(b1, b2); c.append(act); a.append(c);
+  if(sec != null) setTimeout(() => { const t = document.getElementById('sec' + sec); if(t) t.scrollIntoView({behavior:'smooth', block:'start'}); }, 120);
+}
+
 /* ---- module: de drie levels ---- */
 function viewModule(a, m){
-  setHeader('Wiskunde · proefexamens', m.code==='D' ? 'Wiskunde' : 'Module ' + m.code, m.code==='D' ? 'diagnostische module' : m.short.toLowerCase());
-  a.append(head(m.ic, m.title, m.code==='D' ? '' : m.code + '.'));
+  if(isGes(m)) setHeader('Geschiedenis · klassieke oudheid', m.code==='H' ? 'Herhaling' : 'Les ' + m.code, m.short);
+  else setHeader('Wiskunde · proefexamens', m.code==='D' ? 'Wiskunde' : 'Module ' + m.code, m.code==='D' ? 'diagnostische module' : m.short.toLowerCase());
+  a.append(head(m.ic, m.title, m.code==='D' || m.code==='H' ? '' : m.code + '.'));
   if(m.intro) a.append(el('p','lead', m.intro));
+  if(isGes(m) && STORY[m.id]){
+    a.append(head('book', 'Stap 1 · Leer de les'));
+    a.append(el('div','tip', `${ICON('bulb')}<div><b>Ken je de les nog niet zo goed?</b> Lees dan eerst het verhaal: het neemt je mee naar de wereld van deze les en legt alles stap voor stap uit. Daarna test je jezelf.</div>`));
+    const row = el('div','lvl-row'); row.append(el('span','lnum','📖'));
+    row.append(el('div','ltxt', `<b>Het verhaal van les ${m.code}</b><small>${STORY[m.id].map(s => s.t).join(' · ')}</small><br><small>ongeveer 5 minuten lezen</small>`));
+    const b = el('button','btn big','Lees het verhaal'); b.type='button'; b.addEventListener('click', () => go({name:'story', mod:m.id})); row.append(b);
+    const l = el('div','lvl-list'); l.append(row); a.append(l);
+    a.append(head(m.ic, 'Stap 2 · Test jezelf'));
+  }
   if(hasTheory(m)){
     a.append(head('book', 'Stap 1 · Theorie'));
     const tp = lp(m.id,'T');
@@ -1555,7 +2012,7 @@ function viewModule(a, m){
     const row = el('div','lvl-row' + (open?'':' locked') + (p.passed?' done':''));
     row.append(el('span','lnum', p.passed ? '✓' : String(l)));
     const status = !open ? (l===1 ? '🔒 Gaat open als je de theorietoets haalt (80 %).' : `🔒 Gaat open als je level ${l-1} haalt (80 %).`) : p.tries ? `Beste score: ${Math.round(p.best*100)} % · ${p.tries} keer geprobeerd · ${fmtTime(p.sec)} geoefend` : `${L.items.length} vragen · ongeveer 10 minuten`;
-    row.append(el('div','ltxt', `<b>Level ${l} · ${LVLNAME[l]}</b><small>${L.desc}</small><br><small>${status}</small>`));
+    row.append(el('div','ltxt', `<b>Level ${l} · ${isGes(m) ? GESLVL[l] : LVLNAME[l]}</b><small>${L.desc}</small><br><small>${status}</small>`));
     if(open){ const b = el('button','btn big', p.tries ? (p.passed ? 'Opnieuw' : 'Probeer opnieuw') : 'Start'); b.type='button'; b.addEventListener('click', () => startLevel(m.id, l)); row.append(b); }
     list.append(row); });
   a.append(list);
@@ -1580,7 +2037,7 @@ function startLevel(modId, lvl, focus){
 }
 function viewRun(a){
   const m = modById(RUN.mod), sk = SKILLS[RUN.items[RUN.i]];
-  setHeader('Wiskunde · ' + (m.code==='D' ? 'diagnostische module' : 'module ' + m.code), LVLTITLE(RUN.lvl), (typeof RUN.lvl==='number' ? LVLNAME[RUN.lvl] : m.short.toLowerCase()) + (RUN.retry ? ' · herkansing' : ''));
+  setHeader(vakName(m) + ' · ' + modLabel(m), LVLTITLE(RUN.lvl), (typeof RUN.lvl==='number' ? (isGes(m) ? GESLVL[RUN.lvl].toLowerCase() : LVLNAME[RUN.lvl]) : (isGes(m) ? m.short : m.short.toLowerCase())) + (RUN.retry ? ' · herkansing' : ''));
   const n = RUN.items.length;
   const top = el('div','run-top', `<span>Vraag ${RUN.i+1} van ${n}</span><span>${m.short} · ${LVLTITLE(RUN.lvl).toLowerCase()}</span>`);
   const bar = el('div','bar', `<span style="width:${Math.round(RUN.i/n*100)}%"></span>`);
@@ -1594,6 +2051,11 @@ function viewRun(a){
     res.ok = ok; RUN.res.push(res); RUN.answered = true;
     const next = el('button','btn big', RUN.i+1 < n ? 'Volgende vraag →' : 'Bekijk mijn resultaat'); next.type='button';
     next.addEventListener('click', () => { RUN.i++; if(RUN.i >= n) finishLevel(); else { RUN.answered = false; VIEW = {name:'run', mod:RUN.mod}; render(); window.scrollTo({top:0, behavior:'smooth'}); } });
+    if(!ok && sk.story && STORY[sk.story.les] && STORY[sk.story.les][sk.story.sec]){
+      const S2 = STORY[sk.story.les][sk.story.sec], sb = el('button','btn big','📖 Neem me mee in de les'); sb.type='button';
+      sb.addEventListener('click', () => { sb.remove(); const bx = el('div','story-box story', `<h4>Uit het verhaal: ${S2.t}</h4>${S2.h}`); nextBar.before(bx); bx.scrollIntoView({behavior:'smooth', block:'nearest'}); });
+      nextBar.append(sb);
+    }
     if(!ok){
       const tryB = el('button','btn big','Probeer een gelijkaardige vraag'); tryB.type='button';
       tryB.addEventListener('click', () => { tryB.remove(); const pr = el('div','practice'); pr.append(el('span','skill-tag','Oefenvraag · telt niet mee voor je score'));
@@ -1612,7 +2074,7 @@ function finishLevel(){
   RUN.done = true; const m = modById(RUN.mod), n = RUN.items.length, score = RUN.res.filter(r => r.ok).length, p = score/n;
   const st = lp(RUN.mod, RUN.lvl); st.tries++; st.sec += RUN.sec; st.best = Math.max(st.best, p); if(p >= PASS) st.passed = true; saveS();
   const wrong = [...new Set(RUN.res.filter(r => !r.ok).map(r => r.skill))];
-  sendRow({NAAM:S.name, VAK:'Wiskunde', MODULE:(m.code==='D'?'Diagnostische module':'M0'+m.code+' '+m.short), LEVEL:`${typeof RUN.lvl==='number' ? 'Level '+RUN.lvl+' '+LVLNAME[RUN.lvl] : LVLTITLE(RUN.lvl)}${RUN.retry?' (herkansing)':''}`,
+  sendRow({NAAM:S.name, VAK:vakName(m), MODULE:modFull(m), LEVEL:`${typeof RUN.lvl==='number' ? 'Level '+RUN.lvl+' '+(isGes(m) ? GESLVL[RUN.lvl] : LVLNAME[RUN.lvl]) : LVLTITLE(RUN.lvl)}${RUN.retry?' (herkansing)':''}`,
     SCORE:`${score}/${n} (${Math.round(p*100)}%)`, TIJD:(Math.round(RUN.sec/6)/10).toString().replace('.',','), HERHALEN: wrong.map(s => SKILLS[s].name).join('; ') || '-',
     RESULTAAT: p >= PASS ? 'begrepen' : p >= .6 ? 'bijna' : 'nog niet'});
   VIEW = {name:'result', mod:RUN.mod}; render(); window.scrollTo({top:0, behavior:'smooth'});
@@ -1620,8 +2082,8 @@ function finishLevel(){
 function viewResult(a){
   const m = modById(RUN.mod), n = RUN.items.length, score = RUN.res.filter(r => r.ok).length, p = score/n, passed = p >= PASS;
   const num = typeof RUN.lvl==='number';
-  setHeader('Wiskunde · ' + (m.code==='D' ? 'diagnostische module' : 'module ' + m.code), LVLTITLE(RUN.lvl), 'resultaat');
-  a.append(head('chart', num ? `Resultaat level ${RUN.lvl} · ${LVLNAME[RUN.lvl]}` : `Resultaat ${LVLTITLE(RUN.lvl).toLowerCase()} · ${m.short}`));
+  setHeader(vakName(m) + ' · ' + modLabel(m), LVLTITLE(RUN.lvl), 'resultaat');
+  a.append(head('chart', num ? `Resultaat level ${RUN.lvl} · ${isGes(m) ? GESLVL[RUN.lvl] : LVLNAME[RUN.lvl]}` : `Resultaat ${LVLTITLE(RUN.lvl).toLowerCase()} · ${m.short}`));
   const lvlTxt = passed ? (p===1 ? 'alles juist!' : 'begrepen') : p >= .6 ? 'bijna' : 'nog niet';
   a.append(el('div','score', `<span class="big">${score} / ${n}</span><span>${Math.round(p*100)} % · geoefend: ${fmtTime(RUN.sec)}</span><span class="lvl">${lvlTxt}</span>`));
   const c = el('div','card');
@@ -1632,11 +2094,13 @@ function viewResult(a){
     c.append(el('p','', !num ? (RUN.lvl==='B' ? 'Je kent het bewijs. Probeer het nu ook eens volledig zelf op te schrijven op papier!' : (hasLevels(m) ? 'Je kent de theorie van deze module. De oefenlevels staan nu open!' : 'Je kent de theorie van deze module.')) : RUN.lvl < 3 ? `Je haalde minstens 80 %. Level ${RUN.lvl+1} staat nu open.` : 'Je haalde ook de verdieping. Deze module zit goed!'));
   } else {
     c.append(el('div','card-head','<h3>Nog even oefenen</h3>'));
-    c.append(el('p','', num ? `Je hebt 80 % nodig om verder te gaan. Herhaal eerst de leerstof hieronder in je werkboek en probeer dan de herkansing: die gaat vooral over wat nog niet lukte.` : `Lees de theorie hieronder na in je werkboek en probeer dan opnieuw. Probeer minstens 80 % te halen.`));
+    c.append(el('p','', num ? `Je hebt 80 % nodig om verder te gaan. Herhaal eerst de leerstof hieronder in je werkboek (of in het verhaal) en probeer dan de herkansing: die gaat vooral over wat nog niet lukte.` : `Lees de theorie hieronder na in je werkboek en probeer dan opnieuw. Probeer minstens 80 % te halen.`));
   }
   if(bad.length){
     c.append(el('p','', '<b>Dit moet je nog herhalen:</b>'));
-    const ul = el('ul','res-list'); bad.forEach(s => { const k = SKILLS[s]; ul.append(el('li','nok', `<b>${k.name}</b>${per[s].fixed ? ' · <i>met de uitleg lukte de oefenvraag wel</i>' : ''}<small>${k.tip}</small><small>📖 ${k.ref}</small>`)); }); c.append(ul);
+    const ul = el('ul','res-list'); bad.forEach(s => { const k = SKILLS[s]; const li = el('li','nok', `<b>${k.name}</b>${per[s].fixed ? ' · <i>met de uitleg lukte de oefenvraag wel</i>' : ''}<small>${k.tip}</small><small>📖 ${k.ref}</small>`);
+      if(k.story && STORY[k.story.les]){ const lb = el('button','linkbtn', `Lees in het verhaal: ${STORY[k.story.les][k.story.sec].t} →`); lb.type='button'; lb.addEventListener('click', () => go({name:'story', mod:k.story.les, sec:k.story.sec})); li.append(lb); }
+      ul.append(li); }); c.append(ul);
   }
   if(good.length){ c.append(el('p','', '<b>Dit kan je al:</b>')); const ul = el('ul','res-list'); good.forEach(s => ul.append(el('li','okk', `<b>${SKILLS[s].name}</b>`))); c.append(ul); }
   const act = el('div','pt-actions');
@@ -1650,12 +2114,12 @@ function viewResult(a){
 
 /* ---- voortgang (voor leerling en ouder, op dit toestel) ---- */
 function viewProgress(a){
-  setHeader('Wiskunde · proefexamens', 'Mijn voortgang', S.name || '');
+  setHeader((S.vak==='ges' ? 'Geschiedenis' : 'Wiskunde') + ' · proefexamens', 'Mijn voortgang', S.name || '');
   a.append(head('chart', 'Mijn voortgang'));
   let tot = 0; const c = el('div','card');
   let rows = '';
-  MODULES.filter(usable).forEach(m => (hasTheory(m)?['T']:[]).concat(m.id==='m03'?['B']:[], hasLevels(m)?[1,2,3]:[]).forEach(l => { const p = lp(m.id,l); tot += p.sec;
-    rows += `<tr><td>${m.code==='D'?'Diagnostische module':'Module '+m.code}</td><td>${typeof l==='number' ? 'Level '+l+' · '+LVLNAME[l] : LVLTITLE(l)}</td><td>${p.tries ? Math.round(p.best*100)+' %' : '–'}</td><td>${p.passed ? '✅ gehaald' : p.tries ? 'nog niet' : (typeof l!=='number' || levelOpen(m.id,l)) ? 'open' : '🔒'}</td><td>${p.tries}</td><td>${p.sec ? fmtTime(p.sec) : '–'}</td></tr>`; }));
+  subjMods().filter(usable).forEach(m => (hasTheory(m)?['T']:[]).concat(m.id==='m03'?['B']:[], hasLevels(m)?[1,2,3]:[]).forEach(l => { const p = lp(m.id,l); tot += p.sec;
+    rows += `<tr><td>${m.code==='D'?'Diagnostische module':isGes(m)?(m.code==='H'?'Herhaling':'Les '+m.code):'Module '+m.code}</td><td>${typeof l==='number' ? 'Level '+l+' · '+(isGes(m)?GESLVL[l]:LVLNAME[l]) : LVLTITLE(l)}</td><td>${p.tries ? Math.round(p.best*100)+' %' : '–'}</td><td>${p.passed ? '✅ gehaald' : p.tries ? 'nog niet' : (typeof l!=='number' || levelOpen(m.id,l)) ? 'open' : '🔒'}</td><td>${p.tries}</td><td>${p.sec ? fmtTime(p.sec) : '–'}</td></tr>`; }));
   c.append(el('p','', `Totale oefentijd op dit toestel: <b>${fmtTime(tot)}</b>`));
   const wrap = el('div',''); wrap.style.overflowX = 'auto';
   wrap.innerHTML = `<table class="prog"><thead><tr><th>Module</th><th>Level</th><th>Beste score</th><th>Status</th><th>Pogingen</th><th>Oefentijd</th></tr></thead><tbody>${rows}</tbody></table>`;
@@ -1668,7 +2132,7 @@ function viewProgress(a){
 
 /* ---- start ---- */
 window.addEventListener('beforeunload', e => { if(RUN && !RUN.done && RUN.answered){ e.preventDefault(); e.returnValue = ''; } });
-VIEW = S.name && S.vak==='wis' ? {name:'subject'} : {name:'home'};
+VIEW = S.name && (S.vak==='wis' || S.vak==='ges') ? {name:'subject'} : {name:'home'};
 render(); flushQueue();
 
 </script>
