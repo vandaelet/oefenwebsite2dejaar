@@ -274,6 +274,27 @@ svg.badge.off{ opacity:.75; }
 .story .vb, .sol .vb{ border-left:4px solid var(--orange); background:var(--or-soft); padding:.45rem .7rem; margin:.5rem 0; border-radius:.3rem; }
 .story h4{ margin:.9rem 0 .3rem; color:var(--accent-dark); }
 .story table{ border-collapse:collapse; margin:.4rem 0; } .story td, .story th{ border:1px solid var(--border); padding:.25rem .5rem; }
+/* wiskundig invoervak */
+.mf{ display:inline-flex; align-items:center; gap:0; min-width:4.5rem; min-height:2.5rem; padding:.2rem .4rem; border:2px solid var(--tq); border-radius:.5rem; background:var(--card); vertical-align:middle; cursor:text; font-weight:700; }
+.mf.xs{ min-width:4rem; } .mf.md{ min-width:7rem; } .mf.wide{ min-width:14rem; }
+.mf:focus-within{ border-color:var(--orange); box-shadow:0 0 0 3px var(--or-soft); }
+.mf.ok{ border-color:var(--ok); background:var(--ok-bg); } .mf.bad{ border-color:var(--bad); background:var(--bad-bg); }
+.mf input.mseg{ border:0; outline:0; background:transparent; font:inherit; font-weight:700; color:var(--ink); padding:.1rem 0; min-width:.6em; text-align:center; }
+.mf > input.mseg{ text-align:left; }
+.mf .mfr{ display:inline-flex; flex-direction:column; align-items:center; margin:0 .15rem; vertical-align:middle; }
+.mf .mfr .fn, .mf .mfr .fd{ display:block; }
+.mf .mfr .fn{ border-bottom:2px solid var(--ink); padding-bottom:1px; }
+.mf .mfr input{ background:var(--tq-soft); border-radius:.25rem; margin:1px 0; }
+.mf .mpow{ align-self:flex-start; font-size:.78em; margin-left:1px; }
+.mf .mpow input{ background:var(--tq-soft); border-radius:.25rem; }
+.mf.ok .mfr input, .mf.ok .mpow input, .mf.bad .mfr input, .mf.bad .mpow input{ background:transparent; }
+.mtools{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:.45rem 0 .2rem; }
+.mbtn{ display:inline-flex; align-items:center; gap:.35rem; border:2px solid var(--tq); background:var(--card); color:var(--ink); border-radius:.5rem; padding:.2rem .6rem; font:inherit; font-size:.92rem; font-weight:700; cursor:pointer; }
+.mbtn:hover{ border-color:var(--orange); background:var(--or-soft); }
+.mbtn .fr{ font-size:.7rem; line-height:1; }
+.mhint{ font-size:.85rem; color:var(--ink-soft); }
+sup .mf{ min-width:2.6rem; min-height:1.7rem; font-size:.85rem; padding:.05rem .25rem; }
+.mf > input.mseg:first-child:not(:only-child){ min-width:2px; }
 
 .dash-main{ max-width:1180px; margin:0 auto; padding:1.2rem 16px 3rem; }
 .dash-bar{ display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem; }
@@ -293,6 +314,11 @@ details.stu .inner{ padding:0 1rem 1rem; overflow-x:auto; }
 .cell-ok{ color:var(--ok); font-weight:800; } .cell-bad{ color:var(--bad); font-weight:700; } .cell-mid{ color:#9a6500; font-weight:700; }
 .chips{ display:flex; flex-wrap:wrap; gap:.35rem; } .chips span{ padding:.12rem .55rem; border-radius:999px; background:var(--or-soft); font-size:.85rem; font-weight:700; }
 .chips span.b{ background:var(--tq-soft); color:var(--accent-dark); }
+
+.namebtn{ background:none; border:0; padding:0; font:inherit; font-weight:800; color:var(--accent-dark); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+.namebtn:hover{ color:var(--ink); background:var(--or-soft); }
+.back{ margin:.2rem 0 .8rem; }
+.stu-head h3{ font-size:1.4rem; }
 
 </style>
 </head><body class="dash">
@@ -374,25 +400,39 @@ async function load(){
       return s; }).sort((a,b) => b.last - a.last);
     const tot = stus.reduce((t,s) => t + s.min, 0);
     let h = `<div class="kpis"><div class="kpi"><b>${stus.length}</b><span>leerlingen</span></div><div class="kpi"><b>${fmtM(tot)}</b><span>oefentijd in totaal</span></div><div class="kpi"><b>${stus.reduce((t,s) => t + s.badges.length, 0)}</b><span>badges verdiend</span></div><div class="kpi"><b>${stus.reduce((t,s) => t + s.reviews.length, 0)}</b><span>keer theorie samen doorgenomen</span></div></div>`;
-    h += `<div class="card"><div class="card-head"><h3>Alle leerlingen</h3></div><div style="overflow-x:auto"><table class="dt"><thead><tr><th>Naam</th><th>Laatst actief</th><th>Oefentijd</th><th>Deze week</th><th>Toetsen</th><th>Badges</th><th>Theorie herhaald</th></tr></thead><tbody>`;
-    stus.forEach(s => h += `<tr><td><b>${esc(s.naam)}</b></td><td>${fmtD(s.last)}</td><td class="num">${fmtM(s.min)}</td><td class="num">${fmtM(s.minWeek)}</td><td class="num">${s.sessions}</td><td class="num">${s.badges.length}</td><td class="num">${s.reviews.length}</td></tr>`);
+    h += `<div class="card"><div class="card-head"><h3>Alle leerlingen</h3></div><p class="muted" style="margin:.2rem 0 .6rem">Klik op een naam voor het volledige overzicht van die leerling.</p><div style="overflow-x:auto"><table class="dt"><thead><tr><th>Naam</th><th>Laatst actief</th><th>Oefentijd</th><th>Deze week</th><th>Toetsen</th><th>Badges</th><th>Theorie herhaald</th></tr></thead><tbody>`;
+    stus.forEach((s,i) => h += `<tr><td><button class="namebtn" data-i="${i}" title="Bekijk alles van ${esc(s.naam)}">${esc(s.naam)} ›</button></td><td>${fmtD(s.last)}</td><td class="num">${fmtM(s.min)}</td><td class="num">${fmtM(s.minWeek)}</td><td class="num">${s.sessions}</td><td class="num">${s.badges.length}</td><td class="num">${s.reviews.length}</td></tr>`);
     h += `</tbody></table></div></div>`;
-    const NM = [['T','Theorie'],['B','Bewijs'],[1,'Basis 1 / Level 1'],[2,'Basis 2 / Level 2'],[3,'Verdieping / Level 3']];
-    stus.forEach(s => {
-      const weak = Object.entries(s.weak).sort((a,b) => b[1]-a[1]).slice(0,6);
-      h += `<details class="stu"><summary>${esc(s.naam)} <small>${fmtM(s.min)} geoefend · ${s.badges.length} badges · laatst actief ${fmtD(s.last)}</small></summary><div class="inner">`;
-      if(s.badges.length) h += `<p><b>Badges:</b></p><div class="chips">${s.badges.map(b => `<span class="b">🏅 ${esc(b.lvl.replace(/^badge:\s*/i,''))} · ${esc(b.mod)}</span>`).join('')}</div>`;
-      h += `<table class="dt" style="margin-top:.6rem"><thead><tr><th>Module / les</th>${NM.map(n => `<th>${n[1]}</th>`).join('')}<th>Theorie herhaald</th></tr></thead><tbody>`;
-      Object.keys(s.mods).sort().forEach(mn => { const m = s.mods[mn];
-        h += `<tr><td><b>${esc(mn)}</b></td>${NM.map(([k]) => { const c = m[k]; if(!c) return '<td>–</td>';
-          const cls = c.ok ? 'cell-ok' : (c.best ?? 0) >= 60 ? 'cell-mid' : 'cell-bad';
-          return `<td class="${cls}">${c.ok ? '✅' : '⏳'} ${c.best ?? '?'} %<br><small class="muted">${c.n}× geprobeerd</small></td>`; }).join('')}<td class="num">${m.R ? m.R + '×' : '–'}</td></tr>`; });
-      h += `</tbody></table>`;
-      if(weak.length) h += `<p style="margin-top:.6rem"><b>Lukt nog niet goed:</b></p><div class="chips">${weak.map(([w,n]) => `<span>${esc(w)} (${n}×)</span>`).join('')}</div>`;
-      h += `<p style="margin-top:.6rem"><b>Laatste activiteit:</b></p><table class="dt"><tbody>${s.rows.slice(-8).reverse().map(r => `<tr><td>${fmtD(r.t)}</td><td>${esc(r.mod)}</td><td>${esc(r.lvl)}</td><td>${esc(r.score)}</td><td class="num">${r.min ? r.min.toString().replace('.',',') + ' min' : ''}</td></tr>`).join('')}</tbody></table></div></details>`;
-    });
     h += `<p class="muted">Let op: de gepubliceerde Sheet is zichtbaar voor iedereen die de link kent. Deel deze pagina en de link enkel met wie de resultaten mag zien.</p>`;
     out.innerHTML = h;
+    out.querySelectorAll('.namebtn').forEach(b => b.onclick = () => { const st = stus[+b.dataset.i]; history.pushState({stu:st.naam}, '', '#' + encodeURIComponent(st.naam)); student(st); });
+    const want = decodeURIComponent(location.hash.slice(1)).toLowerCase(); if(want){ const st = stus.find(x => x.naam.toLowerCase()===want); if(st) student(st); }
+    window.onpopstate = () => { if(!location.hash) show(); };
+  }
+  function student(s){
+    const NM = [['T','Theorie'],[1,'Basis deel 1'],[2,'Basis deel 2'],[3,'Verdieping']];
+    const mods = Object.keys(s.mods).sort(), modMin = {}, modLast = {};
+    s.rows.forEach(r => { modMin[r.mod] = (modMin[r.mod]||0) + r.min; modLast[r.mod] = r.t; });
+    const done = mods.filter(m => [ 'T',1,2,3 ].every(k => s.mods[m][k] && s.mods[m][k].ok) || ([1,2,3].every(k => s.mods[m][k] && s.mods[m][k].ok) && !s.mods[m].T)).length;
+    const days = new Set(s.rows.map(r => isNaN(r.t) ? '' : r.t.toDateString())).size;
+    const weak = Object.entries(s.weak).sort((a,b) => b[1]-a[1]);
+    const first = s.rows[0].t;
+    let h = `<button class="linkbtn back" id="back">← Terug naar alle leerlingen</button>
+      <div class="card stu-head"><div class="card-head"><h3>${esc(s.naam)}</h3></div>
+      <p class="muted">Eerste keer geoefend ${fmtD(first)} · laatst actief ${fmtD(s.last)}</p>
+      <div class="kpis"><div class="kpi"><b>${fmtM(s.min)}</b><span>oefentijd in totaal</span></div><div class="kpi"><b>${fmtM(s.minWeek)}</b><span>de laatste 7 dagen</span></div><div class="kpi"><b>${days}</b><span>${days===1?'dag':'dagen'} geoefend</span></div>
+      <div class="kpi"><b>${s.sessions}</b><span>toetsen en levels gemaakt</span></div><div class="kpi"><b>${s.badges.length}</b><span>badges</span></div><div class="kpi"><b>${done} / ${mods.length}</b><span>modules volledig rond</span></div></div></div>`;
+    h += `<div class="card"><div class="card-head"><h3>Voortgang per module</h3></div><div style="overflow-x:auto"><table class="dt"><thead><tr><th>Module / les</th>${NM.map(n => `<th>${n[1]}</th>`).join('')}<th>Theorie samen herhaald</th><th>Oefentijd</th><th>Laatst</th></tr></thead><tbody>`;
+    mods.forEach(mn => { const m = s.mods[mn];
+      h += `<tr><td><b>${esc(mn)}</b></td>${NM.map(([k]) => { const c = m[k]; if(!c) return '<td class="muted">nog niet</td>';
+        const cls = c.ok ? 'cell-ok' : (c.best ?? 0) >= 60 ? 'cell-mid' : 'cell-bad';
+        return `<td class="${cls}">${c.ok ? '✅ begrepen' : '⏳ nog oefenen'}<br><small>beste ${c.best ?? '?'} % · ${c.n}× geprobeerd</small></td>`; }).join('')}<td class="num">${m.R ? m.R + '×' : '–'}</td><td class="num">${fmtM(modMin[mn]||0)}</td><td>${fmtD(modLast[mn])}</td></tr>`; });
+    h += `</tbody></table></div><p class="muted" style="margin-top:.5rem">✅ = 80 % of meer gehaald. ⏳ = geprobeerd, maar nog niet genoeg. Elke toets of level duurt een tiental minuten.</p></div>`;
+    if(s.badges.length) h += `<div class="card"><div class="card-head"><h3>Badges</h3></div><div class="chips">${s.badges.map(b => `<span class="b">🏅 ${esc(b.lvl.replace(/^badge:\s*/i,''))} · ${esc(b.mod)} <small class="muted">${fmtD(b.t)}</small></span>`).join('')}</div></div>`;
+    h += `<div class="card"><div class="card-head"><h3>Lukt nog niet goed</h3></div>${weak.length ? `<p class="muted">Onderdelen die bij een niet-geslaagde poging als werkpunt werden gemeld (hoe vaak):</p><div class="chips">${weak.map(([w,n]) => `<span>${esc(w)} (${n}×)</span>`).join('')}</div>` : '<p>Geen werkpunten gemeld. 👍</p>'}</div>`;
+    h += `<div class="card"><div class="card-head"><h3>Alles wat ${esc(s.naam)} deed</h3></div><div style="overflow-x:auto"><table class="dt"><thead><tr><th>Wanneer</th><th>Module</th><th>Wat</th><th>Score</th><th>Tijd</th><th>Resultaat</th></tr></thead><tbody>${s.rows.slice().reverse().map(r => `<tr><td>${fmtD(r.t)}</td><td>${esc(r.mod)}</td><td>${esc(r.lvl)}</td><td>${esc(r.score)}</td><td class="num">${r.min ? r.min.toString().replace('.',',') + ' min' : ''}</td><td>${esc(r.res)}</td></tr>`).join('')}</tbody></table></div></div>`;
+    out.innerHTML = h; scrollTo({top:0});
+    $('#back').onclick = () => { history.pushState({}, '', location.pathname + location.search); show(); };
   }
   show();
 }
