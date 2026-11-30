@@ -2303,6 +2303,19 @@ function viewProgress(a){
 }
 LVLNAME[1] = 'basis deel 1'; LVLNAME[2] = 'basis deel 2'; LVLNAME[3] = 'verdieping';
 
+/* eenmalig: wie de theorietoets al met 6 op 8 haalde (toen nog 80 % nodig), krijgt alsnog de badge */
+setTimeout(function upgradeTheory(){
+  try{
+    let changed = false;
+    MODULES.filter(m => m.ready && hasTheory(m)).forEach(m => {
+      const t = lp(m.id, 'T'); if(t.passed || !(t.best >= PASS_T - 1e-9)) return;
+      const before = earned(m); t.passed = true; changed = true; const now = earned(m);
+      Object.keys(now).filter(k => !before[k]).forEach(k => sendRow({NAAM:S.name, VAK:YEAR.vak, MODULE:modFull(m), LEVEL:'Badge: ' + BADGES[k].nm, SCORE:'-', TIJD:'', HERHALEN:'-', RESULTAAT:'badge'}));
+    });
+    if(changed){ saveS(); render(); }
+  }catch(e){}
+}, 0);
+
 /* ===================== AANMELDEN MET HET SCHOOLACCOUNT (via de Google-pagina die deze site insluit) ===================== */
 const BRIDGE = {on:false, user:null, origin:null, busy:false};
 const fromGoogle = e => { try{ return /\.googleusercontent\.com$/.test(new URL(e.origin).hostname) && e.source===window.parent; }catch(x){ return false; } };

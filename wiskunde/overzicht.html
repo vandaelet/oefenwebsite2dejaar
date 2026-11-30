@@ -295,6 +295,20 @@ svg.badge.off{ opacity:.75; }
 .mhint{ font-size:.85rem; color:var(--ink-soft); }
 sup .mf{ min-width:2.6rem; min-height:1.7rem; font-size:.85rem; padding:.05rem .25rem; }
 .mf > input.mseg:first-child:not(:only-child){ min-width:2px; }
+/* tekenopdrachten op papier */
+.paper{ border:2px dashed var(--orange); border-radius:.8rem; padding:.8rem 1rem; background:var(--or-soft); }
+.paper-tag{ margin:0 0 .3rem; font-size:.78rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ink); }
+.paper .steps{ margin:.4rem 0 .6rem 1.2rem; padding:0; } .paper .steps li{ margin:.3rem 0; }
+.paper-ask{ margin:.6rem 0 0; font-weight:700; }
+.afspr{ background:var(--card); border:2px solid var(--tq); border-radius:.6rem; padding:.35rem .7rem; margin:.4rem 0; font-size:.95rem; }
+.afspr summary{ cursor:pointer; font-weight:700; } .afspr ul{ margin:.4rem 0 .2rem 1.1rem; padding:0; } .afspr li{ margin:.2rem 0; }
+.navhome{ display:flex; gap:.6rem; align-items:center; padding:.45rem .6rem; color:var(--accent-dark); font-weight:700; text-decoration:none; border-radius:.5rem; }
+.navhome:hover{ background:var(--or-soft); }
+
+.navprint{ display:flex; gap:.6rem; align-items:center; padding:.45rem .6rem; color:var(--ink); text-decoration:none; border-radius:.5rem; font-size:.95rem; }
+.navprint svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+.navprint:hover{ background:var(--or-soft); }
+.navprint.locked{ color:var(--ink-soft); }
 
 .dash-main{ max-width:1180px; margin:0 auto; padding:1.2rem 16px 3rem; }
 .dash-bar{ display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem; }
@@ -409,7 +423,7 @@ function render(rows, app){
       const week = Date.now() - 7*864e5; s.minWeek = rs.filter(r => r.t >= week).reduce((t,r) => t + r.min, 0);
       rs.forEach(r => { const st = stageOf(r.lvl); if(st==null || st==='BADGE') return; const m = s.mods[r.mod] = s.mods[r.mod] || {};
         if(st==='R'){ m.R = (m.R||0) + 1; return; }
-        const c = m[st] = m[st] || {best:null, n:0, ok:false, lastRes:''}; c.n++; const p = pct(r.score); if(p!=null) c.best = Math.max(c.best ?? 0, p); if(r.res==='begrepen') c.ok = true; c.lastRes = r.res;
+        const c = m[st] = m[st] || {best:null, n:0, ok:false, lastRes:''}; c.n++; const p = pct(r.score); if(p!=null) c.best = Math.max(c.best ?? 0, p); if(r.res==='begrepen' || (st==='T' && p!=null && p >= 75)) c.ok = true; c.lastRes = r.res;
         if(r.res!=='begrepen' && r.her && r.her!=='-') r.her.split(';').map(x => x.trim()).filter(Boolean).forEach(x => s.weak[x] = (s.weak[x]||0) + 1); });
       return s; }).sort((a,b) => b.last - a.last);
     const tot = stus.reduce((t,s) => t + s.min, 0);
