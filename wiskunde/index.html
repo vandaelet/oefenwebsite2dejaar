@@ -307,6 +307,7 @@ sup .mf{ min-width:2.6rem; min-height:1.7rem; font-size:.85rem; padding:.05rem .
 .navprint{ display:flex; gap:.6rem; align-items:center; padding:.45rem .6rem; color:var(--ink); text-decoration:none; border-radius:.5rem; font-size:.95rem; }
 .navprint svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
 .navprint:hover{ background:var(--or-soft); }
+.navprint.locked{ color:var(--ink-soft); }
 
 </style>
 </head><body>
@@ -2104,7 +2105,22 @@ function renderNav(){
   nav.append(el('li','sep'));
   add('trophy', '', 'Mijn badges', VIEW.name==='badges', () => go({name:'badges'}));
   add('chart', '', 'Mijn voortgang', VIEW.name==='progress', () => go({name:'progress'}));
-  const li = el('li'), lk = el('a', 'navprint', `${ICON('print')}<span class="n"></span><span class="lbl">Oefenexamen afdrukken</span>`); lk.href = 'oefenexamen.html'; lk.target = '_blank'; lk.rel = 'noopener'; lk.title = 'Oefenexamen afdrukken'; li.append(lk); nav.append(li);
+  const done = examReady(), li = el('li'), lk = el('a', 'navprint' + (done ? '' : ' locked'), `${ICON(done ? 'print' : 'lock')}<span class="n"></span><span class="lbl">Oefenexamen afdrukken</span>`);
+  lk.href = EXAM_URL(); lk.target = '_blank'; lk.rel = 'noopener'; lk.title = done ? 'Oefenexamen afdrukken' : 'Nog niet beschikbaar: haal eerst alle badges';
+  lk.onclick = e => { if(examReady()) return; e.preventDefault(); go({name:'exam'}); }; li.append(lk); nav.append(li);
+}
+ICONS.lock = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
+const EXEC_URL = 'https://script.google.com/a/macros/svsl.be/s/AKfycbyOy0KzD5GAY5WNV6-LuDEmqINUiYO3MLNcXuF_luk6_-pOd8Nf8oEx57uNjDwEZnPWzA/exec';
+const EXAM_URL = () => EXEC_URL + '?p=' + (SITE_ID==='w1' ? 'ex1' : 'ex2');
+const examMods = () => MODULES.filter(m => m.ready);
+const examReady = () => examMods().every(m => earned(m).G);
+function viewExam(a){
+  const todo = examMods().filter(m => !earned(m).G);
+  const c = el('div','card'); c.innerHTML = `<div class="card-head"><h3>${examReady() ? 'Oefenexamen afdrukken' : '🔒 Oefenexamen: nog even doorwerken'}</h3></div>` + (examReady()
+    ? `<p>Proficiat! Je hebt voor elke module de badges <b>Theorie</b>, <b>Basis</b> en <b>Verdieping</b>. Je mag het oefenexamen afdrukken.</p><p><a class="btn" href="${EXAM_URL()}" target="_blank" rel="noopener">🖨️ Open het oefenexamen</a></p>`
+    : `<p>Het oefenexamen kan je afdrukken zodra je voor <b>elke module</b> de eerste drie badges hebt: <b>Theorie</b>, <b>Basis</b> en <b>Verdieping</b>.</p><p>Nog te doen:</p><ul>${todo.map(m => { const b = earned(m), miss = [hasTheory(m) && !b.T ? 'Theorie' : '', !b.B ? 'Basis' : '', !b.V ? 'Verdieping' : ''].filter(Boolean); return `<li><b>${esc(modFull(m))}</b>: ${miss.join(', ')}</li>`; }).join('')}</ul>`)
+    + `<p class="muted">🔒 De verbeteringssleutel van het oefenexamen gaat pas open op <b>maandag 7 december om 16 uur</b>.</p>`;
+  a.append(c);
 }
 ICONS.print = '<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/>';
 ICONS.trophy = '<path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M10 13h4v3h2v3H8v-3h2z"/>';
@@ -2151,6 +2167,7 @@ function w2Render(a, v){
   if(!S.name && v!=='home' && v!=='subject'){ viewSubject(a); return true; }
   if(v==='review'){ viewReview(a, modById(VIEW.mod)); return true; }
   if(v==='badges'){ viewBadges(a); return true; }
+  if(v==='exam'){ viewExam(a); return true; }
   return false;
 }
 function viewReview(a, m){
