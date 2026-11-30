@@ -265,6 +265,15 @@ svg.badge.off{ opacity:.75; }
 .guide-steps li{ margin:.35rem 0; padding:.35rem .6rem; background:var(--accent-soft); border-radius:.5rem; }
 .done-tip{ border-color:var(--ok); }
 .stop-card .card-head h3::before, .new-badge .card-head h3::before{ display:none; }
+/* oude vraagvormen (1ste jaar) */
+.form .rijen > div{ margin:.35rem 0; }
+.form table{ border-collapse:collapse; margin:.3rem 0; } .form td, .form th{ border:1px solid var(--border); padding:.25rem .45rem; text-align:center; }
+.form .fsel{ width:auto; min-width:5.5rem; font-size:.95rem; }
+.fr.fin .inp{ width:3rem; padding:.15rem .2rem; text-align:center; }
+.story .def, .sol .def{ border-left:4px solid var(--tq); background:var(--accent-soft); padding:.45rem .7rem; margin:.5rem 0; border-radius:.3rem; }
+.story .vb, .sol .vb{ border-left:4px solid var(--orange); background:var(--or-soft); padding:.45rem .7rem; margin:.5rem 0; border-radius:.3rem; }
+.story h4{ margin:.9rem 0 .3rem; color:var(--accent-dark); }
+.story table{ border-collapse:collapse; margin:.4rem 0; } .story td, .story th{ border:1px solid var(--border); padding:.25rem .5rem; }
 
 .dash-main{ max-width:1180px; margin:0 auto; padding:1.2rem 16px 3rem; }
 .dash-bar{ display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem; }
@@ -342,7 +351,8 @@ async function load(){
   const data = rows.slice(1).map(r => ({t:parseDate(r[C.t]), naam:(r[C.naam]||'').trim(), vak:(r[C.vak]||'').trim(), mod:r[C.mod]||'', lvl:r[C.lvl]||'', score:r[C.score]||'', min:parseFloat(String(r[C.tijd]||'0').replace(',','.'))||0, her:r[C.her]||'', res:(r[C.res]||'').trim()})).filter(d => d.naam);
   const vakken = [...new Set(data.map(d => d.vak))].sort();
   const bar = document.createElement('div'); bar.className = 'dash-bar';
-  const pref = localStorage.getItem(KEY+'_vak') || (vakken.includes('Wiskunde 2de jaar') ? 'Wiskunde 2de jaar' : 'alle');
+  const DEF = location.pathname.includes('1stejaar') ? 'Wiskunde 1ste jaar' : 'Wiskunde 2de jaar';
+  const pref = localStorage.getItem(KEY+'_vak') || (vakken.includes(DEF) ? DEF : 'alle');
   bar.innerHTML = `<label for="vak"><b>Vak:</b></label><select id="vak"><option value="alle">alle vakken</option>${vakken.map(v => `<option${v===pref?' selected':''}>${esc(v)}</option>`).join('')}</select><span class="muted">${data.length} resultaten · laatst geladen ${fmtD(new Date())}</span>`;
   app.append(bar); const out = document.createElement('div'); app.append(out);
   $('#vak').onchange = () => { localStorage.setItem(KEY+'_vak', $('#vak').value); show(); };
