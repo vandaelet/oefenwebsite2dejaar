@@ -560,6 +560,7 @@ function renderQ(box, q, onDone){
         else if(d.t==='breuk'){ const t = e.querySelector('[data-p="t"]').value, n = e.querySelector('[data-p="n"]').value; if(!t.trim() || !n.trim()) empty = true;
           const a = num(t), b = num(n); if(!isNaN(a) && !isNaN(b) && b!==0){ if(a===d.a[0] && b===d.a[1]) ok = true; else if(a*d.a[1]===b*d.a[0]){ if(d.gelijkwaardig) ok = true; else note = 'Een breuk heeft de juiste waarde, maar is nog niet vereenvoudigd.'; } } }
         else if(d.t==='getal'){ if(!e.value.trim()) empty = true; const x = num(e.value); ok = [].concat(d.a).some(a => Math.abs(x - a) <= (d.tol || 1e-9)); }
+        else if(d.t==='set'){ if(!e.value.trim()) empty = true; ok = typeof isSet==='function' && isSet(d.a)([e.value]).ok; }
         else { if(!e.value.trim()) empty = true; ok = d.a.some(a => wnorm(a)===wnorm(e.value)); }
         e._ok = ok; if(!ok) all = false; });
       if(empty){ fb.className='fb info'; fb.textContent='Vul eerst alle vakjes in.'; return; }
@@ -1197,9 +1198,14 @@ function prepT(it){
   if(it.w) return {type:'choice', html:`Waar of niet waar? <span class="stmt">${it.w}</span>`, opts:[['w','Waar'],['n','Niet waar']], ans: it.a ? 'w' : 'n', sol:it.s || '', fig:it.fig};
   if(it.m) return {type:'match', html:it.m, pairs:it.p, extra:it.x || [], sol:it.s || '', fig:it.fig};
 }
+/* theorie = benamingen, definities en eigenschappen aanvullen; stappenplannen horen bij de bewerkingen (oefeningen), niet bij de theorie */
+const T_PROC = /\b(stap|stappen|volgorde|eerst|daarna|als laatste|als tweede|als derde)\b/i;
+const tText = it => [it.c, it.k, it.mu, it.w, it.m, ...(it.o||[]), ...((it.p||[]).flat())].filter(Boolean).join(' ');
 function topic(mod, key, name, ref, tip, items){
+  const all = items; items = all.filter(it => /bewijs/i.test(tText(it)) || !T_PROC.test(tText(it))); if(!items.length) items = all;
   const id = `t_${mod}_${key}`; let recent = [];
-  SKILLS[id] = {name, ref, tip, theory:true, gen(){ const free = items.map((_,i)=>i).filter(i => !recent.includes(i)); const k = pick(free.length ? free : items.map((_,i)=>i));
+  SKILLS[id] = {name, ref, tip, theory:true, items, gen(){ let free = items.map((_,i)=>i).filter(i => !recent.includes(i)); const cz = free.filter(i => items[i].c);
+    if(cz.length && Math.random() < .75) free = cz; const k = pick(free.length ? free : items.map((_,i)=>i));
     recent.push(k); if(recent.length > items.length-1) recent.shift(); return prepT(items[k]); }};
   (THEORY[mod] = THEORY[mod] || []).push(id);
   return id;
@@ -1288,7 +1294,7 @@ topic('m02','herleid','Herleiden en bewerkingen met veeltermen','M02 · 2, 4 en 
   {k:'Wat is 3x · (x − 5)?', o:['3x² − 15x','3x² − 5','3x − 15x','4x − 5'], a:0, s:'Distributiviteit: 3x · x + 3x · (−5).'}]);
 topic('m02','eig','Eigenschappen in symbolen','M02 · 1.1 en 5','Commutatief: wisselen. Associatief: schakelen. Distributief: a · (b + c) = a · b + a · c.',[
   {m:'Welke eigenschap staat er in symbolen?', p:[['a + b = b + a','commutativiteit (wisselen)'],['(a · b) · c = a · (b · c)','associativiteit (schakelen)'],['a · (b + c) = a · b + a · c','distributiviteit']], x:['getalwaarde']},
-  {c:'Het symbool ∀ is een [[0]]. Je leest het als "voor [[1]]".', a:['kwantor','alle'], x:['element','sommige']},
+  {c:'Het symbool ∀ lees je als "voor [[0]]".', a:['alle'], x:['sommige','geen']},
   {c:'Het vermenigvuldigen is [[0]] ten opzichte van de optelling: 4 · (2x + 3) = 8x + 12.', a:['distributief'], x:['commutatief','associatief']},
   {c:'De getalwaarde van een veelterm bereken je door de letter te [[0]] door een getal en dan uit te rekenen.', a:['vervangen'], x:['vermenigvuldigen','delen']},
   {k:'Wat is de getalwaarde van −3x² voor x = −2?', o:['−12','12','36','−36'], a:0, s:'−3 · (−2)² = −3 · 4 = −12.'}]);
@@ -1700,6 +1706,59 @@ SKILLS.h_vgl = {name:'Hoeken berekenen met een vergelijking', ref:'M03 · 5 Som 
     const k = pick([2,3,4,8,9]), c = Math.random()<.5 && k!==8 && k!==9; const S = c ? 90 : 180, x = S/(k+1); if(!Number.isInteger(x)) return this.gen();
     return {type:'input', html:`Het ${c?'complement':'supplement'} van een hoek is ${['','','tweemaal','driemaal','viermaal','','','','achtmaal','negenmaal'][k]} zo groot als de hoek zelf. Hoe groot is de hoek?`, fields:'[[0:xs]] °', check:isInt(x), sol:`x + ${k}x = ${S}° → ${k+1}x = ${S}° → x = <b>${x}°</b>`}; }};
 
+/* ===================== SAMENGESTELDE OEFENINGEN (elk deel apart verbeterd) ===================== */
+/* COMBO voegt een paar invuloefeningen samen tot één opdracht op examenniveau: a), b), c) … met deelpunten. */
+function COMBO(id, name, ref, tip, ids, n, intro){
+  SKILLS[id] = {name, ref, tip, gen(){
+    const subs = []; let guard = 0;
+    while(subs.length < n && guard++ < 60){ const sid = ids[subs.length % ids.length]; if(!SKILLS[sid]) continue; const q = typeof genSafe==='function' ? genSafe(SKILLS[sid]) : SKILLS[sid].gen();
+      if(q && q.type==='input' && typeof q.check==='function' && !q.fig && !subs.some(s => s.html===q.html)) subs.push(q); }
+    let k = 0; const parts = subs.map((q, i) => { const cnt = (String(q.fields).match(/\[\[\d+/g) || []).length, start = k; k += cnt;
+      return {q, start, cnt, f: String(q.fields).replace(/\[\[(\d+)/g, (_, d) => '[[' + (start + +d))}; });
+    const L = 'abcdefgh';
+    return {type:'input', math: subs.some(q => q.math), symbols: subs.find(q => q.symbols)?.symbols, html: intro || 'Los elk deel op. Elk deel wordt apart verbeterd.',
+      fields: parts.map((p, i) => `<div class="deel"><b>${L[i]})</b> ${p.q.html} &nbsp; ${p.f}</div>`).join(''),
+      check: v => { const f = []; parts.forEach(p => { const r = p.q.check(v.slice(p.start, p.start + p.cnt)) || {}; const ok = !!r.ok;
+          for(let j = 0; j < p.cnt; j++) f.push(r.fields ? !!r.fields[j] : ok); }); return {ok: f.every(Boolean), fields: f}; },
+      _parts: parts, sol: parts.map((p, i) => `${L[i]}) ${p.q.sol || ''}`).join('<br>')}; }};
+}
+
+/* ===================== 2DE JAAR: oefeningen op examenniveau ===================== */
+/* ---- M01 transformaties: beeld van een driehoek (3 punten, elk punt apart verbeterd) ---- */
+SKILLS.m_drie = {name:'Beeld van een driehoek bepalen', ref:'M01 · 1.1–1.4 Transformaties van het vlak', tip:'Bepaal het beeld van elk hoekpunt apart. s_O: (x, y) → (−x, −y). r(O, 90°): (x, y) → (−y, x). r(O, −90°): (x, y) → (y, −x).',
+  gen(){ const P = []; while(P.length < 3){ const p = [nz(-4,4), nz(-4,4)]; if(!P.some(q => q[0]===p[0] && q[1]===p[1]) && p[0]!==p[1] && p[0]!==-p[1]) P.push(p); }
+    const T = pick([['de x-as', p => [p[0], -p[1]], 's<sub>x</sub>'], ['de y-as', p => [-p[0], p[1]], 's<sub>y</sub>'], ['het punt O', p => [-p[0], -p[1]], 's<sub>O</sub>'],
+      ['r(O, 90°)', p => [-p[1], p[0]]], ['r(O, −90°)', p => [p[1], -p[0]]], ['vec', null]]);
+    let txt, f = T[1];
+    if(T[0]==='vec'){ const v = [ri(-3,3), ri(-3,3)]; let w; do{ w = [ri(-3,3), ri(-3,3)]; }while(w[0]===v[0] || w[1]===v[1]); const d = [w[0]-v[0], w[1]-v[1]]; f = p => [p[0]+d[0], p[1]+d[1]];
+      txt = `ΔABC wordt verschoven over de vector <span class="vec">VW</span> met V(${mn(v[0])}, ${mn(v[1])}) en W(${mn(w[0])}, ${mn(w[1])}).`; }
+    else if(/^r/.test(T[0])) txt = `ΔABC wordt gedraaid: ${T[0]} (${/−/.test(T[0]) ? 'wijzerzin' : 'tegenwijzerzin'}).`;
+    else txt = `ΔABC wordt gespiegeld om ${T[0]}.`;
+    const R = P.map(f), N = ['A','B','C'];
+    return {type:'input', fig:gridSVG({min:-6,max:6,axes:true,nums:true,size:260,points:P.map((p,i) => ({x:p[0], y:p[1], label:N[i]}))}),
+      html:`A(${mn(P[0][0])}, ${mn(P[0][1])}), B(${mn(P[1][0])}, ${mn(P[1][1])}) en C(${mn(P[2][0])}, ${mn(P[2][1])}). ${txt} Geef de coördinaten van de beeldpunten.`,
+      fields: N.map((n,i) => `${n}′( [[${2*i}:xs]] , [[${2*i+1}:xs]] )`).join('<br>'),
+      check: v => { const fl = []; R.forEach((r,i) => { fl.push(parseNum(v[2*i])===r[0]); fl.push(parseNum(v[2*i+1])===r[1]); }); return {ok:fl.every(Boolean), fields:fl}; },
+      sol: N.map((n,i) => `${n}(${mn(P[i][0])}, ${mn(P[i][1])}) → ${n}′(<b>${mn(R[i][0])}</b>, <b>${mn(R[i][1])}</b>)`).join('<br>')}; }};
+/* ---- M03 hoeken: meerdere hoeken in één figuur ---- */
+SKILLS.h_evwm = {name:'Alle hoeken bij evenwijdigen berekenen', ref:'M03 · 4.3 Eigenschappen', tip:'Bij evenwijdigen zijn de hoeken met nummer 1 en 3 bij P en bij Q even groot. Hoeken 1 en 2 zijn samen 180°.',
+  gen(){ const v = ri(38, 82), gp = pick(['P','Q']), gk = ri(1,4), gv = PVAL(gk, v), ask = shuffle([1,2,3,4].flatMap(k => ['P','Q'].map(p => [p,k]))).filter(([p,k]) => !(p===gp && k===gk)).slice(0, 4);
+    return {type:'input', fig:PARFIG, html:`a ⫽ b en ${gp}̂<sub>${gk}</sub> = ${gv}°. Bereken de andere hoeken. <small class="muted">(De figuur is niet op schaal.)</small>`,
+      fields: ask.map(([p,k],i) => `${p}̂<sub>${k}</sub> = [[${i}:xs]] °`).join(' &nbsp; '),
+      check: v2 => { const fl = ask.map(([p,k],i) => parseNum(v2[i])===PVAL(k, v)); return {ok:fl.every(Boolean), fields:fl}; },
+      sol: ask.map(([p,k]) => `${p}̂<sub>${k}</sub> = <b>${PVAL(k, v)}°</b>`).join(' · ') + `<br>Hoeken met nummer 1 en 3 zijn ${v}°, hoeken met nummer 2 en 4 zijn 180° − ${v}° = ${180-v}°.`}; }};
+SKILLS.h_overm = {name:'Alle hoeken bij twee snijdende rechten', ref:'M03 · 2 en 3', tip:'Overstaande hoeken zijn even groot. Twee hoeken naast elkaar op een rechte zijn samen 180°.',
+  gen(){ const v = ri(30, 85), d1 = ri(-15, 25), g = pick([1,2,3,4]), gv = g%2 ? v : 180 - v, ask = [1,2,3,4].filter(k => k!==g);
+    return {type:'input', fig:crossSVG(v, d1), html:`Hoek ${g} meet ${gv}°. Bereken de drie andere hoeken.`, fields: ask.map((k,i) => `hoek ${k} = [[${i}:xs]] °`).join(' &nbsp; '),
+      check: v2 => { const fl = ask.map((k,i) => parseNum(v2[i])===(k%2 ? v : 180 - v)); return {ok:fl.every(Boolean), fields:fl}; },
+      sol: ask.map(k => `hoek ${k} = <b>${k%2 ? v : 180 - v}°</b>`).join(' · ') + `<br>De overstaande hoek is even groot; de hoeken ernaast zijn 180° − ${gv}° = ${180 - gv}°.`}; }};
+/* ---- samengestelde reeksen ---- */
+COMBO('a_herlm', 'Herleiden: reeks (apart verbeterd)', 'M02 · 2 Herleiden', 'Werk haakjes weg (let op een min voor de haakjes) en tel daarna de gelijksoortige eentermen samen.', ['a_herleid2','a_haakmin','a_distr2','a_som'], 4, 'Herleid zo ver mogelijk. Elk deel wordt apart verbeterd.');
+COMBO('a_getalm', 'Getalwaarde: reeks (apart verbeterd)', 'M02 · 3 Getalwaarde', 'Vervang de letter door het getal tussen haakjes. Eerst de macht, dan vermenigvuldigen, dan optellen.', ['a_getal2','a_getal1','a_getal2'], 3, 'Bereken de getalwaarde. Elk deel wordt apart verbeterd.');
+COMBO('p_reeks', 'Rekenregels machten: reeks (apart verbeterd)', 'M04 · 2 t.e.m. 5', 'Zelfde grondtal vermenigvuldigen: exponenten optellen. Macht van een macht: exponenten vermenigvuldigen.', ['p_mul','p_macht','p_prod','p_quot','p_def'], 5, 'Schrijf als één macht of reken uit. Elk deel wordt apart verbeterd.');
+COMBO('p_calcm', 'Uitrekenen met machten (apart verbeterd)', 'M04 · 2 t.e.m. 6', 'Pas eerst de rekenregels toe, reken dan uit.', ['p_calc','p_wet2','p_calc'], 3, 'Reken uit. Elk deel wordt apart verbeterd.');
+COMBO('d_ordm', 'Volgorde van bewerkingen: reeks (apart verbeterd)', 'Diagnostische module · Volgorde van bewerkingen', 'Haakjes, machten en wortels, maal en delen, plus en min.', ['d_ord1','d_ord2','d_ord3'], 3, 'Reken uit. Elk deel wordt apart verbeterd.');
+
 /* ===================== MODULES EN LEVELS ===================== */
 const MODULES = [
   { id:'diag', code:'D', ic:'diag', short:'Diagnostische module', title:'Diagnostische module', ready:true,
@@ -1720,27 +1779,27 @@ const MODULES = [
       'de rotatiehoek bepalen met het juiste teken (tegenwijzerzin +, wijzerzin −)','de eigenschappen van transformaties kennen (lengte, hoekgrootte, evenwijdigheid, collineariteit, dekpunten)',
       'symmetrieassen en symmetriemiddelpunten van vlakke figuren bepalen','symmetrievlakken van een kubus en een balk kennen'],
     levels:{
-      1:{desc:'Transformaties herkennen, notaties lezen, spiegelen om de assen, symmetrieassen en eenvoudige eigenschappen.', items:['m_herken','m_herken','m_notatie','m_beeld1','m_beeld1','m_hoek','m_eig1','m_eig1','m_sym1','m_sym1']},
-      2:{desc:'Beeld van een punt bij rotatie, puntspiegeling en translatie, rotatiehoeken met teken, symmetriemiddelpunt en het beeld van een rechte.', items:['m_herken','m_beeld2','m_hoek','m_notatie','m_sym1','m_sym2','m_eig2']},
-      3:{desc:'Samenstellingen, gelijke rotaties, eigenschappen vergelijken, translatie over een vector en symmetrie in de ruimte.', items:['m_samen','m_beeld3','m_hoek2','m_eigm','m_eig2','m_sym3']}
+      1:{desc:'Transformaties herkennen, notaties lezen, spiegelen om de assen, symmetrieassen en eenvoudige eigenschappen.', items:['m_herken','m_herken','m_beeld1','m_beeld1','m_beeld2','m_hoek','m_drie','m_sym1','m_sym1','m_sym2']},
+      2:{desc:'Beeld van een punt bij rotatie, puntspiegeling en translatie, rotatiehoeken met teken, symmetriemiddelpunt en het beeld van een rechte.', items:['m_herken','m_beeld2','m_drie','m_drie','m_hoek','m_sym2','m_beeld3']},
+      3:{desc:'Samenstellingen, gelijke rotaties, eigenschappen vergelijken, translatie over een vector en symmetrie in de ruimte.', items:['m_samen','m_beeld3','m_hoek2','m_drie','m_samen','m_sym3']}
     }},
   { id:'m02', code:'2', ic:'alg', short:'Algebraïsche uitdrukkingen', title:'Algebraïsche uitdrukkingen', ready:true,
     desc:'Eentermen, veeltermen, herleiden, getalwaarde, som en verschil, distributiviteit.',
     intro:'Je oefent rekenen met letters: eentermen en veeltermen herkennen, herleiden, de getalwaarde berekenen, veeltermen optellen en aftrekken en de distributiviteit.',
     know:['coëfficiënt, lettergedeelte en graad van een eenterm of veelterm bepalen','gelijksoortige eentermen herkennen en herleiden','de getalwaarde van een uitdrukking berekenen','veeltermen optellen en aftrekken','eentermen vermenigvuldigen en de distributiviteit toepassen'],
     levels:{
-      1:{desc:'Coëfficiënt en graad, gelijksoortige eentermen, eenvoudig herleiden, getalwaarde en eentermen vermenigvuldigen.', items:['a_eenterm','a_eenterm','a_gelijk','a_graad','a_herleid1','a_herleid1','a_getal1','a_getal1','a_mul','a_isgelijk']},
-      2:{desc:'Veeltermen herleiden, getalwaarde met machten, som en verschil van veeltermen en de distributiviteit.', items:['a_herleid2','a_haakmin','a_getal2','a_som','a_ontbr','a_mul','a_distr','a_breukcoef']},
-      3:{desc:'Haakjes wegwerken, ontbrekende termen, formules en patronen, meetkundige betekenis van lettervormen.', items:['a_distr2','a_ontbr','a_model','a_balk','a_patroon','a_kost','a_redeneer','a_woorden']}
+      1:{desc:'Coëfficiënt en graad, gelijksoortige eentermen, eenvoudig herleiden, getalwaarde en eentermen vermenigvuldigen.', items:['a_herleid1','a_herleid1','a_herleid1','a_getal1','a_getal1','a_mul','a_mul','a_isgelijk','a_herleid2','a_getalm']},
+      2:{desc:'Veeltermen herleiden, getalwaarde met machten, som en verschil van veeltermen en de distributiviteit.', items:['a_herleid2','a_haakmin','a_getal2','a_som','a_ontbr','a_herlm','a_distr','a_breukcoef']},
+      3:{desc:'Haakjes wegwerken, ontbrekende termen, formules en patronen, meetkundige betekenis van lettervormen.', items:['a_distr2','a_herlm','a_model','a_balk','a_patroon','a_kost','a_redeneer','a_woorden']}
     }},
   { id:'m03', code:'3', ic:'angle', short:'Hoeken en evenwijdigen', title:'Hoeken, evenwijdigen en een snijlijn', ready:true,
     desc:'Complement en supplement, hoekenparen, hoeken bij evenwijdigen, som van de hoeken in een driehoek.',
     intro:'Je oefent hoekenparen, hoeken bij twee evenwijdigen en een snijlijn, en de som van de hoeken in een driehoek.',
     know:['het complement en supplement van een hoek berekenen','overstaande hoeken, aanliggende hoeken en nevenhoeken herkennen en gebruiken','de namen van hoeken bij twee rechten en een snijlijn kennen','hoeken berekenen bij evenwijdigen en aantonen of rechten evenwijdig zijn','de som van de hoeken in een driehoek gebruiken (en bewijzen)'],
     levels:{
-      1:{desc:'Complement en supplement, hoekenparen, hoeken bij snijdende rechten, namen bij een snijlijn en de som in een driehoek.', items:['h_comp','h_comp','h_naam','h_naam','h_over','h_over','h_evwnaam','h_evwnaam','h_drie','h_drie']},
-      2:{desc:'Hoeken berekenen bij evenwijdigen, omgekeerde eigenschappen en bijzondere driehoeken.', items:['h_evw','h_evw','h_comp','h_omg','h_omg','h_drie2','h_drie2','h_over']},
-      3:{desc:'Vraagstukken met hoeken, vierhoeken en combinaties met evenwijdigen.', items:['h_drie3','h_vgl','h_minuten','h_evw','h_omg','h_vgl','h_evw']}
+      1:{desc:'Complement en supplement, hoekenparen, hoeken bij snijdende rechten, namen bij een snijlijn en de som in een driehoek.', items:['h_comp','h_comp','h_over','h_over','h_overm','h_evw','h_evw','h_drie','h_drie','h_drie2']},
+      2:{desc:'Hoeken berekenen bij evenwijdigen, omgekeerde eigenschappen en bijzondere driehoeken.', items:['h_evw','h_evwm','h_overm','h_omg','h_omg','h_drie2','h_drie2','h_over']},
+      3:{desc:'Vraagstukken met hoeken, vierhoeken en combinaties met evenwijdigen.', items:['h_drie3','h_vgl','h_minuten','h_evwm','h_omg','h_vgl','h_drie3']}
     }},
   { id:'m04', code:'4', ic:'pow', short:'Machten', title:'Machten', ready:true,
     desc:'Gehele exponenten, rekenregels, macht van een product en quotiënt, wetenschappelijke schrijfwijze.',
@@ -1748,10 +1807,13 @@ const MODULES = [
     know:['machten met exponent 0, 1 en een negatieve exponent uitrekenen','machten met eenzelfde grondtal vermenigvuldigen en delen','de macht van een macht, een product en een quotiënt bepalen','slim rekenen met de rekenregels','getallen in wetenschappelijke schrijfwijze schrijven en ermee rekenen'],
     levels:{
       1:{desc:'Exponent 0, 1 en negatieve exponenten, machten met eenzelfde grondtal vermenigvuldigen en delen, macht van een macht.', items:['p_def','p_def','p_def','p_mul','p_mul','p_mul','p_macht','p_macht','p_teken','p_wet']},
-      2:{desc:'Macht van een product en een quotiënt, rekenregels toepassen en uitrekenen, wetenschappelijke schrijfwijze.', items:['p_prod','p_prod','p_quot','p_calc','p_calc','p_wet','p_rangschik','p_macht']},
-      3:{desc:'Slim rekenen, positief of negatief, rekenen in wetenschappelijke schrijfwijze.', items:['p_slim','p_inzicht','p_teken','p_letterexp','p_wet2','p_wet2','p_prod']}
+      2:{desc:'Macht van een product en een quotiënt, rekenregels toepassen en uitrekenen, wetenschappelijke schrijfwijze.', items:['p_prod','p_quot','p_reeks','p_calc','p_calc','p_wet','p_rangschik','p_reeks']},
+      3:{desc:'Slim rekenen, positief of negatief, rekenen in wetenschappelijke schrijfwijze.', items:['p_slim','p_inzicht','p_calcm','p_letterexp','p_wet2','p_wet2','p_calcm']}
     }},
 ];
+
+/* theorie-oefeningen die vroeger bij de oefeningen stonden */
+['m_notatie','m_eig1','m_eig2','m_eigm'].forEach(k => SKILLS[k] && THEORY.m01 && THEORY.m01.push(k)); ['a_eenterm','a_gelijk','a_graad'].forEach(k => SKILLS[k] && THEORY.m02 && THEORY.m02.push(k)); ['h_naam','h_evwnaam'].forEach(k => SKILLS[k] && THEORY.m03 && THEORY.m03.push(k));
 
 /* ---- theorie: korte samenvattingen om samen door te nemen ---- */
 const V = s => `<span class="vec">${s}</span>`;
@@ -1762,7 +1824,7 @@ const CARDS = {
   t_m01_sym:`<ul><li>Een figuur is <b>spiegelsymmetrisch om een as</b> als ze <b>zichzelf</b> als beeld heeft bij spiegeling om die as: de <b>symmetrieas</b>.</li><li>Heeft ze zichzelf als beeld bij spiegeling om een punt, dan is ze <b>puntsymmetrisch</b> en is dat punt het <b>symmetriemiddelpunt</b>.</li><li>Symmetrieassen: ongelijkbenige driehoek 0, gelijkbenige 1, gelijkzijdige 3, parallellogram 0, rechthoek 2, ruit 2, vierkant 4, regelmatige n-hoek n.</li><li>Parallellogrammen (ook rechthoek, ruit, vierkant) hebben een symmetriemiddelpunt: het snijpunt van de <b>diagonalen</b>. Driehoeken nooit.</li><li>Ruimte: symmetrie om een <b>vlak</b>. Kubus: 9 symmetrievlakken. Symmetriemiddelpunt van kubus en balk: snijpunt van de <b>ruimtediagonalen</b>.</li></ul>`,
   t_m02_eenterm:`<ul><li>Een <b>eenterm</b> is een <b>product</b> van een <b>coëfficiënt</b> (het getal) en <b>letterfactoren</b> met positieve exponenten. In −7ab² is −7 de coëfficiënt en ab² het <b>lettergedeelte</b>.</li><li><b>Gelijksoortige</b> eentermen hebben <b>hetzelfde lettergedeelte</b>: 3x² en −x².</li><li>Een <b>veelterm</b> is een <b>som</b> van eentermen.</li><li>De <b>graad</b> in een letter is de <b>grootste exponent</b> van die letter in de <b>herleide</b> veelterm.</li></ul>`,
   t_m02_herleid:`<ul><li>Enkel <b>gelijksoortige</b> eentermen kun je samen herleiden: 9x + 5x = 14x, maar 9p + 2q blijft 9p + 2q.</li><li>Veeltermen <b>optellen</b>: haakjes weglaten en gelijksoortige eentermen optellen.</li><li>Een veelterm <b>aftrekken</b> = de <b>tegengestelde</b> veelterm optellen: alle tekens tussen de haakjes veranderen.</li><li>Eentermen <b>vermenigvuldigen</b>: coëfficiënten maal elkaar, exponenten van dezelfde letter optellen: 3x · 4x² = 12x³.</li><li><b>Distributiviteit</b>: a · (b + c) = a · b + a · c.</li></ul>`,
-  t_m02_eig:`<table class="stab"><tr><td>a + b = b + a</td><td>commutativiteit (wisselen)</td></tr><tr><td>(a · b) · c = a · (b · c)</td><td>associativiteit (schakelen)</td></tr><tr><td>a · (b + c) = a · b + a · c</td><td>distributiviteit</td></tr></table><p>∀ is een <b>kwantor</b>: "voor alle". De <b>getalwaarde</b> bereken je door de letter te <b>vervangen</b> door een getal (negatief getal tussen haakjes!) en uit te rekenen.</p>`,
+  t_m02_eig:`<table class="stab"><tr><td>a + b = b + a</td><td>commutativiteit (wisselen)</td></tr><tr><td>(a · b) · c = a · (b · c)</td><td>associativiteit (schakelen)</td></tr><tr><td>a · (b + c) = a · b + a · c</td><td>distributiviteit</td></tr></table><p>∀ lees je als "voor alle". De <b>getalwaarde</b> bereken je door de letter te <b>vervangen</b> door een getal (negatief getal tussen haakjes!) en uit te rekenen.</p>`,
   t_m03_paren:`<ul><li><b>Complementaire</b> hoeken: samen <b>90°</b>. <b>Supplementaire</b> hoeken: samen <b>180°</b>.</li><li><b>Overstaande</b> hoeken: hun benen liggen in elkaars <b>verlengde</b>. Eigenschap: overstaande hoeken zijn <b>even groot</b>.</li><li><b>Aanliggende</b> hoeken: een <b>gemeenschappelijk been</b>, de andere benen aan <b>weerszijden</b> ervan.</li><li><b>Nevenhoeken</b>: aanliggend <b>én</b> supplementair.</li></ul>`,
   t_m03_evw:`<div class="figwrap">${typeof PARFIG!=='undefined' ? PARFIG : ''}</div><ul><li>Overeenkomstige hoeken (P̂<sub>1</sub> en Q̂<sub>1</sub>), verwisselende binnenhoeken (P̂<sub>3</sub> en Q̂<sub>1</sub>) en verwisselende buitenhoeken (P̂<sub>1</sub> en Q̂<sub>3</sub>) zijn bij evenwijdigen <b>even groot</b>.</li><li>Binnenhoeken aan dezelfde kant (P̂<sub>2</sub> en Q̂<sub>1</sub>) en buitenhoeken aan dezelfde kant (P̂<sub>1</sub> en Q̂<sub>2</sub>) zijn <b>supplementair</b>.</li><li><b>Omgekeerd</b>: zijn twee overeenkomstige hoeken even groot, dan zijn de rechten <b>evenwijdig</b>.</li></ul>`,
   t_m03_tbewijs:`<p><b>Eigenschap:</b> overstaande hoeken zijn even groot.</p><p><b>Bewijs met een transformatie:</b> twee rechten snijden elkaar in S. Spiegel de figuur om het punt S (puntspiegeling s<sub>S</sub>). Elke rechte door S wordt op zichzelf afgebeeld, dus de ene hoek wordt afgebeeld op de overstaande hoek. Een puntspiegeling <b>behoudt de hoekgrootte</b>. Dus zijn overstaande hoeken even groot.</p>`,
@@ -1775,6 +1837,148 @@ const CARDS = {
 
 
 MODULES.find(m => m.id==='m03').proof = true;
+
+/* ===================== TEKENINGEN DIE DE VRAAG DUIDELIJKER MAKEN ===================== */
+/* Elke tekening wordt afgeleid uit de gegenereerde vraag, zodat getallen en tekening altijd overeenkomen. */
+const FG = {
+  r: a => a*Math.PI/180,
+  p: (c, a, L) => [c[0] + L*Math.cos(a*Math.PI/180), c[1] - L*Math.sin(a*Math.PI/180)],
+  f: n => n.toFixed(1),
+  svg: (w, h, body, lab) => `<svg class="fig" viewBox="0 0 ${w} ${h}" width="${w}" role="img" aria-label="${lab||'tekening bij de vraag'}">${body}</svg>`,
+  line: (a, b, cls='ra') => `<line class="${cls}" x1="${FG.f(a[0])}" y1="${FG.f(a[1])}" x2="${FG.f(b[0])}" y2="${FG.f(b[1])}"/>`,
+  txt: (p, t, anchor='middle', cls='labs') => `<text class="${cls}" x="${FG.f(p[0])}" y="${FG.f(p[1]+4)}" text-anchor="${anchor}">${t}</text>`,
+  dot: p => `<circle class="pt" cx="${FG.f(p[0])}" cy="${FG.f(p[1])}" r="2.5"/>`,
+  /* boogje van richting a1 naar a2 (tegenwijzerzin) rond c */
+  arc(c, a1, a2, R, col='var(--orange)'){ const s = FG.p(c, a1, R), e = FG.p(c, a2, R), big = ((a2 - a1 + 360) % 360) > 180 ? 1 : 0;
+    return `<path d="M${FG.f(s[0])} ${FG.f(s[1])} A${R} ${R} 0 ${big} 0 ${FG.f(e[0])} ${FG.f(e[1])}" fill="none" stroke="${col}" stroke-width="1.8"/>`; },
+  /* rechte hoek: kleine losse L (zie afspraak loodrecht teken) */
+  rmark(v, a0, g = 3, q = 9){ const e = a => [Math.cos(FG.r(a)), -Math.sin(FG.r(a))], e1 = e(a0), e2 = e(a0 + 90), c = [v[0] + g*(e1[0]+e2[0]), v[1] + g*(e1[1]+e2[1])];
+    return `<polyline points="${FG.f(c[0]+q*e2[0])},${FG.f(c[1]+q*e2[1])} ${FG.f(c[0])},${FG.f(c[1])} ${FG.f(c[0]+q*e1[0])},${FG.f(c[1]+q*e1[1])}" fill="none" stroke="currentColor" stroke-width="1.2"/>`; },
+  hl: t => `<tspan fill="var(--accent-dark)">${t}</tspan>`,
+  q: '<tspan fill="var(--orange)">?</tspan>'
+};
+/* driehoek met hoeken a (bij A), b (bij B); labels la, lb, lc */
+function triFig(a, b, la, lb, lc, opt = {}){
+  const c = 180 - a - b, W = 300, base = 200, A = [50, 0], s = base*Math.sin(FG.r(b))/Math.sin(FG.r(c||1));
+  const C0 = [A[0] + s*Math.cos(FG.r(a)), -s*Math.sin(FG.r(a))], B0 = [A[0] + base, 0];
+  const minY = Math.min(0, C0[1]), sc = Math.min(1, 140/(-minY || 1)), Y = p => [50 + (p[0]-50)*Math.max(sc, .55), 165 + p[1]*sc];
+  const Ap = Y(A), Bp = Y(B0), Cp = Y(C0), ang = (p, q) => Math.atan2(-(q[1]-p[1]), q[0]-p[0])*180/Math.PI;
+  let s_ = `<polygon points="${[Ap,Bp,Cp].map(p => p.map(FG.f).join(',')).join(' ')}" class="f1" style="fill:none"/>`;
+  const corner = (P, Q, R, lab, nm, off) => { const a1 = ang(P, Q), a2 = ang(P, R); let lo = a1, hi = a2; if(((hi - lo + 360) % 360) > 180){ [lo, hi] = [hi, lo]; }
+    const mid = lo + ((hi - lo + 360) % 360)/2, isR = Math.abs(((hi - lo + 360) % 360) - 90) < .5;
+    return (isR ? FG.rmark(P, lo) : FG.arc(P, lo, hi, 20)) + (lab ? FG.txt(FG.p(P, mid, isR ? 30 : 38), lab) : '') + FG.txt(FG.p(P, mid + 180, 13), nm, 'middle', 'axt'); };
+  s_ += corner(Ap, Bp, Cp, la, 'A') + corner(Bp, Cp, Ap, lb, 'B') + corner(Cp, Ap, Bp, lc, 'C');
+  if(opt.iso){ /* merktekens op de even lange benen [AC] en [BC] */
+    [[Ap, Cp], [Bp, Cp]].forEach(([P, Q]) => { const m = [(P[0]+Q[0])/2, (P[1]+Q[1])/2], d = Math.atan2(Q[1]-P[1], Q[0]-P[0]) + Math.PI/2; s_ += FG.line([m[0]-5*Math.cos(d), m[1]-5*Math.sin(d)], [m[0]+5*Math.cos(d), m[1]+5*Math.sin(d)], 'tick'); }); }
+  if(opt.ext){ /* nevenhoek bij C: verleng [AC] voorbij C */
+    const d = [Cp[0]-Ap[0], Cp[1]-Ap[1]], n = Math.hypot(...d), E = [Cp[0] + 45*d[0]/n, Cp[1] + 45*d[1]/n]; s_ += FG.line(Cp, E, 'tick');
+    const a1 = ang(Cp, E), a2 = ang(Cp, Bp); let lo = a1, hi = a2; if(((hi-lo+360)%360) > 180) [lo, hi] = [hi, lo]; s_ += FG.arc(Cp, lo, hi, 16) + FG.txt(FG.p(Cp, lo + ((hi-lo+360)%360)/2, 32), opt.ext); }
+  return FG.svg(W, 190, s_, 'driehoek ABC met de gegeven hoeken');
+}
+/* twee aanliggende hoeken samen 90° of 180° (of 360°) */
+function splitFig(total, a, la, lb){
+  const O = [150, 120], R = 95; let s = FG.line(O, FG.p(O, 0, R)) + FG.line(O, FG.p(O, total===90 ? 90 : 180, R)) + FG.line(O, FG.p(O, a, R)) + FG.dot(O);
+  if(total===90) s += FG.rmark(O, 0, 3, 7).replace('currentColor', 'var(--ink-soft)');
+  s += FG.arc(O, 0, a, 26) + FG.arc(O, a, total===90 ? 90 : 180, 34, 'var(--accent-dark)') + FG.txt(FG.p(O, a/2, 48), la) + FG.txt(FG.p(O, (a + (total===90 ? 90 : 180))/2, 56), lb);
+  return FG.svg(300, total===90 ? 135 : 140, s, total===90 ? 'rechte hoek verdeeld in twee hoeken' : 'gestrekte hoek verdeeld in twee hoeken');
+}
+/* hoek met bissectrice */
+function bisFig(total, la, lh, names = ['A','O','B','C']){
+  const O = total > 100 ? [165, 150] : [70, 150], R = total > 100 ? 135 : 150, a0 = total > 100 ? 0 : 5;
+  let s = FG.line(O, FG.p(O, a0, R)) + FG.line(O, FG.p(O, a0 + total, R)) + `<line class="tick" stroke-dasharray="5 4" x1="${FG.f(O[0])}" y1="${FG.f(O[1])}" x2="${FG.f(FG.p(O, a0+total/2, R)[0])}" y2="${FG.f(FG.p(O, a0+total/2, R)[1])}"/>` + FG.dot(O);
+  s += FG.arc(O, a0, a0 + total/2, 30) + FG.arc(O, a0 + total/2, a0 + total, 38, 'var(--accent-dark)') + FG.txt(FG.p(O, a0 + total/4, 54), lh || '') + (la ? FG.txt([O[0] + (total > 100 ? 60 : 90), 172], la) : '');
+  s += FG.txt(FG.p(O, a0, R+10), names[0]) + FG.txt([O[0]+4, O[1]+12], names[1]) + FG.txt(FG.p(O, a0+total, R+10), names[2]) + FG.txt(FG.p(O, a0+total/2, R+10), names[3]);
+  return FG.svg(total > 100 ? 330 : 260, 176, s, 'hoek met bissectrice');
+}
+/* getallenas */
+function numLine(lo, hi, marks = [], step){
+  const W = 320, x = v => 15 + (v - lo)*(W - 30)/(hi - lo); step = step || (hi - lo > 40 ? 10 : hi - lo > 16 ? 5 : 1); let s = FG.line([8, 40], [W - 4, 40], 'ax') + `<path d="M${W-4} 40 l-7 -4 v8z" fill="var(--ink-soft)"/>`;
+  for(let v = Math.ceil(lo/step)*step; v <= hi; v += step) s += FG.line([x(v), 35], [x(v), 45], 'ax') + FG.txt([x(v), 58], mn(v), 'middle', 'axt');
+  marks.forEach(([v, t, col]) => { s += `<circle cx="${FG.f(x(v))}" cy="40" r="4" fill="${col || 'var(--orange)'}"/>` + FG.txt([x(v), 22], t); });
+  return FG.svg(W, 66, s, 'getallenas');
+}
+/* venndiagram met het gevraagde gebied gekleurd */
+function vennFig(op){
+  const reg = {'∩':'<path d="M150 30 A55 55 0 0 1 150 120 A55 55 0 0 1 150 30z" fill="var(--or-soft)" stroke="none"/>',
+    '∪':'<circle cx="120" cy="75" r="55" fill="var(--or-soft)"/><circle cx="180" cy="75" r="55" fill="var(--or-soft)"/>',
+    '\\':'<circle cx="120" cy="75" r="55" fill="var(--or-soft)"/><path d="M150 30 A55 55 0 0 1 150 120 A55 55 0 0 1 150 30z" fill="var(--card)" stroke="none"/>',
+    'B\\':'<circle cx="180" cy="75" r="55" fill="var(--or-soft)"/><path d="M150 30 A55 55 0 0 1 150 120 A55 55 0 0 1 150 30z" fill="var(--card)" stroke="none"/>'}[op] || '';
+  return FG.svg(300, 150, reg + '<circle cx="120" cy="75" r="55" fill="none" stroke="var(--tq)" stroke-width="2"/><circle cx="180" cy="75" r="55" fill="none" stroke="var(--orange)" stroke-width="2"/>' + FG.txt([62, 22], 'A') + FG.txt([238, 22], 'B'), 'venndiagram');
+}
+/* cirkeldiagram met één sector */
+function pieFig(deg, lab){
+  const C = [80, 80], R = 65, e = FG.p(C, 90 - deg, R), big = deg > 180 ? 1 : 0;
+  return FG.svg(170, 160, `<circle cx="80" cy="80" r="65" fill="var(--tq-soft)" stroke="var(--tq)" stroke-width="2"/><path d="M80 80 L80 15 A65 65 0 ${big} 1 ${FG.f(e[0])} ${FG.f(e[1])} Z" fill="var(--or-soft)" stroke="var(--orange)" stroke-width="2"/>` + FG.txt(FG.p(C, 90 - deg/2, 38), lab), 'cirkeldiagram');
+}
+/* plank of touw in stukken */
+function piecesFig(n, cuts){
+  const W = 300, w = (W - 20)/n; let s = `<rect x="10" y="30" width="${W-20}" height="26" rx="3" fill="var(--or-soft)" stroke="var(--orange)" stroke-width="1.6"/>`;
+  for(let i = 1; i < n; i++) s += FG.line([10 + i*w, 24], [10 + i*w, 62], cuts ? 'tick' : 'ax');
+  for(let i = 0; i < n; i++) s += FG.txt([10 + (i+.5)*w, 43], String(i+1), 'middle', 'axt');
+  return FG.svg(W, 72, s, `${n} gelijke stukken`);
+}
+/* herleidingstrap lengtematen */
+function ladderFig(){ const U = ['km','hm','dam','m','dm','cm','mm']; let s = '';
+  U.forEach((u, i) => { const x = 8 + i*44, y = 8 + i*26; s += `<rect x="${x}" y="${y}" width="40" height="22" rx="3" fill="${u==='m' ? 'var(--or-soft)' : 'var(--tq-soft)'}" stroke="var(--tq)"/>` + FG.txt([x + 20, y + 11], u); if(i < 6) s += FG.txt([x + 44, y + 9], '· 10 ↘', 'start', 'axt'); });
+  return FG.svg(330, 196, s, 'herleidingstrap van km tot mm: elke trede naar beneden is maal 10'); }
+/* rechthoek met zijden */
+function rectFig(lL, lB, cap){
+  return FG.svg(280, 150, `<rect x="40" y="25" width="190" height="90" fill="var(--tq-soft)" stroke="var(--tq)" stroke-width="2"/>` + FG.txt([135, 15], lL) + FG.txt([238, 72], lB, 'start') + (cap ? FG.txt([135, 140], cap, 'middle', 'axt') : ''), 'rechthoek');
+}
+/* ladder tegen een muur */
+function ladderWall(g){
+  const B = [230, 150], T = [230, 30], F = [230 - 120/Math.tan(FG.r(g)), 150];
+  let s = FG.line([20, 150], [270, 150], 'ax') + FG.line([230, 15], [230, 150], 'ax') + `<line x1="${FG.f(F[0])}" y1="150" x2="230" y2="30" stroke="var(--orange)" stroke-width="4" stroke-linecap="round"/>`;
+  s += FG.rmark(B, 90) + FG.arc(F, 0, g, 26) + FG.txt(FG.p(F, g/2, 44), g + '°') + FG.arc(T, 180 + g, 270, 24) + FG.txt(FG.p(T, 180 + g + (90 - g)/2, 40), FG.q) + FG.txt([252, 90], 'muur', 'middle', 'axt') + FG.txt([110, 166], 'grond', 'middle', 'axt');
+  return FG.svg(290, 172, s, 'ladder tegen een muur');
+}
+function quadFig(a, b, c){ /* schematische vierhoek met vier hoeklabels */
+  const P = [[40, 150], [260, 150], [225, 35], [85, 50]], L = [a + '°', b + '°', c + '°', FG.q];
+  let s = `<polygon points="${P.map(p => p.join(',')).join(' ')}" fill="none" stroke="var(--tq)" stroke-width="2.4"/>`;
+  const cen = [152, 96]; P.forEach((p, i) => { const d = [cen[0]-p[0], cen[1]-p[1]], n = Math.hypot(...d); s += FG.txt([p[0] + 32*d[0]/n, p[1] + 32*d[1]/n], L[i]); });
+  return FG.svg(300, 175, s, 'vierhoek');
+}
+function addFig(id, f){ const S = SKILLS[id]; if(!S) return; const g = S.gen; S.gen = function(...a){ const q = g.apply(this, a); if(q && !q.fig){ try{ const fg = f(q, String(q.html || '')); if(fg) q.fig = fg; }catch(e){} } return q; }; }
+const NUM = s => +String(s).replace('−','-');
+/* ---- hoeken in driehoeken ---- */
+['h_drie','h_drie3','d_drie'].forEach(id => addFig(id, (q, h) => {
+  let m = h.match(/α = (\d+)° en β = (\d+)°\. Hoe groot is (γ|de nevenhoek van γ)/); if(m){ const a = +m[1], b = +m[2]; return m[3]==='γ' ? triFig(a, b, `α = ${a}°`, `β = ${b}°`, 'γ = ' + FG.q) : triFig(a, b, `${a}°`, `${b}°`, 'γ', {ext: FG.q}); }
+  m = h.match(/Â = (\d) · B̂ en Ĉ = B̂ \+ (\d+)°/); if(m){ const k = +m[1], d = +m[2], b = (180 - d)/(k + 2); return triFig(k*b, b, `${k} · B̂`, 'B̂', `B̂ + ${d}°`); }
+  m = h.match(/maakt met de horizontale grond een hoek van (\d+)°/); if(m) return ladderWall(+m[1]);
+  m = h.match(/vierhoek meten (\d+)°, (\d+)° en (\d+)°/); if(m) return quadFig(m[1], m[2], m[3]);
+}));
+addFig('h_drie2', (q, h) => { let m = h.match(/tophoek (\d+)°\. Hoe groot is één basishoek/); if(m){ const t = +m[1], b = (180 - t)/2; return triFig(b, b, FG.q, '', `${t}°`, {iso:1}); }
+  m = h.match(/basishoek (\d+)°\. Hoe groot is de tophoek/); if(m){ const b = +m[1]; return triFig(b, b, `${b}°`, '', FG.q, {iso:1}); }
+  m = h.match(/scherpe hoek (\d+)°/); if(m){ const a = +m[1]; return triFig(a, 90 - a, `${a}°`, FG.q, ''); } });
+addFig('h_vgl', (q, h) => { const m = h.match(/Â = x, B̂ = x \+ (\d+)° en Ĉ = x − (\d+)°/); if(m){ const p = +m[1], r = +m[2], x = (180 - p + r)/3; return triFig(x, x + p, 'x', `x + ${p}°`, `x − ${r}°`); }
+  const c = h.match(/Het (complement|supplement) van een hoek is (\w+) zo groot/); if(c){ const k = {tweemaal:2, driemaal:3, viermaal:4, achtmaal:8, negenmaal:9}[c[2]], S = c[1]==='complement' ? 90 : 180; return splitFig(S, S/(k+1), 'x', `${k}x`); } });
+addFig('h_comp', (q, h) => { const m = h.match(/<b>(complement|supplement)<\/b> van een hoek van (\d+)°/); if(m){ const S = m[1]==='complement' ? 90 : 180, a = +m[2]; return splitFig(S, a, a + '°', FG.q); } });
+addFig('h_minuten', (q, h) => { const m = h.match(/(complement|supplement)/i), a = h.match(/(\d+)° ?(\d+)′/); if(m && a){ const S = /complement/i.test(m[1]) ? 90 : 180, v = +a[1] + a[2]/60; if(v < S) return splitFig(S, v, `${a[1]}° ${a[2]}′`, FG.q); } });
+addFig('n_gms', (q, h) => { const m = h.match(/gestrekte hoek\. De ene hoek is (\d+)° (\d+)′/); if(m) return splitFig(180, +m[1] + m[2]/60, `${m[1]}° ${m[2]}′`, FG.q); });
+addFig('n_bisber', (q, h) => { let m = h.match(/bissectrice van AÔB = (\d+)°/); if(m) return bisFig(+m[1], `AÔB = ${m[1]}°`, FG.q);
+  m = h.match(/AÔC = (\d+)°\. Hoeveel graden/); if(m) return bisFig(2*m[1], '', `${m[1]}°`);
+  m = h.match(/AÔC = (\d+)° en CÔB\. \[OD/); if(m){ const x = +m[1], O = [150, 130], R = 110, mid = x + (180 - x)/2;
+    let s = FG.line(FG.p(O, 0, R), FG.p(O, 180, R)) + FG.line(O, FG.p(O, 180 - x, R)) + `<line class="tick" stroke-dasharray="5 4" x1="150" y1="130" x2="${FG.f(FG.p(O, 180 - mid, R)[0])}" y2="${FG.f(FG.p(O, 180 - mid, R)[1])}"/>` + FG.dot(O);
+    s += FG.arc(O, 180 - x, 180, 26) + FG.txt(FG.p(O, 180 - x/2, 44), x + '°') + FG.arc(O, 180 - mid, 180 - x, 34, 'var(--accent-dark)') + FG.txt(FG.p(O, 180 - (x + mid)/2, 54), FG.q);
+    s += FG.txt(FG.p(O, 180, R + 10), 'A') + FG.txt(FG.p(O, 0, R + 10), 'B') + FG.txt(FG.p(O, 180 - x, R + 10), 'C') + FG.txt(FG.p(O, 180 - mid, R + 10), 'D') + FG.txt([150, 146], 'O');
+    return FG.svg(300, 152, s, 'gestrekte hoek met bissectrice'); } });
+/* ---- verzamelingen ---- */
+addFig('n_verz', (q, h) => { const m = h.match(/A (∪|∩|\\) B<\/span>/); if(m) return vennFig(m[1]); });
+/* ---- getallen ---- */
+addFig('n_abs', (q, h) => { const m = h.match(/\|(−?\d+)\|/); if(m){ const v = NUM(m[1]), M = Math.max(10, Math.ceil(Math.abs(v)/10)*10); return numLine(-M, M, [[0, '0', 'var(--tq)'], [v, mn(v)]]); }
+  const t = h.match(/tegengestelde van <span class="stmt">(−?\d+)/); if(t){ const v = NUM(t[1]), M = Math.max(10, Math.ceil(Math.abs(v)/10)*10); return numLine(-M, M, [[v, mn(v)], [0, '0', 'var(--tq)']]); } });
+addFig('n_orden', (q, h) => numLine(-30, 30, []));
+addFig('d_cmp', (q, h) => /&lt;|&gt;/.test(h) && !/\//.test(h) ? numLine(-30, 30, []) : null);
+/* ---- meten ---- */
+addFig('n_herleid', () => ladderFig());
+addFig('n_schaal', (q, h) => { const m = h.match(/schaal 1 : (\d+)/); if(!m) return; const p = h.match(/muur ([\d,]+) cm lang/), r = h.match(/werkelijkheid ([\d,]+) m lang/);
+  return rectFig(p ? `${p[1]} cm op het plan (werkelijkheid: ? m)` : r ? `? cm op het plan (werkelijkheid: ${r[1]} m)` : '', '', `schaal 1 : ${m[1]} → 1 cm op het plan = ${m[1]} cm in werkelijkheid`); });
+/* ---- data ---- */
+addFig('n_cirkel', (q, h) => { let m = h.match(/(\d+) % van de leerlingen/); if(m) return pieFig(m[1]*3.6, FG.q + '°');
+  m = h.match(/hoek van (\d+)°/); if(m) return pieFig(+m[1], m[1] + '°'); });
+/* ---- vraagstukken ---- */
+addFig('n_stukken', (q, h) => { const m = h.match(/in (\d) gelijke stukken (gezaagd|geknipt)/); if(m) return piecesFig(+m[1], m[2]==='gezaagd'); });
+addFig('a_model', (q, h) => { const m = h.match(/lengte <b>(.*?)<\/b> en breedte <b>(.*?)<\/b>/); if(m) return rectFig(m[1].replace(/<[^>]+>/g,''), m[2].replace(/<[^>]+>/g,'')); });
 
 const SC = r => r.frac == null ? (r.ok ? 1 : 0) : r.frac;
 const scoreOf = run => run.res.reduce((t, r) => t + SC(r), 0);
