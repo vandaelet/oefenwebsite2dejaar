@@ -2184,6 +2184,35 @@ function viewProgress(a){
 }
 LVLNAME[1] = 'basis deel 1'; LVLNAME[2] = 'basis deel 2'; LVLNAME[3] = 'verdieping';
 
+/* ===================== AANMELDEN MET HET SCHOOLACCOUNT (via de Google-pagina die deze site insluit) ===================== */
+const BRIDGE = {on:false, user:null, origin:null, busy:false};
+const fromGoogle = e => { try{ return /\.googleusercontent\.com$/.test(new URL(e.origin).hostname) && e.source===window.parent; }catch(x){ return false; } };
+if(window.parent !== window){
+  addEventListener('message', e => { if(!fromGoogle(e)) return; const d = e.data || {};
+    if(d.type==='cl-user' && d.email){ BRIDGE.on = true; BRIDGE.user = d; BRIDGE.origin = e.origin;
+      if(S.name !== d.name){ S.name = d.name; saveS(); } if(SITE_ID!=='all' && !S.vak) { S.vak = 'wis'; saveS(); }
+      document.documentElement.classList.add('sso'); flushQueue(); render(); }
+    if(d.type==='cl-ack' || d.type==='cl-nack'){ BRIDGE.busy = false; if(d.type==='cl-ack'){ const q = load('queue', []); if(q[0] && q[0]._id===d.id){ q.shift(); store('queue', q); } setTimeout(flushQueue, 150); } }
+  });
+  parent.postMessage({type:'cl-ready'}, '*');
+}
+function flushQueue(){
+  const q = load('queue', []); if(!q.length) return;
+  if(BRIDGE.on){ if(BRIDGE.busy) return; const row = q[0]; if(!row._id){ row._id = Date.now() + '-' + Math.random().toString(36).slice(2,7); store('queue', q); }
+    BRIDGE.busy = true; const rest = Object.assign({}, row); delete rest._id; window.parent.postMessage({type:'cl-row', id:row._id, row:rest}, BRIDGE.origin);
+    setTimeout(() => { BRIDGE.busy = false; }, 15000); return; }
+  if(window.parent !== window && !BRIDGE.on) return;      /* wacht op het aanmelden */
+  if(!FORM || !navigator.onLine) return; const row = q[0], body = new URLSearchParams();
+  Object.keys(FORM.map).forEach(k => { if(row[k] != null) body.append(FORM.map[k], row[k]); });
+  fetch(FORM.action, {method:'POST', mode:'no-cors', body}).then(() => { const r = load('queue', []); r.shift(); store('queue', r); if(r.length) setTimeout(flushQueue, 400); }).catch(() => {});
+}
+/* na elke weergave: naamvelden vervangen door "aangemeld als …" */
+const _renderBase = render;
+render = function(){ _renderBase.apply(this, arguments); if(!BRIDGE.on) return; const u = BRIDGE.user;
+  document.querySelectorAll('.name-row').forEach(r => { const c = r.closest('.card'); if(c && !c.dataset.sso){ c.dataset.sso = 1; c.innerHTML = `<div class="card-head"><h3>Aangemeld</h3></div><p>Je bent aangemeld als <b>${esc(u.name)}</b> <span class="muted">(${esc(u.email)})</span>. Je resultaten gaan rechtstreeks naar je leerkracht.</p>`; } });
+  document.querySelectorAll('.linkbtn').forEach(b => { if(/wijzig je naam/i.test(b.textContent)){ const s = el('p','muted', `Aangemeld als ${esc(u.name)} (${esc(u.email)})`); b.replaceWith(s); } });
+};
+
 /* ---- start ---- */
 window.addEventListener('beforeunload', e => { if(RUN && !RUN.done && RUN.answered){ e.preventDefault(); e.returnValue = ''; } });
 VIEW = S.name && (S.vak==='wis' || S.vak==='ges') ? {name:'subject'} : {name:'home'};

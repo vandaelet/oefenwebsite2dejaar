@@ -358,7 +358,18 @@ function stageOf(lv){ lv = String(lv);
   const m = lv.match(/level\s*(\d)/i); return m ? +m[1] : null; }
 const pct = s => { const m = String(s).match(/\((\d+)\s*%\)/); return m ? +m[1] : null; };
 
+const EMBED = window.parent !== window;
+let EMB_ROWS = null;
+if(EMBED){ addEventListener('message', e => { let ok = false; try{ ok = /\.googleusercontent\.com$/.test(new URL(e.origin).hostname) && e.source===window.parent; }catch(x){} if(!ok) return; const d = e.data || {};
+  if(d.type==='cl-data'){ EMB_ROWS = d.rows; load(); }
+  if(d.type==='cl-data-error'){ $('#app').innerHTML = `<p class="fb bad">De gegevens konden niet geladen worden: ${esc(d.msg)}</p>`; } }); }
+function askData(){ $('#app').innerHTML = '<p class="muted">Gegevens laden uit je Google Sheet …</p>'; window.parent.postMessage({type:'cl-dash-ready'}, '*'); }
 async function load(){
+  if(EMBED && !EMB_ROWS){ askData(); return; }
+  if(EMBED){ const app = $('#app'); app.innerHTML = ''; const top = document.createElement('div'); top.className = 'card';
+    top.innerHTML = `<div class="card-head"><h3>Resultaten uit je Google Sheet</h3></div><p class="instructions">Je bent aangemeld met je schoolaccount. <button class="linkbtn" id="rel">Gegevens vernieuwen</button></p>`; app.append(top);
+    $('#rel').onclick = () => { EMB_ROWS = null; askData(); };
+    return render(EMB_ROWS.map(r => r.map(x => String(x ?? ''))), app); }
   const url = (localStorage.getItem(KEY) || DASH_CSV || '').trim().replace(/\/pubhtml(\?|#|$)/, '/pub$1').replace(/#.*$/, '').replace(/^(.*\/pub\?(?!.*output=csv).*)$/, '$1&output=csv');
   const app = $('#app'); app.innerHTML = '';
   const setup = document.createElement('div'); setup.className = 'card';
@@ -375,10 +386,13 @@ async function load(){
       const t = await r.text(); if(/^\s*<(!doctype|html)/i.test(t)){ why = 'Google gaf een webpagina terug in plaats van CSV (aanmelden vereist?)'; continue; } txt = t; break; }
     catch(e){ why = 'geblokkeerd door de browser of Google (' + (e.message||e) + ')'; } }
   if(txt == null){ app.insertAdjacentHTML('beforeend', `<div class="fb bad">De gegevens konden niet geladen worden: ${esc(why)}.<br>Test: <a href="${esc(url)}" target="_blank" rel="noopener">open de CSV-link in een nieuw tabblad</a>. Downloadt die een .csv-bestand, ook in een incognitovenster? Zo niet, dan is de Sheet enkel binnen je school gepubliceerd.</div>`); return; }
-  const rows = parseCSV(txt); if(rows.length < 2){ app.insertAdjacentHTML('beforeend', '<p class="muted">Nog geen resultaten.</p>'); return; }
+  return render(parseCSV(txt), app);
+}
+function render(rows, app){
+  if(rows.length < 2){ app.insertAdjacentHTML('beforeend', '<p class="muted">Nog geen resultaten.</p>'); return; }
   const H = rows[0].map(h => h.toLowerCase()), col = (keys, fb) => { const i = H.findIndex(h => keys.some(k => h.includes(k))); return i >= 0 ? i : fb; };
-  const C = {t:col(['tijdstempel','timestamp','tijd­stempel'],0), naam:col(['naam'],1), vak:col(['vak'],2), mod:col(['module'],3), lvl:col(['level'],4), score:col(['score'],5), tijd:col(['oefentijd','tijd (min'],6), her:col(['herhal'],7), res:col(['resultaat'],8)};
-  const data = rows.slice(1).map(r => ({t:parseDate(r[C.t]), naam:(r[C.naam]||'').trim(), vak:(r[C.vak]||'').trim(), mod:r[C.mod]||'', lvl:r[C.lvl]||'', score:r[C.score]||'', min:parseFloat(String(r[C.tijd]||'0').replace(',','.'))||0, her:r[C.her]||'', res:(r[C.res]||'').trim()})).filter(d => d.naam);
+  const C = {t:col(['tijdstempel','timestamp','tijd­stempel'],0), naam:col(['naam'],1), vak:col(['vak'],2), mod:col(['module'],3), lvl:col(['level'],4), score:col(['score'],5), tijd:col(['oefentijd','tijd (min'],6), her:col(['herhal'],7), res:col(['resultaat'],8), mail:col(['e-mail','email'],-1)};
+  const data = rows.slice(1).map(r => ({t:parseDate(r[C.t]), naam:(r[C.naam]||'').trim(), vak:(r[C.vak]||'').trim(), mod:r[C.mod]||'', lvl:r[C.lvl]||'', score:r[C.score]||'', min:parseFloat(String(r[C.tijd]||'0').replace(',','.'))||0, her:r[C.her]||'', res:(r[C.res]||'').trim(), mail:C.mail>=0 ? (r[C.mail]||'').trim().toLowerCase() : ''})).filter(d => d.naam);
   const vakken = [...new Set(data.map(d => d.vak))].sort();
   const bar = document.createElement('div'); bar.className = 'dash-bar';
   const DEF = location.pathname.includes('1stejaar') ? 'Wiskunde 1ste jaar' : 'Wiskunde 2de jaar';
@@ -388,9 +402,9 @@ async function load(){
   $('#vak').onchange = () => { localStorage.setItem(KEY+'_vak', $('#vak').value); show(); };
   function show(){
     const v = $('#vak').value, D = data.filter(d => v==='alle' || d.vak===v), by = {};
-    D.forEach(d => (by[d.naam.toLowerCase()] = by[d.naam.toLowerCase()] || []).push(d));
+    D.forEach(d => { const k = d.mail || d.naam.toLowerCase(); (by[k] = by[k] || []).push(d); });
     const stus = Object.values(by).map(rs => { rs.sort((a,b) => a.t - b.t);
-      const s = {naam:rs[rs.length-1].naam, rows:rs, min:rs.reduce((t,r) => t + r.min, 0), last:rs[rs.length-1].t, sessions:rs.filter(r => typeof stageOf(r.lvl)==='number' || stageOf(r.lvl)==='T' || stageOf(r.lvl)==='B').length,
+      const s = {naam:rs[rs.length-1].naam, mail:rs[rs.length-1].mail, rows:rs, min:rs.reduce((t,r) => t + r.min, 0), last:rs[rs.length-1].t, sessions:rs.filter(r => typeof stageOf(r.lvl)==='number' || stageOf(r.lvl)==='T' || stageOf(r.lvl)==='B').length,
         badges:rs.filter(r => stageOf(r.lvl)==='BADGE'), reviews:rs.filter(r => stageOf(r.lvl)==='R'), mods:{}, weak:{}};
       const week = Date.now() - 7*864e5; s.minWeek = rs.filter(r => r.t >= week).reduce((t,r) => t + r.min, 0);
       rs.forEach(r => { const st = stageOf(r.lvl); if(st==null || st==='BADGE') return; const m = s.mods[r.mod] = s.mods[r.mod] || {};
@@ -403,10 +417,10 @@ async function load(){
     h += `<div class="card"><div class="card-head"><h3>Alle leerlingen</h3></div><p class="muted" style="margin:.2rem 0 .6rem">Klik op een naam voor het volledige overzicht van die leerling.</p><div style="overflow-x:auto"><table class="dt"><thead><tr><th>Naam</th><th>Laatst actief</th><th>Oefentijd</th><th>Deze week</th><th>Toetsen</th><th>Badges</th><th>Theorie herhaald</th></tr></thead><tbody>`;
     stus.forEach((s,i) => h += `<tr><td><button class="namebtn" data-i="${i}" title="Bekijk alles van ${esc(s.naam)}">${esc(s.naam)} ›</button></td><td>${fmtD(s.last)}</td><td class="num">${fmtM(s.min)}</td><td class="num">${fmtM(s.minWeek)}</td><td class="num">${s.sessions}</td><td class="num">${s.badges.length}</td><td class="num">${s.reviews.length}</td></tr>`);
     h += `</tbody></table></div></div>`;
-    h += `<p class="muted">Let op: de gepubliceerde Sheet is zichtbaar voor iedereen die de link kent. Deel deze pagina en de link enkel met wie de resultaten mag zien.</p>`;
+    if(!EMBED) h += `<p class="muted">Let op: de gepubliceerde Sheet is zichtbaar voor iedereen die de link kent. Deel deze pagina en de link enkel met wie de resultaten mag zien.</p>`;
     out.innerHTML = h;
-    out.querySelectorAll('.namebtn').forEach(b => b.onclick = () => { const st = stus[+b.dataset.i]; history.pushState({stu:st.naam}, '', '#' + encodeURIComponent(st.naam)); student(st); });
-    const want = decodeURIComponent(location.hash.slice(1)).toLowerCase(); if(want){ const st = stus.find(x => x.naam.toLowerCase()===want); if(st) student(st); }
+    out.querySelectorAll('.namebtn').forEach(b => b.onclick = () => { const st = stus[+b.dataset.i]; history.pushState({stu:st.naam}, '', '#' + encodeURIComponent(st.mail || st.naam)); student(st); });
+    const want = decodeURIComponent(location.hash.slice(1)).toLowerCase(); if(want){ const st = stus.find(x => x.naam.toLowerCase()===want || x.mail===want); if(st) student(st); }
     window.onpopstate = () => { if(!location.hash) show(); };
   }
   function student(s){
@@ -419,7 +433,7 @@ async function load(){
     const first = s.rows[0].t;
     let h = `<button class="linkbtn back" id="back">← Terug naar alle leerlingen</button>
       <div class="card stu-head"><div class="card-head"><h3>${esc(s.naam)}</h3></div>
-      <p class="muted">Eerste keer geoefend ${fmtD(first)} · laatst actief ${fmtD(s.last)}</p>
+      <p class="muted">${s.mail ? esc(s.mail) + ' · ' : ''}Eerste keer geoefend ${fmtD(first)} · laatst actief ${fmtD(s.last)}</p>
       <div class="kpis"><div class="kpi"><b>${fmtM(s.min)}</b><span>oefentijd in totaal</span></div><div class="kpi"><b>${fmtM(s.minWeek)}</b><span>de laatste 7 dagen</span></div><div class="kpi"><b>${days}</b><span>${days===1?'dag':'dagen'} geoefend</span></div>
       <div class="kpi"><b>${s.sessions}</b><span>toetsen en levels gemaakt</span></div><div class="kpi"><b>${s.badges.length}</b><span>badges</span></div><div class="kpi"><b>${done} / ${mods.length}</b><span>modules volledig rond</span></div></div></div>`;
     h += `<div class="card"><div class="card-head"><h3>Voortgang per module</h3></div><div style="overflow-x:auto"><table class="dt"><thead><tr><th>Module / les</th>${NM.map(n => `<th>${n[1]}</th>`).join('')}<th>Theorie samen herhaald</th><th>Oefentijd</th><th>Laatst</th></tr></thead><tbody>`;
