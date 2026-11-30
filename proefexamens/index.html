@@ -309,6 +309,16 @@ sup .mf{ min-width:2.6rem; min-height:1.7rem; font-size:.85rem; padding:.05rem .
 .navprint:hover{ background:var(--or-soft); }
 .navprint.locked{ color:var(--ink-soft); }
 
+.fb.part{ background:var(--info-bg); color:var(--ink); border-left:4px solid var(--orange); }
+.selfcheck{ border:2px solid var(--tq); border-radius:.8rem; padding:.6rem .9rem; margin:.6rem 0; background:var(--card); }
+.selfcheck h4{ margin:.3rem 0; color:var(--accent-dark); }
+.selfcheck .checks{ display:flex; flex-direction:column; gap:.35rem; margin:.4rem 0; }
+.selfcheck .chk{ display:flex; gap:.55rem; align-items:flex-start; padding:.35rem .5rem; border:1.5px solid var(--border); border-radius:.5rem; cursor:pointer; }
+.selfcheck .chk:hover{ border-color:var(--orange); background:var(--or-soft); }
+.selfcheck .chk input{ width:1.15rem; height:1.15rem; margin-top:.15rem; accent-color:#3bc1c5; flex:none; }
+.selfcheck svg{ max-width:100%; height:auto; }
+.res-list li.part{ border-color:var(--orange); background:var(--or-soft); }
+
 </style>
 </head><body>
 <header class="top">
@@ -458,17 +468,24 @@ function renderQ(box, q, onDone){
   box.append(el('div','q-text block qbig', q.html));
   const fb = el('div','fb'), sol = el('div','sol', q.sol || ''); sol.hidden = true;
   let finished = false;
-  function finish(ok){
+  function finish(ok, good, total){
     if(finished) return; finished = true;
-    fb.className = 'fb ' + (ok?'ok':'bad');
-    fb.innerHTML = ok ? '✅ Juist!' + (q.okmsg ? ' ' + q.okmsg : '') : '❌ Nog niet juist.' + (q.badmsg ? ' ' + q.badmsg : '') + (q.guided ? ' Kies hieronder hoe je wil verbeteren.' : q.sol ? ' Bekijk de uitleg hieronder.' : '');
+    const frac = ok ? 1 : (total ? good / total : 0), part = !ok && frac > 0;
+    fb.className = 'fb ' + (ok ? 'ok' : part ? 'part' : 'bad');
+    fb.innerHTML = ok ? '✅ Juist!' + (q.okmsg ? ' ' + q.okmsg : '') : part ? `🟡 Gedeeltelijk juist: ${good} van ${total} ${q.type==='selfcheck' ? 'punten in orde' : 'juist'}.` + (q.badmsg ? ' ' + q.badmsg : '') + (q.guided ? ' Kies hieronder hoe je wil verbeteren.' : q.sol ? ' Bekijk de oplossing.' : '') : '❌ Nog niet juist.' + (q.badmsg ? ' ' + q.badmsg : '') + (q.guided ? ' Kies hieronder hoe je wil verbeteren.' : q.sol ? ' Bekijk de uitleg hieronder.' : '');
     if(!ok && q.sol && !q.guided) sol.hidden = false;
-    onDone(ok);
+    onDone(ok, frac);
   }
   if(q.type==='input'){
     const row = el('div','q-text', fillInputs(q.fields, q.size, q.mode)); box.append(row);
     const inputs = [...row.querySelectorAll('.inp')].sort((a,b) => a.dataset.f - b.dataset.f);
     const mfs = typeof MF!=='undefined' ? MF.setup(row, box, q) : null;
+    if(q.symbols){ const bar = el('div','mtools symbar'); bar.innerHTML = q.symbols.map(([ins, lab]) => `<button type="button" class="mbtn" data-ins="${ins}">${lab}</button>`).join('') + '<span class="mhint">Klik op een symbool om het in te voegen.</span>';
+      let lastInp = inputs[0]; inputs.forEach(i => i.addEventListener('focus', () => lastInp = i));
+      bar.addEventListener('mousedown', ev => ev.preventDefault());
+      bar.addEventListener('click', ev => { const b = ev.target.closest('.mbtn'); if(!b || finished) return; const i = lastInp, s = i.selectionStart ?? i.value.length, t = i.selectionEnd ?? s, ins = b.dataset.ins;
+        i.value = i.value.slice(0, s) + ins + i.value.slice(t); i.focus(); i.setSelectionRange(s + ins.length, s + ins.length); i.dispatchEvent(new Event('input')); });
+      row.after(bar); }
     const act = el('div','q-act'), btn = el('button','btn','Controleer'); btn.type='button'; act.append(btn); box.append(act, fb, sol);
     inputs.forEach(inp => { inp.addEventListener('input', () => inp.classList.remove('ok','bad')); inp.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); run(); } }); });
     setTimeout(() => { try{ (inputs[0]._mf ? inputs[0]._mf.querySelector('input') : inputs[0]).focus({preventScroll:true}); }catch(e){} }, 50);
@@ -480,7 +497,7 @@ function renderQ(box, q, onDone){
       if(r.info){ fb.className='fb info'; fb.innerHTML = r.msg; return; }      /* geen poging: leerling mag aanpassen */
       inputs.forEach((inp,i) => { inp.classList.remove('ok','bad'); inp.classList.add((r.fields ? r.fields[i] : r.ok) ? 'ok' : 'bad'); inp.readOnly = true; });
       if(mfs) MF.lock(row);
-      btn.hidden = true; if(r.msg) q.badmsg = r.msg; finish(!!r.ok);
+      btn.hidden = true; if(r.msg) q.badmsg = r.msg; finish(!!r.ok, r.fields ? r.fields.filter(Boolean).length : (r.ok ? 1 : 0), r.fields ? r.fields.length : 1);
     }
     btn.addEventListener('click', run);
   } else if(q.type==='choice'){
@@ -505,7 +522,7 @@ function renderQ(box, q, onDone){
       inputs.forEach((inp,i) => { inp.classList.add(res[i]?'ok':'bad'); inp.readOnly = true; });
       const all = res.every(Boolean);
       if(!all) q.sol = `Juist: ${q.text.replace(/\[\[(\d+)(?::\w+)?\]\]/g, (m,i) => `<b>${q.ans[+i][0]}</b>`)}` + (q.sol ? `<br>${q.sol}` : '');
-      sol.innerHTML = q.sol || ''; btn.hidden = true; finish(all);
+      sol.innerHTML = q.sol || ''; btn.hidden = true; finish(all, res.filter(Boolean).length, res.length);
     }
     btn.addEventListener('click', run);
   } else if(q.type==='match'){
@@ -523,7 +540,7 @@ function renderQ(box, q, onDone){
       sels.forEach((s,i) => { s.classList.add(res[i]?'ok':'bad'); s.disabled = true; });
       const all = res.every(Boolean);
       if(!all){ q.sol = '<b>Juist:</b><br>' + q.pairs.map(([l,r]) => `${l} → ${r}`).join('<br>') + (q.sol ? `<br>${q.sol}` : ''); sol.innerHTML = q.sol; }
-      btn.hidden = true; finish(all);
+      btn.hidden = true; finish(all, res.filter(Boolean).length, res.length);
     });
   } else if(q.type==='form'){
     /* invulsjabloon met verschillende soorten vakjes: q.tpl met [[sleutel]], q.fields = {sleutel: {t:'getal'|'tekst'|'breuk'|'keuze', a, o?}} */
@@ -548,7 +565,7 @@ function renderQ(box, q, onDone){
       if(empty){ fb.className='fb info'; fb.textContent='Vul eerst alle vakjes in.'; return; }
       Object.keys(q.fields).forEach(k => { const e = row.querySelector(`[data-k="${k}"]`); if(!e) return; const tg = e.tagName==='SPAN' ? e.querySelectorAll('input') : [e];
         tg.forEach(x => { x.classList.add(e._ok ? 'ok' : 'bad'); x.readOnly = true; x.disabled = x.tagName==='SELECT'; }); });
-      if(note) q.badmsg = note; btn.hidden = true; finish(all);
+      if(note) q.badmsg = note; btn.hidden = true; const ks = Object.keys(q.fields).filter(k => row.querySelector(`[data-k="${k}"]`)); finish(all, ks.filter(k => row.querySelector(`[data-k="${k}"]`)._ok).length, ks.length);
     }
     btn.addEventListener('click', run);
   } else if(q.type==='multi'){
@@ -563,7 +580,29 @@ function renderQ(box, q, onDone){
       const ans = q.answers.map(String), ok = chosen.length===ans.length && chosen.every(c => ans.includes(c));
       btns.forEach(b => { const c = b.classList.contains('chosen'), a = ans.includes(b.dataset.val); b.classList.remove('chosen');
         if(c) b.classList.add(a ? 'good' : 'wrong'); else if(a) b.classList.add('good','missed'); b.disabled = true; });
-      btn.hidden = true; finish(ok); });
+      btn.hidden = true; const right = btns.filter(b => (chosen.includes(b.dataset.val)) === ans.includes(b.dataset.val)).length; finish(ok, right, btns.length); });
+  } else if(q.type==='selfcheck'){
+    /* tekenopdracht op papier: eventueel een meting (q.fields + q.check), daarna voorbeeldtekening (q.example) en afvinklijst (q.checks) */
+    let row = null, inputs = [];
+    if(q.fields){ row = el('div','q-text', fillInputs(q.fields, q.size, q.mode)); box.append(row); inputs = [...row.querySelectorAll('.inp')].sort((a,b) => a.dataset.f - b.dataset.f);
+      inputs.forEach(inp => inp.addEventListener('input', () => inp.classList.remove('ok','bad'))); }
+    const act = el('div','q-act'), btn = el('button','btn','Ik ben klaar met tekenen'); btn.type='button'; act.append(btn); box.append(act);
+    const rev = el('div','selfcheck'); rev.hidden = true; box.append(rev, fb, sol);
+    let mOk = null;
+    btn.addEventListener('click', () => {
+      if(finished) return;
+      if(inputs.length){ const vals = inputs.map(i => i.value.trim()); if(vals.some(v => v==='')){ fb.className='fb info'; fb.textContent='Vul eerst je meting in.'; return; }
+        let r; try{ r = q.check(vals) || {ok:false}; }catch(err){ r = {ok:false}; } if(r.info){ fb.className='fb info'; fb.innerHTML = r.msg; return; }
+        mOk = inputs.map((inp,i) => { const ok = r.fields ? r.fields[i] : r.ok; inp.classList.add(ok ? 'ok' : 'bad'); inp.readOnly = true; return ok; }); }
+      fb.className = 'fb'; fb.textContent = ''; btn.hidden = true;
+      rev.innerHTML = `<h4>Zo kan het eruitzien</h4><div class="figwrap">${q.example}</div>` + (mOk ? `<p class="muted">Je meting: ${mOk.every(Boolean) ? '✅ juist' : '❌ niet juist (' + (q.measure || '') + ')'}.</p>` : '') +
+        `<h4>Verbeter jezelf</h4><p class="muted">Vergelijk met je eigen tekening. Wees eerlijk: vink alleen aan wat bij jou ook in orde is.</p><div class="checks">${q.checks.map((c,i) => `<label class="chk"><input type="checkbox" data-i="${i}"> <span>${c}</span></label>`).join('')}</div>`;
+      const b2 = el('button','btn','Klaar met verbeteren'); b2.type='button'; const a2 = el('div','q-act'); a2.append(b2); rev.append(a2); rev.hidden = false;
+      rev.scrollIntoView({behavior:'smooth', block:'nearest'});
+      b2.addEventListener('click', () => { const boxes = [...rev.querySelectorAll('input[type=checkbox]')]; boxes.forEach(x => x.disabled = true); b2.remove();
+        const good = boxes.filter(x => x.checked).length + (mOk ? mOk.filter(Boolean).length : 0), total = boxes.length + (mOk ? mOk.length : 0);
+        finish(good === total, good, total); });
+    });
   }
 }
 
@@ -1700,8 +1739,8 @@ const MODULES = [
     know:['het complement en supplement van een hoek berekenen','overstaande hoeken, aanliggende hoeken en nevenhoeken herkennen en gebruiken','de namen van hoeken bij twee rechten en een snijlijn kennen','hoeken berekenen bij evenwijdigen en aantonen of rechten evenwijdig zijn','de som van de hoeken in een driehoek gebruiken (en bewijzen)'],
     levels:{
       1:{desc:'Complement en supplement, hoekenparen, hoeken bij snijdende rechten, namen bij een snijlijn en de som in een driehoek.', items:['h_comp','h_comp','h_naam','h_naam','h_over','h_over','h_evwnaam','h_evwnaam','h_drie','h_drie']},
-      2:{desc:'Hoeken berekenen bij evenwijdigen, omgekeerde eigenschappen en bijzondere driehoeken.', items:['h_evw','h_evw','h_minuten','h_omg','h_omg','h_drie2','h_drie2','h_over']},
-      3:{desc:'Vraagstukken met hoeken, vierhoeken en combinaties met evenwijdigen.', items:['h_drie3','h_vgl','h_drie3','h_evw','h_omg','h_vgl','h_evw']}
+      2:{desc:'Hoeken berekenen bij evenwijdigen, omgekeerde eigenschappen en bijzondere driehoeken.', items:['h_evw','h_evw','h_comp','h_omg','h_omg','h_drie2','h_drie2','h_over']},
+      3:{desc:'Vraagstukken met hoeken, vierhoeken en combinaties met evenwijdigen.', items:['h_drie3','h_vgl','h_minuten','h_evw','h_omg','h_vgl','h_evw']}
     }},
   { id:'m04', code:'4', ic:'pow', short:'Machten', title:'Machten', ready:true,
     desc:'Gehele exponenten, rekenregels, macht van een product en quotiënt, wetenschappelijke schrijfwijze.',
@@ -2113,6 +2152,9 @@ GES_MODULES.push({id:'gH', code:'H', subject:'ges', ic:'mix', short:'Alles door 
           2:{desc:'Leg verbanden: uit alle lessen.', items:shuffle(Object.keys(HT).flatMap(l => HT[l][2])).slice(0,8)},
           3:{desc:'Inzicht: uit alle lessen.', items:shuffle(Object.keys(HT).flatMap(l => HT[l][3])).slice(0,7)}}, mix:true});
 
+const SC = r => r.frac == null ? (r.ok ? 1 : 0) : r.frac;
+const scoreOf = run => run.res.reduce((t, r) => t + SC(r), 0);
+const fmtSc = x => (Math.round(x*10)/10).toString().replace('.', ',');
 /* ===================== SCHERMEN ===================== */
 const VAKKEN = [
   {id:'wis', name:'Wiskunde', ic:'calc', ready:true, desc:'Diagnostische module en modules 1 tot 5'},
@@ -2315,8 +2357,8 @@ function viewRun(a){
   const nextBar = el('div','pt-actions');
   const guided = typeof w2Guide==='function' && (SITE_ID==='w2' || SITE_ID==='w1') && (RUN.lvl===1 || RUN.lvl===2) && ['input','choice','multi','match','form'].includes(q.type);
   if(guided) q.guided = true;
-  renderQ(box, q, ok => {
-    res.ok = ok; RUN.res.push(res); RUN.answered = true;
+  renderQ(box, q, (ok, frac) => {
+    res.ok = ok; res.frac = frac == null ? (ok ? 1 : 0) : frac; RUN.res.push(res); RUN.answered = true;
     const next = el('button','btn big', RUN.i+1 < n ? 'Volgende vraag →' : 'Bekijk mijn resultaat'); next.type='button';
     next.addEventListener('click', () => { RUN.i++; if(RUN.i >= n) finishLevel(); else { RUN.answered = false; VIEW = {name:'run', mod:RUN.mod}; render(); window.scrollTo({top:0, behavior:'smooth'}); } });
     if(!ok && sk.story && STORY[sk.story.les] && STORY[sk.story.les][sk.story.sec]){
@@ -2340,26 +2382,26 @@ function viewRun(a){
   a.append(stop);
 }
 function finishLevel(){
-  RUN.done = true; const m = modById(RUN.mod), n = RUN.items.length, score = RUN.res.filter(r => r.ok).length, p = score/n;
+  RUN.done = true; const m = modById(RUN.mod), n = RUN.items.length, score = scoreOf(RUN), p = score/n;
   const st = lp(RUN.mod, RUN.lvl); st.tries++; st.sec += RUN.sec; st.best = Math.max(st.best, p); if(p >= passOf(RUN.lvl) - 1e-9) st.passed = true; saveS();
-  const wrong = [...new Set(RUN.res.filter(r => !r.ok).map(r => r.skill))];
+  const wrong = [...new Set(RUN.res.filter(r => SC(r) < .5).map(r => r.skill))];
   sendRow({NAAM:S.name, VAK:vakName(m), MODULE:modFull(m), LEVEL:`${typeof RUN.lvl==='number' ? 'Level '+RUN.lvl+' '+(isGes(m) ? GESLVL[RUN.lvl] : LVLNAME[RUN.lvl]) : LVLTITLE(RUN.lvl)}${RUN.retry?' (herkansing)':''}`,
-    SCORE:`${score}/${n} (${Math.round(p*100)}%)`, TIJD:(Math.round(RUN.sec/6)/10).toString().replace('.',','), HERHALEN: wrong.map(s => SKILLS[s].name).join('; ') || '-',
+    SCORE:`${fmtSc(score)}/${n} (${Math.round(p*100)}%)`, TIJD:(Math.round(RUN.sec/6)/10).toString().replace('.',','), HERHALEN: wrong.map(s => SKILLS[s].name).join('; ') || '-',
     RESULTAAT: p >= passOf(RUN.lvl) - 1e-9 ? 'begrepen' : p >= .6 ? 'bijna' : 'nog niet'});
   if(typeof w2After==='function') w2After(m, p, RUN);
   VIEW = {name:'result', mod:RUN.mod}; render(); window.scrollTo({top:0, behavior:'smooth'});
 }
 function viewResult(a){
-  const m = modById(RUN.mod), n = RUN.items.length, score = RUN.res.filter(r => r.ok).length, p = score/n, passed = p >= passOf(RUN.lvl) - 1e-9;
+  const m = modById(RUN.mod), n = RUN.items.length, score = scoreOf(RUN), p = score/n, passed = p >= passOf(RUN.lvl) - 1e-9;
   const num = typeof RUN.lvl==='number';
   if(typeof w2Result==='function' && w2Result(a, m, p)) return;
   setHeader(vakName(m) + ' · ' + modLabel(m), LVLTITLE(RUN.lvl), 'resultaat');
   a.append(head('chart', num ? `Resultaat level ${RUN.lvl} · ${isGes(m) ? GESLVL[RUN.lvl] : LVLNAME[RUN.lvl]}` : `Resultaat ${LVLTITLE(RUN.lvl).toLowerCase()} · ${m.short}`));
   const lvlTxt = passed ? (p===1 ? 'alles juist!' : 'begrepen') : p >= .6 ? 'bijna' : 'nog niet';
-  a.append(el('div','score', `<span class="big">${score} / ${n}</span><span>${Math.round(p*100)} % · geoefend: ${fmtTime(RUN.sec)}</span><span class="lvl">${lvlTxt}</span>`));
+  a.append(el('div','score', `<span class="big">${fmtSc(score)} / ${n}</span><span>${Math.round(p*100)} % · geoefend: ${fmtTime(RUN.sec)}</span><span class="lvl">${lvlTxt}</span>`));
   const c = el('div','card');
-  const per = {}; RUN.res.forEach(r => { const o = per[r.skill] || (per[r.skill] = {ok:0, n:0, fixed:false}); o.n++; if(r.ok) o.ok++; if(r.fixed) o.fixed = true; });
-  const bad = Object.keys(per).filter(s => per[s].ok < per[s].n), good = Object.keys(per).filter(s => per[s].ok === per[s].n);
+  const per = {}; RUN.res.forEach(r => { const o = per[r.skill] || (per[r.skill] = {ok:0, n:0, fixed:false}); o.n++; o.ok += SC(r); if(r.fixed) o.fixed = true; });
+  const bad = Object.keys(per).filter(s => per[s].ok / per[s].n < .5), almost = Object.keys(per).filter(s => per[s].ok / per[s].n >= .5 && per[s].ok < per[s].n), good = Object.keys(per).filter(s => per[s].ok === per[s].n);
   if(passed){
     c.append(el('div','card-head', `<h3>${p===1 ? 'Super, alles juist!' : 'Goed gedaan!'}</h3>`));
     c.append(el('p','', !num ? (RUN.lvl==='B' ? 'Je kent het bewijs. Probeer het nu ook eens volledig zelf op te schrijven op papier!' : (hasLevels(m) ? 'Je kent de theorie van deze module. De oefenlevels staan nu open!' : 'Je kent de theorie van deze module.')) : RUN.lvl < 3 ? `Je haalde minstens 80 %. Level ${RUN.lvl+1} staat nu open.` : 'Je haalde ook de verdieping. Deze module zit goed!'));
@@ -2372,6 +2414,10 @@ function viewResult(a){
     const ul = el('ul','res-list'); bad.forEach(s => { const k = SKILLS[s]; const li = el('li','nok', `<b>${k.name}</b>${per[s].fixed ? ' · <i>met de uitleg lukte de oefenvraag wel</i>' : ''}<small>${k.tip}</small><small>📖 ${k.ref}</small>`);
       if(k.story && STORY[k.story.les]){ const lb = el('button','linkbtn', `Lees in het verhaal: ${STORY[k.story.les][k.story.sec].t} →`); lb.type='button'; lb.addEventListener('click', () => go({name:'story', mod:k.story.les, sec:k.story.sec})); li.append(lb); }
       ul.append(li); }); c.append(ul);
+  }
+  if(almost.length){
+    c.append(el('p','', '<b>Bijna gekend</b> (een deel was al juist, kijk nog eens naar wat fout liep):'));
+    c.append(el('ul','res-list', almost.map(s => `<li class="part"><b>${SKILLS[s].name}</b><small>${SKILLS[s].tip}</small></li>`).join('')));
   }
   if(good.length){ c.append(el('p','', '<b>Dit kan je al:</b>')); const ul = el('ul','res-list'); good.forEach(s => ul.append(el('li','okk', `<b>${SKILLS[s].name}</b>`))); c.append(ul); }
   const act = el('div','pt-actions');
