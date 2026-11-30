@@ -416,6 +416,8 @@ const saveS = () => store('state', S);
 function lp(mod, lvl){ const m = S.prog[mod] || (S.prog[mod] = {}); return m[lvl] || (m[lvl] = {best:0, passed:false, tries:0, sec:0}); }
 function levelOpen(mod, lvl){ return lvl===1 ? (!(typeof THEORY!=='undefined' && THEORY[mod] && THEORY[mod].length) || lp(mod,'T').passed) : lp(mod, lvl-1).passed; }
 const PASS = 0.8;
+const PASS_T = 0.75;   /* theorie: 6 op 8 volstaat */
+const passOf = lvl => lvl==='T' ? PASS_T : PASS;
 
 /* ---- actieve oefentijd: telt enkel als de pagina zichtbaar is en er de laatste 90 s iets gebeurde ---- */
 let lastAct = Date.now(), RUN = null;
@@ -1307,7 +1309,6 @@ topic('m03','tbewijs','Bewijzen met een transformatie','M03 · overstaande hoeke
   {c:'Eigenschap: overstaande hoeken zijn even [[0]]. Bewijs: spiegel de figuur om het [[1]] van de twee rechten.', a:['groot','snijpunt'], x:['lang','midden']},
   {c:'Bij die [[0]] is de ene hoek het beeld van de overstaande hoek. Een puntspiegeling behoudt de [[1]], dus de twee hoeken zijn even groot.', a:['puntspiegeling','hoekgrootte'], x:['verschuiving','zin']},
   {k:'Welke transformatie gebruik je om te bewijzen dat overstaande hoeken even groot zijn?', o:['een puntspiegeling om het snijpunt','een verschuiving langs een rechte','een spiegeling om een willekeurige rechte','geen: je meet de hoeken'], a:0}]);
-THEORY.m05 = ['m01','m02','m03','m04'].flatMap(m => THEORY[m]);
 
 /* ---------- Bewijs: som van de hoeken in een driehoek (M03) ---------- */
 const PROOFFIG = (()=>{ const A=[150,40], B=[40,170], C=[250,170];
@@ -1711,15 +1712,6 @@ const MODULES = [
       2:{desc:'Macht van een product en een quotiënt, rekenregels toepassen en uitrekenen, wetenschappelijke schrijfwijze.', items:['p_prod','p_prod','p_quot','p_calc','p_calc','p_wet','p_rangschik','p_macht']},
       3:{desc:'Slim rekenen, positief of negatief, rekenen in wetenschappelijke schrijfwijze.', items:['p_slim','p_inzicht','p_teken','p_letterexp','p_wet2','p_wet2','p_prod']}
     }},
-  { id:'m05', code:'5', ic:'mix', short:'Consolidatie', title:'Consolidatie', ready:true,
-    desc:'Gemengde herhaling van modules 1 tot 4.',
-    intro:'Alles door elkaar, net als op het examen: transformaties, algebra, hoeken en machten.',
-    know:['alles uit modules 1 tot en met 4'],
-    levels:{
-      1:{desc:'Basisvragen uit alle modules.', items:['m_herken','m_beeld1','m_sym1','a_herleid1','a_getal1','a_mul','h_comp','h_drie','p_mul','p_def']},
-      2:{desc:'Oefenvragen uit alle modules.', items:['m_beeld2','m_hoek','a_som','a_distr','h_evw','h_drie2','p_prod','p_wet']},
-      3:{desc:'Verdiepingsvragen uit alle modules.', items:['m_beeld3','m_samen','a_distr2','a_ontbr','h_vgl','p_inzicht','p_wet2']}
-    }}
 ];
 
 /* ---- theorie: korte samenvattingen om samen door te nemen ---- */
@@ -1893,7 +1885,7 @@ function viewModule(a, m){
   if(hasTheory(m)){
     a.append(head('book', 'Stap 1 · Theorie'));
     const tp = lp(m.id,'T');
-    a.append(el('div','tip', `${ICON('bulb')}<div>${tp.passed ? '<b>Goed zo, je kent de theorie!</b> De oefenlevels staan open.' : '<b>Studeer eerst de theorie in je werkboek:</b> de definities, eigenschappen en rekenregels. Zonder theorie lukken de oefeningen niet. Maak daarna de theorietoets. Haal je 80 %, dan gaan de oefenlevels open.'}</div>`));
+    a.append(el('div','tip', `${ICON('bulb')}<div>${tp.passed ? '<b>Goed zo, je kent de theorie!</b> De oefenlevels staan open.' : '<b>Studeer eerst de theorie in je werkboek:</b> de definities, eigenschappen en rekenregels. Zonder theorie lukken de oefeningen niet. Maak daarna de theorietoets. Haal je minstens 6 op 8, dan gaan de oefenlevels open.'}</div>`));
     const tl = el('div','lvl-list');
     const rows = [['T', `${THEORY_N(m)} vragen over ${m.id==='m05' ? 'de theorie van alle modules' : 'de theorie van deze module'}.`]];
     if(m.id==='m03') rows.push(['B', 'Het bewijs van de eigenschap: de som van de hoeken in een driehoek is 180°. Hulpconstructie, aanvullen, verantwoorden en de volgorde van de stappen.']);
@@ -1909,7 +1901,7 @@ function viewModule(a, m){
   (hasLevels(m) ? [1,2,3] : []).forEach(l => { const L = m.levels[l], p = lp(m.id,l), open = levelOpen(m.id,l);
     const row = el('div','lvl-row' + (open?'':' locked') + (p.passed?' done':''));
     row.append(el('span','lnum', p.passed ? '✓' : String(l)));
-    const status = !open ? (l===1 ? '🔒 Gaat open als je de theorietoets haalt (80 %).' : `🔒 Gaat open als je level ${l-1} haalt (80 %).`) : p.tries ? `Beste score: ${Math.round(p.best*100)} % · ${p.tries} keer geprobeerd · ${fmtTime(p.sec)} geoefend` : `${L.items.length} vragen · ongeveer 10 minuten`;
+    const status = !open ? (l===1 ? '🔒 Gaat open als je de theorietoets haalt (6 op 8).' : `🔒 Gaat open als je level ${l-1} haalt (80 %).`) : p.tries ? `Beste score: ${Math.round(p.best*100)} % · ${p.tries} keer geprobeerd · ${fmtTime(p.sec)} geoefend` : `${L.items.length} vragen · ongeveer 10 minuten`;
     row.append(el('div','ltxt', `<b>Level ${l} · ${isGes(m) ? GESLVL[l] : LVLNAME[l]}</b><small>${L.desc}</small><br><small>${status}</small>`));
     if(open){ const b = el('button','btn big', p.tries ? (p.passed ? 'Opnieuw' : 'Probeer opnieuw') : 'Start'); b.type='button'; b.addEventListener('click', () => startLevel(m.id, l)); row.append(b); }
     list.append(row); });
@@ -1973,16 +1965,16 @@ function viewRun(a){
 }
 function finishLevel(){
   RUN.done = true; const m = modById(RUN.mod), n = RUN.items.length, score = RUN.res.filter(r => r.ok).length, p = score/n;
-  const st = lp(RUN.mod, RUN.lvl); st.tries++; st.sec += RUN.sec; st.best = Math.max(st.best, p); if(p >= PASS) st.passed = true; saveS();
+  const st = lp(RUN.mod, RUN.lvl); st.tries++; st.sec += RUN.sec; st.best = Math.max(st.best, p); if(p >= passOf(RUN.lvl) - 1e-9) st.passed = true; saveS();
   const wrong = [...new Set(RUN.res.filter(r => !r.ok).map(r => r.skill))];
   sendRow({NAAM:S.name, VAK:vakName(m), MODULE:modFull(m), LEVEL:`${typeof RUN.lvl==='number' ? 'Level '+RUN.lvl+' '+(isGes(m) ? GESLVL[RUN.lvl] : LVLNAME[RUN.lvl]) : LVLTITLE(RUN.lvl)}${RUN.retry?' (herkansing)':''}`,
     SCORE:`${score}/${n} (${Math.round(p*100)}%)`, TIJD:(Math.round(RUN.sec/6)/10).toString().replace('.',','), HERHALEN: wrong.map(s => SKILLS[s].name).join('; ') || '-',
-    RESULTAAT: p >= PASS ? 'begrepen' : p >= .6 ? 'bijna' : 'nog niet'});
+    RESULTAAT: p >= passOf(RUN.lvl) - 1e-9 ? 'begrepen' : p >= .6 ? 'bijna' : 'nog niet'});
   if(typeof w2After==='function') w2After(m, p, RUN);
   VIEW = {name:'result', mod:RUN.mod}; render(); window.scrollTo({top:0, behavior:'smooth'});
 }
 function viewResult(a){
-  const m = modById(RUN.mod), n = RUN.items.length, score = RUN.res.filter(r => r.ok).length, p = score/n, passed = p >= PASS;
+  const m = modById(RUN.mod), n = RUN.items.length, score = RUN.res.filter(r => r.ok).length, p = score/n, passed = p >= passOf(RUN.lvl) - 1e-9;
   const num = typeof RUN.lvl==='number';
   if(typeof w2Result==='function' && w2Result(a, m, p)) return;
   setHeader(vakName(m) + ' · ' + modLabel(m), LVLTITLE(RUN.lvl), 'resultaat');
@@ -1997,7 +1989,7 @@ function viewResult(a){
     c.append(el('p','', !num ? (RUN.lvl==='B' ? 'Je kent het bewijs. Probeer het nu ook eens volledig zelf op te schrijven op papier!' : (hasLevels(m) ? 'Je kent de theorie van deze module. De oefenlevels staan nu open!' : 'Je kent de theorie van deze module.')) : RUN.lvl < 3 ? `Je haalde minstens 80 %. Level ${RUN.lvl+1} staat nu open.` : 'Je haalde ook de verdieping. Deze module zit goed!'));
   } else {
     c.append(el('div','card-head','<h3>Nog even oefenen</h3>'));
-    c.append(el('p','', num ? `Je hebt 80 % nodig om verder te gaan. Herhaal eerst de leerstof hieronder in je werkboek (of in het verhaal) en probeer dan de herkansing: die gaat vooral over wat nog niet lukte.` : `Lees de theorie hieronder na in je werkboek en probeer dan opnieuw. Probeer minstens 80 % te halen.`));
+    c.append(el('p','', num ? `Je hebt ${RUN.lvl==='T' ? 'minstens 6 op 8' : '80 %'} nodig om verder te gaan. Herhaal eerst de leerstof hieronder in je werkboek (of in het verhaal) en probeer dan de herkansing: die gaat vooral over wat nog niet lukte.` : `Lees de theorie hieronder na in je werkboek en probeer dan opnieuw. Probeer minstens 80 % te halen.`));
   }
   if(bad.length){
     c.append(el('p','', '<b>Dit moet je nog herhalen:</b>'));
@@ -2083,7 +2075,7 @@ function viewSubject(a){
     const ok = el('button','btn','Start'); ok.type='button'; const fb = el('div','fb'); row.append(inp, ok); c1.append(row, fb); a.append(c1);
     const save = () => { const n = inp.value.trim().replace(/\s+/g,' '); if(n.length < 2){ fb.className='fb info'; fb.textContent='Typ je voornaam (minstens 2 letters).'; return; } S.name = n; S.vak = 'wis'; saveS(); go({name:'subject'}); };
     ok.addEventListener('click', save); inp.addEventListener('keydown', e => { if(e.key==='Enter') save(); });
-    a.append(el('div','info-box', `${ICON('info')}<div>Zo werk je per module: <strong>1. theorie</strong> (studeer ze eerst in je werkboek), <strong>2. basis</strong> en <strong>3. verdieping</strong>. Voor elke stap die je haalt (80 %) krijg je een <strong>badge</strong>. Is de hele module rond, dan krijg je een <strong>gouden badge</strong>. Je voortgang wordt bewaard in je browser, op dit toestel.</div>`));
+    a.append(el('div','info-box', `${ICON('info')}<div>Zo werk je per module: <strong>1. theorie</strong> (studeer ze eerst in je werkboek), <strong>2. basis</strong> en <strong>3. verdieping</strong>. Voor elke stap die je haalt (theorie: 6 op 8, oefeningen: 80 %) krijg je een <strong>badge</strong>. Is de hele module rond, dan krijg je een <strong>gouden badge</strong>. Je voortgang wordt bewaard in je browser, op dit toestel.</div>`));
     return;
   }
   const tot = MODULES.reduce((t,m) => t + Object.keys(earned(m)).length, 0), max = MODULES.reduce((t,m) => t + badgeKeys(m).length, 0);
@@ -2131,7 +2123,7 @@ function stepRow(m, l, title, desc){
   const p = lp(m.id, l), open = l==='T' || l==='B' ? !reviewOf(m.id) || !reviewOf(m.id).length : levelOpen(m.id, l);
   const row = el('div','lvl-row' + (open?'':' locked') + (p.passed?' done':''));
   row.append(el('span','lnum', p.passed ? '✓' : (l==='T' ? 'T' : l==='B' ? 'B' : l===3 ? 'V' : String(l))));
-  const lockTxt = (l==='T' || l==='B') ? '✋ Neem eerst de theorie samen door.' : l===1 ? `🔒 Gaat open als je de theorie haalt (80 %)${needsProof(m) ? ', ook het bewijs' : ''}.` : l===2 ? '🔒 Gaat open als je basis deel 1 haalt (80 %).' : '🔒 Gaat open als je basis deel 2 haalt (80 %).';
+  const lockTxt = (l==='T' || l==='B') ? '✋ Neem eerst de theorie samen door.' : l===1 ? `🔒 Gaat open als je de theorie haalt (6 op 8)${needsProof(m) ? ', ook het bewijs' : ''}.` : l===2 ? '🔒 Gaat open als je basis deel 1 haalt (80 %).' : '🔒 Gaat open als je basis deel 2 haalt (80 %).';
   const status = !open ? lockTxt : p.tries ? `Beste score: ${Math.round(p.best*100)} % · ${p.tries} keer geprobeerd · ${fmtTime(p.sec)} geoefend` : desc[1];
   row.append(el('div','ltxt', `<b>${title}</b><small>${desc[0]}</small><br><small>${status}</small>`));
   if(open){ const b = el('button','btn big', p.tries ? (p.passed ? 'Opnieuw' : 'Probeer opnieuw') : 'Start'); b.type='button'; b.addEventListener('click', () => startLevel(m.id, l)); row.append(b); }
@@ -2145,7 +2137,7 @@ function viewModule(a, m){
   if(hasTheory(m)){
     a.append(head('book', 'Stap 1 · Theorie'));
     const rv = reviewOf(m.id);
-    a.append(el('div','tip', `${ICON('bulb')}<div>${theoryPassed(m.id) ? '<b>Goed zo, je kent de theorie!</b> Je hebt de theoriebadge.' : rv && rv.length ? '<b>✋ Eerst de theorie samen doornemen.</b> Daarna mag je de theorietoets opnieuw maken.' : '<b>Studeer eerst de theorie in je werkboek:</b> definities, eigenschappen en rekenregels. Maak daarna de theorietoets. Pas als je 80 % haalt, gaan de oefeningen open.'}</div>`));
+    a.append(el('div','tip', `${ICON('bulb')}<div>${theoryPassed(m.id) ? '<b>Goed zo, je kent de theorie!</b> Je hebt de theoriebadge.' : rv && rv.length ? '<b>✋ Eerst de theorie samen doornemen.</b> Daarna mag je de theorietoets opnieuw maken.' : '<b>Studeer eerst de theorie in je werkboek:</b> definities, eigenschappen en rekenregels. Maak daarna de theorietoets. Pas als je minstens 6 op 8 haalt, gaan de oefeningen open.'}</div>`));
     const l = el('div','lvl-list');
     l.append(stepRow(m, 'T', 'Theorietoets', [`${THEORY_N(m)} vragen: woorden invullen, kiezen en verbinden.`, 'ongeveer 5 à 10 minuten']));
     if(needsProof(m)) l.append(stepRow(m, 'B', 'Bewijs: som van de hoeken in een driehoek', ['Hulpconstructie, aanvullen, verantwoorden en de volgorde van de stappen.', '5 vragen']));
@@ -2220,7 +2212,7 @@ function w2After(m, p, run){
   const before = (S.prog[m.id] && S.prog[m.id].badges) || {}, now = earned(m);
   NEWBADGES = Object.keys(now).filter(k => !before[k]);
   S.prog[m.id].badges = now;
-  if((run.lvl==='T' || run.lvl==='B') && p < PASS){
+  if((run.lvl==='T' || run.lvl==='B') && p < passOf(run.lvl) - 1e-9){
     const wrong = [...new Set(run.res.filter(r => !r.ok).map(r => r.skill))];
     S.prog[m.id].review = run.lvl==='B' ? ['proof'] : wrong.filter(t => t.startsWith('t_'));
     if(!S.prog[m.id].review.length) S.prog[m.id].review = THEORY[m.id].slice(0, 3);
@@ -2229,14 +2221,14 @@ function w2After(m, p, run){
   NEWBADGES.forEach(k => sendRow({NAAM:S.name, VAK:YEAR.vak, MODULE:modFull(m), LEVEL:'Badge: ' + BADGES[k].nm, SCORE:'-', TIJD:'', HERHALEN:'-', RESULTAAT:'badge'}));
 }
 function w2Result(a, m, p){
-  if(!((RUN.lvl==='T' || RUN.lvl==='B') && p < PASS)) return false;
+  if(!((RUN.lvl==='T' || RUN.lvl==='B') && p < passOf(RUN.lvl) - 1e-9)) return false;
   const n = RUN.items.length, score = RUN.res.filter(r => r.ok).length;
   setHeader('Wiskunde · ' + YEAR.lab, RUN.lvl==='T' ? 'Theorie' : 'Bewijs', 'nog niet gekend');
   a.append(head('book', RUN.lvl==='T' ? 'Resultaat theorietoets' : 'Resultaat bewijs'));
   a.append(el('div','score', `<span class="big">${score} / ${n}</span><span>${Math.round(p*100)} % · geoefend: ${fmtTime(RUN.sec)}</span><span class="lvl">nog niet</span>`));
   const c = el('div','card stop-card');
   c.append(el('div','card-head','<h3>✋ Stop! Zo kan je nog niet aan de oefeningen beginnen.</h3>'));
-  c.append(el('p','', `Je haalde ${Math.round(p*100)} %, en je hebt minstens 80 % nodig. Zonder theorie lukken de oefeningen niet: je moet de definities, eigenschappen en rekenregels echt kennen. Daarom nemen we nu <b>samen de belangrijkste theorie door</b>. Pas daarna mag je de ${RUN.lvl==='T' ? 'theorietoets' : 'toets over het bewijs'} opnieuw maken.`));
+  c.append(el('p','', `Je haalde ${Math.round(p*100)} %, en je hebt ${RUN.lvl==='T' ? 'minstens 6 op 8 (75 %)' : 'minstens 80 %'} nodig. Zonder theorie lukken de oefeningen niet: je moet de definities, eigenschappen en rekenregels echt kennen. Daarom nemen we nu <b>samen de belangrijkste theorie door</b>. Pas daarna mag je de ${RUN.lvl==='T' ? 'theorietoets' : 'toets over het bewijs'} opnieuw maken.`));
   const tops = reviewOf(m.id) || [];
   c.append(el('p','', '<b>Dit nemen we samen door:</b>'));
   c.append(el('ul','res-list', tops.map(t => `<li class="nok"><b>${t==='proof' ? 'Het bewijs: som van de hoeken in een driehoek' : SKILLS[t].name}</b><small>📖 ${t==='proof' ? 'M03 · 5 Som van de hoeken in een driehoek' : SKILLS[t].ref}</small></li>`).join('')));
