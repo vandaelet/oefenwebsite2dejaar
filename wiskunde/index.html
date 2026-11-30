@@ -273,6 +273,27 @@ svg.badge.off{ opacity:.75; }
 .story .vb, .sol .vb{ border-left:4px solid var(--orange); background:var(--or-soft); padding:.45rem .7rem; margin:.5rem 0; border-radius:.3rem; }
 .story h4{ margin:.9rem 0 .3rem; color:var(--accent-dark); }
 .story table{ border-collapse:collapse; margin:.4rem 0; } .story td, .story th{ border:1px solid var(--border); padding:.25rem .5rem; }
+/* wiskundig invoervak */
+.mf{ display:inline-flex; align-items:center; gap:0; min-width:4.5rem; min-height:2.5rem; padding:.2rem .4rem; border:2px solid var(--tq); border-radius:.5rem; background:var(--card); vertical-align:middle; cursor:text; font-weight:700; }
+.mf.xs{ min-width:4rem; } .mf.md{ min-width:7rem; } .mf.wide{ min-width:14rem; }
+.mf:focus-within{ border-color:var(--orange); box-shadow:0 0 0 3px var(--or-soft); }
+.mf.ok{ border-color:var(--ok); background:var(--ok-bg); } .mf.bad{ border-color:var(--bad); background:var(--bad-bg); }
+.mf input.mseg{ border:0; outline:0; background:transparent; font:inherit; font-weight:700; color:var(--ink); padding:.1rem 0; min-width:.6em; text-align:center; }
+.mf > input.mseg{ text-align:left; }
+.mf .mfr{ display:inline-flex; flex-direction:column; align-items:center; margin:0 .15rem; vertical-align:middle; }
+.mf .mfr .fn, .mf .mfr .fd{ display:block; }
+.mf .mfr .fn{ border-bottom:2px solid var(--ink); padding-bottom:1px; }
+.mf .mfr input{ background:var(--tq-soft); border-radius:.25rem; margin:1px 0; }
+.mf .mpow{ align-self:flex-start; font-size:.78em; margin-left:1px; }
+.mf .mpow input{ background:var(--tq-soft); border-radius:.25rem; }
+.mf.ok .mfr input, .mf.ok .mpow input, .mf.bad .mfr input, .mf.bad .mpow input{ background:transparent; }
+.mtools{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:.45rem 0 .2rem; }
+.mbtn{ display:inline-flex; align-items:center; gap:.35rem; border:2px solid var(--tq); background:var(--card); color:var(--ink); border-radius:.5rem; padding:.2rem .6rem; font:inherit; font-size:.92rem; font-weight:700; cursor:pointer; }
+.mbtn:hover{ border-color:var(--orange); background:var(--or-soft); }
+.mbtn .fr{ font-size:.7rem; line-height:1; }
+.mhint{ font-size:.85rem; color:var(--ink-soft); }
+sup .mf{ min-width:2.6rem; min-height:1.7rem; font-size:.85rem; padding:.05rem .25rem; }
+.mf > input.mseg:first-child:not(:only-child){ min-width:2px; }
 
 </style>
 </head><body>
@@ -363,7 +384,7 @@ const isInt = t => v => { const x = parseNum(v[0]); if(isNaN(x)) return {ok:fals
 const isDec = t => v => { const x = parseNum(v[0]); if(isNaN(x)) return {ok:false, info:true, msg:'Typ een getal, met een komma als het nodig is (bv. −0,08).'}; return {ok: Math.abs(x-t) < 1e-9}; };
 const isOneOf = ts => v => { const x = parseNum(v[0]); if(isNaN(x)) return {ok:false, info:true, msg:'Typ enkel een getal.'}; return {ok: ts.some(t=>Math.abs(x-t)<1e-9)}; };
 const isFrac = f => v => { const r = parseQ(v[0]);
-  if(!r) return {ok:false, info:true, msg:'Typ een breuk zoals −3/4 of een geheel getal.'};
+  if(!r) return {ok:false, info:true, msg:'Typ een breuk met de knop <b>breuk</b> (of typ /), of een geheel getal.'};
   if(r.zero) return {ok:false, info:true, msg:'Een noemer is nooit 0.'};
   if(!feq(r.f, f)) return {ok:false};
   if(r.frac && !r.simple) return {ok:false, info:true, msg:'Juist, maar vereenvoudig nog. Pas dan aan en controleer opnieuw.'};
@@ -431,9 +452,10 @@ function renderQ(box, q, onDone){
   if(q.type==='input'){
     const row = el('div','q-text', fillInputs(q.fields, q.size, q.mode)); box.append(row);
     const inputs = [...row.querySelectorAll('.inp')].sort((a,b) => a.dataset.f - b.dataset.f);
+    const mfs = typeof MF!=='undefined' ? MF.setup(row, box, q) : null;
     const act = el('div','q-act'), btn = el('button','btn','Controleer'); btn.type='button'; act.append(btn); box.append(act, fb, sol);
     inputs.forEach(inp => { inp.addEventListener('input', () => inp.classList.remove('ok','bad')); inp.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); run(); } }); });
-    setTimeout(() => { try{ inputs[0].focus({preventScroll:true}); }catch(e){} }, 50);
+    setTimeout(() => { try{ (inputs[0]._mf ? inputs[0]._mf.querySelector('input') : inputs[0]).focus({preventScroll:true}); }catch(e){} }, 50);
     function run(){
       if(finished) return;
       const vals = inputs.map(i => i.value.trim());
@@ -441,6 +463,7 @@ function renderQ(box, q, onDone){
       let r; try{ r = q.check(vals) || {ok:false}; }catch(e){ r = {ok:false}; }
       if(r.info){ fb.className='fb info'; fb.innerHTML = r.msg; return; }      /* geen poging: leerling mag aanpassen */
       inputs.forEach((inp,i) => { inp.classList.remove('ok','bad'); inp.classList.add((r.fields ? r.fields[i] : r.ok) ? 'ok' : 'bad'); inp.readOnly = true; });
+      if(mfs) MF.lock(row);
       btn.hidden = true; if(r.msg) q.badmsg = r.msg; finish(!!r.ok);
     }
     btn.addEventListener('click', run);
@@ -458,7 +481,7 @@ function renderQ(box, q, onDone){
     const inputs = [...row.querySelectorAll('.inp')].sort((a,b) => a.dataset.f - b.dataset.f);
     const act = el('div','q-act'), btn = el('button','btn','Controleer'); btn.type='button'; act.append(btn); box.append(act, fb, sol);
     inputs.forEach(inp => { inp.addEventListener('input', () => inp.classList.remove('ok','bad')); inp.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); run(); } }); });
-    setTimeout(() => { try{ inputs[0].focus({preventScroll:true}); }catch(e){} }, 50);
+    setTimeout(() => { try{ (inputs[0]._mf ? inputs[0]._mf.querySelector('input') : inputs[0]).focus({preventScroll:true}); }catch(e){} }, 50);
     function run(){
       if(finished) return;
       if(inputs.some(i => i.value.trim()==='')){ fb.className='fb info'; fb.textContent='Vul eerst alle vakjes in.'; return; }
@@ -527,6 +550,94 @@ function renderQ(box, q, onDone){
       btn.hidden = true; finish(ok); });
   }
 }
+
+/* ===================== WISKUNDIG INVOERVAK: breuken (teller boven, noemer onder) en machten ===================== */
+const MF = {
+  seg(v=''){ const i = document.createElement('input'); i.type = 'text'; i.className = 'mseg'; i.value = v; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('autocapitalize','off'); MF.fit(i); return i; },
+  fit(i){ const inBox = i.closest && i.closest('.mfr, .mpow'); if(!MF._c) MF._c = document.createElement('canvas').getContext('2d');
+    const cs = i.isConnected ? getComputedStyle(i) : null; MF._c.font = cs ? `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}` : '700 16px Calibri, Carlito, sans-serif';
+    const w = MF._c.measureText(i.value).width, fs = cs ? parseFloat(cs.fontSize) : 16; i.style.width = Math.max(inBox ? 1.4*fs : (i.value ? 0 : .7*fs), w + (inBox ? .5*fs : 3)) + 'px'; },
+  simple: s => /^[-+]?[\w.,]+$/.test(s.replace(/\s|−/g, m => m==='−' ? '-' : '')),
+  ser(mf){ let out = '';
+    [...mf.children].forEach(c => {
+      if(c.classList.contains('mseg')) out += c.value;
+      else if(c.classList.contains('mfr')){ const [t, n] = [...c.querySelectorAll('input')].map(x => x.value.trim()); if(t || n) out += (MF.simple(t) ? t : `(${t})`) + '/' + (MF.simple(n) ? n : `(${n})`); }
+      else if(c.classList.contains('mpow')){ const e = c.querySelector('input').value.trim(); if(e) out += '^' + (MF.simple(e) ? e : `(${e})`); } });
+    return out.trim(); },
+  sync(mf){ const h = mf._inp; h.value = MF.ser(mf); h.dispatchEvent(new Event('input', {bubbles:true})); mf.classList.remove('ok','bad'); },
+  merge(mf){ /* naast elkaar staande tekstvakjes samenvoegen, en zorgen dat er altijd een tekstvak voor en na elk blokje staat */
+    let k = [...mf.children];
+    for(let i=0;i<k.length;i++){ const c = k[i], nx = k[i+1];
+      if(c.classList.contains('mseg') && nx && nx.classList.contains('mseg')){ c.value += nx.value; nx.remove(); MF.fit(c); k = [...mf.children]; i--; } }
+    if(!mf.firstElementChild || !mf.firstElementChild.classList.contains('mseg')) mf.prepend(MF.seg());
+    if(!mf.lastElementChild.classList.contains('mseg')) mf.append(MF.seg());
+    [...mf.children].forEach((c,i,a) => { if(!c.classList.contains('mseg') && a[i+1] && !a[i+1].classList.contains('mseg')) c.after(MF.seg()); });
+  },
+  insert(mf, kind, seg, take=''){ /* blokje invoegen op de plaats van de cursor in tekstvak seg */
+    if(!seg || !seg.classList.contains('mseg') || seg.parentElement!==mf){ seg = mf.lastElementChild; }
+    const pos = seg.selectionStart ?? seg.value.length, before = seg.value.slice(0, pos), after = seg.value.slice(pos);
+    let tel = '', pre = before;
+    if(kind==='fr' && take==='auto'){ const m = before.match(/[\w.,]+$/); if(m){ tel = m[0]; pre = before.slice(0, -tel.length); } }
+    seg.value = pre; MF.fit(seg);
+    let node, focus;
+    if(kind==='fr'){ node = document.createElement('span'); node.className = 'mfr fr'; const a = document.createElement('span'), b = document.createElement('span'); a.className = 'fn'; b.className = 'fd';
+      const t = MF.seg(tel), n = MF.seg(); t.setAttribute('aria-label','teller'); n.setAttribute('aria-label','noemer'); a.append(t); b.append(n); node.append(a, b); focus = tel ? n : t; }
+    else { node = document.createElement('sup'); node.className = 'mpow'; const e = MF.seg(); e.setAttribute('aria-label','exponent'); node.append(e); focus = e; }
+    const rest = MF.seg(after); seg.after(node, rest); MF.merge(mf); mf.querySelectorAll('input').forEach(MF.fit); focus.focus(); MF.sync(mf);
+  },
+  build(inp, opts){
+    const mf = document.createElement('span'); mf.className = 'mf ' + [...inp.classList].filter(c => c!=='inp').join(' '); mf._inp = inp; inp._mf = mf;
+    mf.append(MF.seg()); inp.hidden = true; inp.after(mf); MF.fit(mf.firstElementChild); mf._last = mf.firstElementChild; mf._pow = opts.pow;
+    mf.addEventListener('focusin', e => { if(e.target.tagName==='INPUT') mf._last = e.target; });
+    mf.addEventListener('mousedown', e => { if(e.target===mf){ e.preventDefault(); const l = mf.lastElementChild; l.focus(); l.setSelectionRange(l.value.length, l.value.length); } });
+    mf.addEventListener('input', e => { const t = e.target; if(t.readOnly) return;
+      if(t.classList.contains('mseg') && t.parentElement===mf){
+        const p = t.selectionStart, ch = t.value[p-1];
+        if(ch==='/' || ch==='÷'){ t.value = t.value.slice(0,p-1) + t.value.slice(p); t.setSelectionRange(p-1,p-1); MF.insert(mf, 'fr', t, 'auto'); return; }
+        if(ch==='^' && mf._pow){ t.value = t.value.slice(0,p-1) + t.value.slice(p); t.setSelectionRange(p-1,p-1); MF.insert(mf, 'pow', t); return; }
+        const sm = t.value.match(/[²³⁴⁵⁶⁷⁸⁹⁰¹]/); if(sm && mf._pow){ const SUP = {'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'}; const i = t.value.indexOf(sm[0]);
+          const after = t.value.slice(i+1); t.value = t.value.slice(0,i); t.setSelectionRange(i,i); MF.insert(mf, 'pow', t); const e = mf._last; e.value = SUP[sm[0]]; MF.fit(e); const nx = e.closest('.mpow').nextElementSibling; nx.value = after + nx.value; nx.focus(); nx.setSelectionRange(after.length, after.length); MF.fit(nx); }
+      }
+      MF.fit(t); MF.sync(mf); });
+    mf.addEventListener('keydown', e => { const t = e.target; if(t.tagName!=='INPUT') return;
+      if(e.key==='Enter'){ e.preventDefault(); inp.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter', bubbles:true})); return; }
+      const box = t.closest('.mfr, .mpow'), atEnd = t.selectionStart===t.value.length && t.selectionEnd===t.value.length, atStart = t.selectionStart===0 && t.selectionEnd===0;
+      if(box && (e.key==='ArrowRight' && atEnd)){ if(box.classList.contains('mfr') && t.closest('.fn')){ e.preventDefault(); const n = box.querySelector('.fd input'); n.focus(); n.setSelectionRange(0,0); return; }
+        e.preventDefault(); const nx = box.nextElementSibling; nx.focus(); nx.setSelectionRange(0,0); return; }
+      if(box && e.key==='ArrowDown' && t.closest('.fn')){ e.preventDefault(); box.querySelector('.fd input').focus(); return; }
+      if(box && e.key==='ArrowUp' && t.closest('.fd')){ e.preventDefault(); box.querySelector('.fn input').focus(); return; }
+      if(!box && e.key==='ArrowLeft' && atStart){ const pv = t.previousElementSibling; if(pv){ e.preventDefault(); const l = [...pv.querySelectorAll('input')].pop(); l.focus(); l.setSelectionRange(l.value.length, l.value.length); } return; }
+      if(!box && e.key==='ArrowRight' && atEnd){ const nx = t.nextElementSibling; if(nx){ e.preventDefault(); const f = nx.querySelector('input'); f.focus(); f.setSelectionRange(0,0); } return; }
+      if(e.key==='Backspace' && atStart){
+        if(box){ const all = [...box.querySelectorAll('input')]; if(all.every(x => !x.value)){ e.preventDefault(); const pv = box.previousElementSibling; box.remove(); MF.merge(mf); const p = pv && pv.parentElement ? pv : mf.firstElementChild; p.focus(); p.setSelectionRange(p.value.length, p.value.length); MF.sync(mf); }
+          else if(t.closest('.fd')){ e.preventDefault(); const tt = box.querySelector('.fn input'); tt.focus(); tt.setSelectionRange(tt.value.length, tt.value.length); } return; }
+        const pv = t.previousElementSibling; if(pv){ e.preventDefault(); const l = [...pv.querySelectorAll('input')].pop(); l.focus(); l.setSelectionRange(l.value.length, l.value.length); } } });
+    return mf;
+  },
+  lock(row){ row.querySelectorAll('.mf').forEach(mf => { const h = mf._inp; mf.classList.toggle('ok', h.classList.contains('ok')); mf.classList.toggle('bad', h.classList.contains('bad')); mf.querySelectorAll('input').forEach(x => x.readOnly = true); });
+    row.parentElement && row.parentElement.querySelectorAll('.mtools').forEach(t => t.hidden = true); },
+  /* beslissen of een vraag het wiskundig invoervak krijgt */
+  wants(q){ if(q.math===false) return null; if(q.math) return q.math;
+    const txt = (q.html||'') + (q.sol||'') + (q.tip||'') + (q.fields||''), fr = /class="fr"|breuk|\d\/\d/i.test(txt), pow = /<sup>|macht|exponent|\^|[²³]/i.test(txt);
+    return fr || pow ? {fr:true, pow} : null; },
+  setup(row, box, q){ const w = MF.wants(q); if(!w) return;
+    if(row.querySelector('sup input.inp')) w.pow = false;   /* exponent heeft al een eigen vakje */
+    const mfs = [...row.querySelectorAll('input.inp')].map(inp => MF.build(inp, {pow: w.pow && !inp.closest('sup')}));
+    const tools = document.createElement('div'); tools.className = 'mtools';
+    tools.innerHTML = `<button type="button" class="mbtn" data-k="fr" title="Breuk invoegen (of typ /)"><span class="fr"><span class="fn">▢</span><span class="fd">▢</span></span> breuk</button>` +
+      (w.pow ? `<button type="button" class="mbtn" data-k="pow" title="Macht invoegen (of typ ^)"><span>x<sup>n</sup></span> macht</button>` : '') +
+      `<span class="mhint">Tip: typ <b>/</b> voor een breuk${w.pow ? ' en <b>^</b> voor een exponent' : ''}. Met de pijltjes ga je verder.</span>`;
+    tools.addEventListener('mousedown', e => e.preventDefault());
+    tools.addEventListener('click', e => { const b = e.target.closest('.mbtn'); if(!b) return;
+      const act = document.activeElement, mf = (act && act.closest && act.closest('.mf')) || mfs.find(m => m.contains(m._last)) || mfs[0];
+      let seg = act && act.closest && act.closest('.mf')===mf ? act : mf._last;
+      if(seg && seg.closest('.mfr, .mpow')){ seg = seg.closest('.mfr, .mpow').nextElementSibling; seg.setSelectionRange(0,0); }
+      if(b.dataset.k==='pow' && !mf._pow) return;
+      MF.insert(mf, b.dataset.k, seg, b.dataset.k==='fr' ? 'auto' : ''); });
+    row.after(tools);
+    return mfs;
+  }
+};
 
 /* ===================== ICONEN ===================== */
 const ICONS = {
@@ -712,7 +823,7 @@ SKILLS.d_fadd1 = {name:'Breuken optellen en aftrekken', ref:'Diagnostische modul
   gen(){
     const d1 = ri(2,8), d2 = Math.random()<.4 ? d1 : d1*ri(2,3); const a = fracD(d1), b = fracD(d2), op = pick(['+','−']);
     const {r, sol} = addSteps(a, b, op);
-    return {type:'input', html:`Bereken en vereenvoudig: <span class="stmt">${fh(a)} ${op} ${fp(b)}</span>`, fields:'= [[0:md]]', check:isFrac(r), sol: sol + '<br><small>Een breuk typ je zo: −3/4</small>'};
+    return {type:'input', html:`Bereken en vereenvoudig: <span class="stmt">${fh(a)} ${op} ${fp(b)}</span>`, fields:'= [[0:md]]', check:isFrac(r), sol: sol + '<br><small>Een breuk maak je met de knop breuk (of typ /).</small>'};
   }};
 SKILLS.d_fadd2 = {name:'Rationale getallen optellen en aftrekken', ref:'Diagnostische module · 5 Optellen en aftrekken van rationale getallen (D18)', tip:'Zoek het kgv van de noemers als gemeenschappelijke noemer. Een geheel getal schrijf je als breuk: 2 = 2/1.',
   gen(){
@@ -1227,9 +1338,9 @@ function parsePoly(s){
   const keys = terms.map(([f,l]) => PK(l));
   return {p:Pnew(terms), dup: new Set(keys).size !== keys.length || (terms.length>1 && terms.some(([f]) => f.n===0))};
 }
-const HINT_P = '<small class="muted">Typ een macht met ^ of ²: x^2 of x². Bv. 3x^2 − 5x + 2</small>';
+const HINT_P = '<small class="muted">Een exponent zet je met de knop macht (of typ ^). Bv. 3x<sup>2</sup> − 5x + 2</small>';
 const isPoly = target => v => { const r = parsePoly(v[0]);
-  if(!r) return {ok:false, info:true, msg:'Dat kan ik niet lezen. Typ bv. 3x^2 − 5x + 2 (een macht typ je met ^).'};
+  if(!r) return {ok:false, info:true, msg:'Dat kan ik niet lezen. Typ bv. 3x² − 5x + 2. Een exponent zet je met de knop <b>macht</b> (of typ ^).'};
   if(!peq(r.p, target)) return {ok:false};
   if(r.dup) return {ok:false, info:true, msg:'Juist, maar herleid nog: tel de gelijksoortige eentermen samen.'};
   return {ok:true}; };
