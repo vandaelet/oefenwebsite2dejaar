@@ -247,6 +247,23 @@ sub .vec{ padding-top:.5em; }
 .story p, .story li{ font-size:1.02rem; line-height:1.6; }
 .story-box{ margin-top:.8rem; padding:.8rem 1rem; border:2px dashed var(--tq); border-radius:1rem; background:var(--accent-soft); }
 .story-box h4{ margin:.1rem 0 .4rem; color:var(--accent-dark); }
+/* ---------- badges, begeleiding (site wiskunde 2de jaar) ---------- */
+.badges{ display:flex; flex-wrap:wrap; gap:1rem 1.4rem; align-items:flex-end; }
+.bdg{ display:flex; flex-direction:column; align-items:center; gap:.25rem; font-size:.82rem; font-weight:800; color:var(--ink-soft); }
+.bdg.on{ color:var(--ink); }
+svg.badge.off{ opacity:.75; }
+.bdg.pop svg{ animation:pop .7s ease-out; }
+@keyframes pop{ 0%{ transform:scale(.3) rotate(-20deg); } 70%{ transform:scale(1.15) rotate(5deg); } 100%{ transform:scale(1); } }
+.mini-badges{ display:flex; gap:.25rem; margin-top:.3rem; }
+.new-badge{ border-color:var(--orange); background:var(--or-soft); }
+.stop-card{ border-color:var(--orange); }
+.stop-card h3{ color:var(--ink); }
+.guide{ margin-top:1rem; padding:.8rem 1rem; border:2px solid var(--orange); border-radius:1rem; background:var(--card); }
+.guide-head{ margin-bottom:.4rem; }
+.guide-steps{ margin:.3rem 0 .6rem; padding-left:1.4rem; }
+.guide-steps li{ margin:.35rem 0; padding:.35rem .6rem; background:var(--accent-soft); border-radius:.5rem; }
+.done-tip{ border-color:var(--ok); }
+.stop-card .card-head h3::before, .new-badge .card-head h3::before{ display:none; }
 
 </style>
 </head><body>
@@ -287,6 +304,7 @@ sub .vec{ padding-top:.5em; }
 const FORM_LINK = 'https://docs.google.com/forms/d/e/1FAIpQLSdIitCbXDCedKDxE3YK6G8FSoc82MTxGNfITauGfeao27OlTg/viewform?usp=pp_url&entry.1020734904=NAAM&entry.468722141=VAK&entry.1892578650=MODULE&entry.1966352854=LEVEL&entry.2125966313=SCORE&entry.1958588815=TIJD&entry.1649950750=HERHALEN&entry.263799144=RESULTAAT';
 
 /* ===================== HULPMIDDELEN ===================== */
+const SITE_ID = 'all';            /* 'all' = alle vakken, 'w2' = enkel wiskunde 2de jaar */
 const PREFIX = 'cl_oef_v1_';
 function load(k, d){ try{ const r = localStorage.getItem(PREFIX+k); if(r) return JSON.parse(r); }catch(e){} return d; }
 function store(k, v){ try{ localStorage.setItem(PREFIX+k, JSON.stringify(v)); }catch(e){} }
@@ -352,7 +370,7 @@ let S = load('state', null) || {name:'', vak:'', prog:{}};
 S.prog = S.prog || {};
 const saveS = () => store('state', S);
 function lp(mod, lvl){ const m = S.prog[mod] || (S.prog[mod] = {}); return m[lvl] || (m[lvl] = {best:0, passed:false, tries:0, sec:0}); }
-const levelOpen = (mod, lvl) => lvl===1 ? (!(typeof THEORY!=='undefined' && THEORY[mod] && THEORY[mod].length) || lp(mod,'T').passed) : lp(mod, lvl-1).passed;
+function levelOpen(mod, lvl){ return lvl===1 ? (!(typeof THEORY!=='undefined' && THEORY[mod] && THEORY[mod].length) || lp(mod,'T').passed) : lp(mod, lvl-1).passed; }
 const PASS = 0.8;
 
 /* ---- actieve oefentijd: telt enkel als de pagina zichtbaar is en er de laatste 90 s iets gebeurde ---- */
@@ -397,8 +415,8 @@ function renderQ(box, q, onDone){
   function finish(ok){
     if(finished) return; finished = true;
     fb.className = 'fb ' + (ok?'ok':'bad');
-    fb.innerHTML = ok ? '✅ Juist!' + (q.okmsg ? ' ' + q.okmsg : '') : '❌ Nog niet juist.' + (q.badmsg ? ' ' + q.badmsg : '') + (q.sol ? ' Bekijk de uitleg hieronder.' : '');
-    if(!ok && q.sol) sol.hidden = false;
+    fb.innerHTML = ok ? '✅ Juist!' + (q.okmsg ? ' ' + q.okmsg : '') : '❌ Nog niet juist.' + (q.badmsg ? ' ' + q.badmsg : '') + (q.guided ? ' We verbeteren het samen, stap voor stap.' : q.sol ? ' Bekijk de uitleg hieronder.' : '');
+    if(!ok && q.sol && !q.guided) sol.hidden = false;
     onDone(ok);
   }
   if(q.type==='input'){
@@ -422,7 +440,7 @@ function renderQ(box, q, onDone){
     const btns = q.opts.map(([val,lab]) => { const b = el('button','opt',lab); b.type='button'; b.dataset.val = val; wrap.append(b); return b; });
     btns.forEach(b => b.addEventListener('click', () => {
       if(finished) return; const ok = b.dataset.val === String(q.ans);
-      b.classList.add(ok?'good':'wrong'); if(!ok) btns.forEach(x => { if(x.dataset.val===String(q.ans)) x.classList.add('good'); });
+      b.classList.add(ok?'good':'wrong'); if(!ok && !q.guided) btns.forEach(x => { if(x.dataset.val===String(q.ans)) x.classList.add('good'); });
       btns.forEach(x => x.disabled = true); finish(ok); }));
   } else if(q.type==='cloze'){
     /* woorden invullen: q.text met [[0]], [[1]] …; q.ans = [[aanvaarde antwoorden], …]; q.bank = woordenlijst */
@@ -1868,7 +1886,7 @@ const ALLMODS = () => [...MODULES, ...GES_MODULES];
 const modById = id => ALLMODS().find(m => m.id===id);
 const subjMods = () => S.vak==='ges' ? GES_MODULES : MODULES;
 const isGes = m => m && m.subject==='ges';
-const vakName = m => isGes(m) ? 'Geschiedenis' : 'Wiskunde';
+const vakName = m => isGes(m) ? 'Geschiedenis' : (SITE_ID==='w2' ? 'Wiskunde 2de jaar' : 'Wiskunde');
 const modLabel = m => m.code==='D' ? 'diagnostische module' : isGes(m) ? (m.code==='H' ? 'herhaling' : 'les ' + m.code) : 'module ' + m.code;
 const modFull = m => m.code==='D' ? 'Diagnostische module' : isGes(m) ? (m.code==='H' ? 'Herhaling alle lessen' : 'Les ' + m.code + ' ' + m.short) : 'M0' + m.code + ' ' + m.short;
 let VIEW = {name:'home'};
@@ -1908,6 +1926,7 @@ function head(ic, title, num){ return el('div','sec-head', `<span class="sec-ic"
 function render(){
   renderNav(); const a = app(); a.innerHTML = '';
   const v = VIEW.name;
+  if(typeof w2Render==='function' && w2Render(a, v)) return;
   if(v==='home' || !S.name) return viewHome(a);
   if(v==='subject') return viewSubject(a);
   if(v==='module') return viewModule(a, modById(VIEW.mod));
@@ -2047,6 +2066,8 @@ function viewRun(a){
   let q; try{ q = sk.gen(); }catch(e){ console.error(e); q = {type:'choice', html:'Er liep iets mis bij deze vraag. Klik op “Volgende”.', opts:[['x','Volgende']], ans:'x'}; }
   const res = {skill: RUN.items[RUN.i], ok:false, fixed:null};
   const nextBar = el('div','pt-actions');
+  const guided = typeof w2Guide==='function' && SITE_ID==='w2' && (RUN.lvl===1 || RUN.lvl===2) && (q.type==='input' || q.type==='choice');
+  if(guided) q.guided = true;
   renderQ(box, q, ok => {
     res.ok = ok; RUN.res.push(res); RUN.answered = true;
     const next = el('button','btn big', RUN.i+1 < n ? 'Volgende vraag →' : 'Bekijk mijn resultaat'); next.type='button';
@@ -2056,6 +2077,7 @@ function viewRun(a){
       sb.addEventListener('click', () => { sb.remove(); const bx = el('div','story-box story', `<h4>Uit het verhaal: ${S2.t}</h4>${S2.h}`); nextBar.before(bx); bx.scrollIntoView({behavior:'smooth', block:'nearest'}); });
       nextBar.append(sb);
     }
+    if(!ok && guided) w2Guide(q, sk, nextBar, res);
     if(!ok){
       const tryB = el('button','btn big','Probeer een gelijkaardige vraag'); tryB.type='button';
       tryB.addEventListener('click', () => { tryB.remove(); const pr = el('div','practice'); pr.append(el('span','skill-tag','Oefenvraag · telt niet mee voor je score'));
@@ -2077,11 +2099,13 @@ function finishLevel(){
   sendRow({NAAM:S.name, VAK:vakName(m), MODULE:modFull(m), LEVEL:`${typeof RUN.lvl==='number' ? 'Level '+RUN.lvl+' '+(isGes(m) ? GESLVL[RUN.lvl] : LVLNAME[RUN.lvl]) : LVLTITLE(RUN.lvl)}${RUN.retry?' (herkansing)':''}`,
     SCORE:`${score}/${n} (${Math.round(p*100)}%)`, TIJD:(Math.round(RUN.sec/6)/10).toString().replace('.',','), HERHALEN: wrong.map(s => SKILLS[s].name).join('; ') || '-',
     RESULTAAT: p >= PASS ? 'begrepen' : p >= .6 ? 'bijna' : 'nog niet'});
+  if(typeof w2After==='function') w2After(m, p, RUN);
   VIEW = {name:'result', mod:RUN.mod}; render(); window.scrollTo({top:0, behavior:'smooth'});
 }
 function viewResult(a){
   const m = modById(RUN.mod), n = RUN.items.length, score = RUN.res.filter(r => r.ok).length, p = score/n, passed = p >= PASS;
   const num = typeof RUN.lvl==='number';
+  if(typeof w2Result==='function' && w2Result(a, m, p)) return;
   setHeader(vakName(m) + ' · ' + modLabel(m), LVLTITLE(RUN.lvl), 'resultaat');
   a.append(head('chart', num ? `Resultaat level ${RUN.lvl} · ${isGes(m) ? GESLVL[RUN.lvl] : LVLNAME[RUN.lvl]}` : `Resultaat ${LVLTITLE(RUN.lvl).toLowerCase()} · ${m.short}`));
   const lvlTxt = passed ? (p===1 ? 'alles juist!' : 'begrepen') : p >= .6 ? 'bijna' : 'nog niet';
@@ -2110,6 +2134,7 @@ function viewResult(a){
   if(passed && RUN.lvl==='T' && hasLevels(m)){ const md = RUN.mod; btn('Naar level 1 →', () => startLevel(md, 1)); }
   const md = RUN.mod; btn('Terug naar de module', () => go({name:'module', mod:md}));
   c.append(act); a.append(c);
+  if(typeof w2ResultExtra==='function') w2ResultExtra(a, m, passed, act);
 }
 
 /* ---- voortgang (voor leerling en ouder, op dit toestel) ---- */
@@ -2129,6 +2154,7 @@ function viewProgress(a){
   reset.addEventListener('click', () => ask('Wil je echt alle voortgang en je naam op dit toestel wissen?', 'Ja, wis alles', () => { S = {name:'', vak:'', prog:{}}; saveS(); go({name:'home'}); }));
   c.append(reset); a.append(c);
 }
+
 
 /* ---- start ---- */
 window.addEventListener('beforeunload', e => { if(RUN && !RUN.done && RUN.answered){ e.preventDefault(); e.returnValue = ''; } });
