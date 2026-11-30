@@ -294,6 +294,15 @@ svg.badge.off{ opacity:.75; }
 .mhint{ font-size:.85rem; color:var(--ink-soft); }
 sup .mf{ min-width:2.6rem; min-height:1.7rem; font-size:.85rem; padding:.05rem .25rem; }
 .mf > input.mseg:first-child:not(:only-child){ min-width:2px; }
+/* tekenopdrachten op papier */
+.paper{ border:2px dashed var(--orange); border-radius:.8rem; padding:.8rem 1rem; background:var(--or-soft); }
+.paper-tag{ margin:0 0 .3rem; font-size:.78rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--ink); }
+.paper .steps{ margin:.4rem 0 .6rem 1.2rem; padding:0; } .paper .steps li{ margin:.3rem 0; }
+.paper-ask{ margin:.6rem 0 0; font-weight:700; }
+.afspr{ background:var(--card); border:2px solid var(--tq); border-radius:.6rem; padding:.35rem .7rem; margin:.4rem 0; font-size:.95rem; }
+.afspr summary{ cursor:pointer; font-weight:700; } .afspr ul{ margin:.4rem 0 .2rem 1.1rem; padding:0; } .afspr li{ margin:.2rem 0; }
+.navhome{ display:flex; gap:.6rem; align-items:center; padding:.45rem .6rem; color:var(--accent-dark); font-weight:700; text-decoration:none; border-radius:.5rem; }
+.navhome:hover{ background:var(--or-soft); }
 
 </style>
 </head><body>
@@ -2210,6 +2219,7 @@ function flushQueue(){
 const _renderBase = render;
 render = function(){ _renderBase.apply(this, arguments); if(!BRIDGE.on) return; const u = BRIDGE.user;
   document.querySelectorAll('.name-row').forEach(r => { const c = r.closest('.card'); if(c && !c.dataset.sso){ c.dataset.sso = 1; c.innerHTML = `<div class="card-head"><h3>Aangemeld</h3></div><p>Je bent aangemeld als <b>${esc(u.name)}</b> <span class="muted">(${esc(u.email)})</span>. Je resultaten gaan rechtstreeks naar je leerkracht.</p>`; } });
+  const nav = document.getElementById('nav'); if(u.home && SITE_ID!=='all' && nav && !document.getElementById('homeLink')){ const li = document.createElement('li'); li.innerHTML = `<a id="homeLink" class="navhome" target="_top" href="${esc(u.home)}">↩ <span class="t">Ander jaar kiezen</span></a>`; nav.append(li); }
   document.querySelectorAll('.linkbtn').forEach(b => { if(/wijzig je naam/i.test(b.textContent)){ const s = el('p','muted', `Aangemeld als ${esc(u.name)} (${esc(u.email)})`); b.replaceWith(s); } });
 };
 
