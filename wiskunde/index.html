@@ -470,7 +470,7 @@ function renderQ(box, q, onDone){
   let finished = false;
   function finish(ok, good, total){
     if(finished) return; finished = true;
-    box.querySelectorAll('.steps input').forEach(x => x.readOnly = true); box.querySelectorAll('.steps .addstep, .steps .mhint').forEach(x => x.remove()); box.querySelectorAll('.steps').forEach(s => { if(![...s.querySelectorAll('input')].some(x => x.value.trim())) s.remove(); });
+    box.querySelectorAll('.steps input').forEach(x => x.readOnly = true); box.querySelectorAll('.steps .addstep, .steps .mhint, .steps .steptools').forEach(x => x.remove()); box.querySelectorAll('.steps').forEach(s => { if(![...s.querySelectorAll('input')].some(x => x.value.trim())) s.remove(); });
     const frac = ok ? 1 : (total ? good / total : 0), part = !ok && frac > 0;
     fb.className = 'fb ' + (ok ? 'ok' : part ? 'part' : 'bad');
     fb.innerHTML = ok ? '✅ Juist!' + (q.okmsg ? ' ' + q.okmsg : '') : part ? `🟡 Gedeeltelijk juist: ${good} van ${total} ${q.type==='selfcheck' ? 'punten in orde' : 'juist'}.` + (q.badmsg ? ' ' + q.badmsg : '') + (q.guided ? ' Kies hieronder hoe je wil verbeteren.' : q.sol ? ' Bekijk de oplossing.' : '') : '❌ Nog niet juist.' + (q.badmsg ? ' ' + q.badmsg : '') + (q.guided ? ' Kies hieronder hoe je wil verbeteren.' : q.sol ? ' Bekijk de uitleg hieronder.' : '');
@@ -706,12 +706,20 @@ const STEPS = {
   make(q){
     const w = MF.wants(q) || {}, box = document.createElement('div'); box.className = 'steps';
     box.innerHTML = '<div class="steps-h">✏️ <b>Tussenstappen</b> <span class="muted">Schrijf je berekening stap voor stap. Je tussenstappen worden niet verbeterd: enkel je <b>eindantwoord</b> hieronder telt.</span></div>';
+    const tools = document.createElement('div'); tools.className = 'mtools steptools';
+    tools.innerHTML = `<button type="button" class="mbtn" data-k="fr" title="Breuk invoegen (of typ /)"><span class="fr"><span class="fn">▢</span><span class="fd">▢</span></span> breuk</button><button type="button" class="mbtn" data-k="pow" title="Macht invoegen (of typ ^)"><span>x<sup>n</sup></span> macht</button><span class="mhint">Klik eerst in een regel, kies dan <b>breuk</b> of <b>macht</b>. Of typ <b>/</b> en <b>^</b>.</span>`;
+    tools.addEventListener('mousedown', e => e.preventDefault());
+    tools.addEventListener('click', e => { const b = e.target.closest('.mbtn'); if(!b) return; const act = document.activeElement;
+      const mf = (act && act.closest && act.closest('.stepmf')) || box._last; if(!mf) return;
+      let seg = act && act.closest && act.closest('.stepmf')===mf ? act : mf._last || mf.lastElementChild;
+      if(seg && seg.closest('.mfr, .mpow')){ seg = seg.closest('.mfr, .mpow').nextElementSibling; seg.setSelectionRange(0,0); }
+      MF.insert(mf, b.dataset.k, seg, b.dataset.k==='fr' ? 'auto' : ''); });
+    box.append(tools);
     const list = document.createElement('div'); list.className = 'steps-l'; box.append(list);
     const add = (focus) => { const line = document.createElement('div'); line.className = 'step'; line.innerHTML = `<span class="step-eq">${list.children.length ? '=' : ''}</span>`;
       const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'stepinp'; inp.autocomplete = 'off'; inp.spellcheck = false; line.append(inp); list.append(line);
       inp.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); add(true); } });
-      if(w.fr || w.pow){ const mf = MF.build(inp, {pow: !!w.pow}); mf.classList.add('stepmf'); if(focus) setTimeout(() => mf.firstElementChild.focus(), 0); }
-      else if(focus) setTimeout(() => inp.focus(), 0); };
+      const mf = MF.build(inp, {pow: true}); mf.classList.add('stepmf'); box._last = mf; mf.addEventListener('focusin', () => box._last = mf); if(focus) setTimeout(() => mf.firstElementChild.focus(), 0); };
     add(false); add(false);
     const more = document.createElement('button'); more.type = 'button'; more.className = 'linkbtn addstep'; more.textContent = '+ stap toevoegen'; more.onclick = () => add(true); box.append(more);
     const hint = document.createElement('div'); hint.className = 'mhint'; hint.innerHTML = 'Druk op <b>Enter</b> voor een nieuwe regel.'; box.append(hint);
@@ -719,7 +727,7 @@ const STEPS = {
 };
 const stepsCss = document.createElement('style'); stepsCss.textContent = `.steps{border:2px dashed var(--tq);border-radius:10px;padding:8px 12px;margin:10px 0;background:var(--accent-soft)} .steps-h{margin-bottom:6px} .steps-h .muted{font-size:.9em}
 .step{display:flex;align-items:center;gap:6px;margin:4px 0} .step-eq{width:1.2em;text-align:right;font-weight:700} .stepinp{flex:1;max-width:520px;font:inherit;padding:4px 8px;border:2px solid var(--border);border-radius:8px;background:var(--card);color:var(--ink)}
-.step .mf.stepmf{min-width:260px;max-width:520px;border-color:var(--border)} .steps .addstep{margin-top:2px} .steps-end{margin:4px 0 2px}`;
+.step .mf.stepmf{min-width:260px;max-width:520px;border-color:var(--border)} .steps .addstep{margin-top:2px} .steps-end{margin:4px 0 2px} .steptools{margin:2px 0 6px}`;
 document.head.append(stepsCss);
 
 /* ===================== GEEN EXAMENVRAGEN: een gegenereerde vraag die overeenkomt met een (versleutelde) lijst wordt vervangen ===================== */
