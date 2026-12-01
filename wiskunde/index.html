@@ -2187,6 +2187,7 @@ function viewRun(a){
   if(guided) q.guided = true;
   renderQ(box, q, (ok, frac) => {
     res.ok = ok; res.frac = frac == null ? (ok ? 1 : 0) : frac; RUN.res.push(res); RUN.answered = true;
+    if(typeof histSnap==='function') setTimeout(() => histSnap(res, box, q), 0);
     const next = el('button','btn big', RUN.i+1 < n ? 'Volgende vraag →' : 'Bekijk mijn resultaat'); next.type='button';
     next.addEventListener('click', () => { RUN.i++; if(RUN.i >= n) finishLevel(); else { RUN.answered = false; VIEW = {name:'run', mod:RUN.mod}; render(); window.scrollTo({top:0, behavior:'smooth'}); } });
     if(!ok && sk.story && STORY[sk.story.les] && STORY[sk.story.les][sk.story.sec]){
@@ -2565,6 +2566,139 @@ setTimeout(function upgradeTheory(){
     if(changed){ saveS(); render(); }
   }catch(e){}
 }, 0);
+
+/* ===================== MIJN TOETSEN: terugkijken en leren uit je fouten ===================== */
+/* Elke gemaakte toets wordt op dit toestel bewaard: per vraag wat de leerling invulde (met juist/fout-kleuren) en de juiste oplossing. */
+const HIST_MAX = 40, HIST_BYTES = 1500000;
+let HIST = load('hist', null) || {runs:[], fixed:{}};
+const histSave = () => { let s = JSON.stringify(HIST);
+  while(s.length > HIST_BYTES && HIST.runs.length > 5){ HIST.runs.shift(); s = JSON.stringify(HIST); }   /* oudste eerst weg als het te groot wordt */
+  try{ localStorage.setItem(PREFIX + 'hist', s); }catch(e){ HIST.runs.splice(0, Math.ceil(HIST.runs.length/3)); try{ localStorage.setItem(PREFIX + 'hist', JSON.stringify(HIST)); }catch(e2){} } };
+/* momentopname van een beantwoorde vraag: de ingevulde antwoorden blijven zichtbaar, knoppen verdwijnen */
+function histSnap(res, box, q){
+  try{
+    const c = box.cloneNode(true), src = box.querySelectorAll('input, select, textarea'), dst = c.querySelectorAll('input, select, textarea');
+    src.forEach((e, i) => { const d = dst[i]; if(!d) return;
+      if(e.type==='checkbox' || e.type==='radio'){ if(e.checked) d.setAttribute('checked', ''); }
+      else if(e.tagName==='SELECT'){ [...d.options].forEach((o, j) => { if(j===e.selectedIndex) o.setAttribute('selected', ''); }); }
+      else if(e.tagName==='TEXTAREA') d.textContent = e.value; else d.setAttribute('value', e.value);
+      d.setAttribute('disabled', ''); });
+    c.querySelectorAll('.q-act, .sol, .symbar, .mtools, .mhint, button.btn, .guide').forEach(x => x.remove());
+    c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    c.querySelectorAll('.fb').forEach(f => { f.innerHTML = f.innerHTML.replace(/\s*Kies hieronder[^.]*\./, '').replace(/\s*Bekijk de oplossing\./, ''); });
+    res.snap = c.innerHTML.replace(/\s{2,}/g, ' ');
+    const key = q.type==='choice' ? 'Juiste keuze: <b>' + ((q.opts.find(o => o[0]===String(q.ans)) || [,''])[1]) + '</b>'
+      : q.type==='cloze' ? 'Juiste woorden: <b>' + q.ans.map(a => a[0]).join(' · ') + '</b>'
+      : q.type==='match' ? q.pairs.map(p => `${p[0]} → <b>${p[1]}</b>`).join('<br>')
+      : q.type==='multi' ? 'Juist zijn: <b>' + q.opts.filter(o => q.answers.includes(o[0])).map(o => o[1]).join(' · ') + '</b>' : '';
+    res.sol = [key, q.sol].filter(Boolean).join('<br>');
+    if(q.example) res.sol += `<div class="figwrap">${q.example}</div>`;
+  }catch(e){}
+}
+function histRecord(){
+  if(!RUN || !RUN.res || !RUN.res.length) return;
+  const m = modById(RUN.mod), n = RUN.items.length;
+  HIST.runs.push({t: Date.now(), mod: RUN.mod, lvl: RUN.lvl, retry: RUN.retry, n, score: scoreOf(RUN),
+    qs: RUN.res.map(r => { const sc = SC(r), o = {s: r.skill, f: Math.round(sc*100)/100}; if(r.fixed) o.x = 1;
+      if(sc < 1){ o.h = r.snap || ''; o.o = r.sol || ''; } return o; })});      /* van juiste vragen bewaren we enkel dat ze juist waren */
+  RUN.res.forEach(r => { if(SC(r) === 1) delete HIST.fixed[r.skill]; });
+  while(HIST.runs.length > HIST_MAX) HIST.runs.shift();
+  histSave();
+}
+const histLvl = l => typeof l==='number' ? (l===3 ? 'Verdieping' : 'Basis deel ' + l) : l==='T' ? 'Theorie' : l==='B' ? 'Bewijs' : String(l);
+const histDate = t => new Date(t).toLocaleString('nl-BE', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+const histWrong = r => r.qs.filter(q => q.f < 1);
+/* open fouten: vaardigheden waarvan de laatste poging niet volledig juist was en die nog niet opgelost zijn */
+function histOpen(){
+  const last = {}; HIST.runs.forEach((r, ri) => r.qs.forEach((q, qi) => { last[q.s] = {f: q.f, ri, qi, mod: r.mod, t: r.t}; }));
+  return Object.entries(last).filter(([s, v]) => v.f < 1 && !HIST.fixed[s] && SKILLS[s]).map(([s, v]) => ({s, ...v}));
+}
+function histQCard(q, i){
+  const sk = SKILLS[q.s] || {name: q.s, tip: '', ref: ''}, st = q.f === 1 ? 'ok' : q.f > 0 ? 'part' : 'bad';
+  const lab = st==='ok' ? '✅ Juist' : st==='part' ? `🟡 Gedeeltelijk juist (${Math.round(q.f*100)} %)` : '❌ Fout';
+  const d = el('details', 'hq hq-' + st, `<summary><span class="hq-n">Vraag ${i+1}</span> <b>${sk.name}</b> <span class="hq-l">${lab}</span>${q.x ? ' <small class="muted">· de oefenvraag lukte daarna wel</small>' : ''}</summary>`);
+  if(st !== 'ok'){
+    d.open = true;
+    const body = el('div', 'hq-body');
+    body.append(el('div', 'hq-lab', 'Jouw antwoord'));
+    body.append(el('div', 'hq-snap', q.h || '<p class="muted">(niet bewaard)</p>'));
+    if(q.o) body.append(el('div', 'hq-sol', `<div class="hq-lab">Zo moest het</div>${q.o}`));
+    body.append(el('div', 'hq-tip', `<b>💡 Onthoud:</b> ${sk.tip || ''}${sk.ref ? `<br><small>📖 Kijk in je werkboek: ${sk.ref}</small>` : ''}`));
+    if(SKILLS[q.s]) body.append(histPracticeBtn(q.s));
+    d.append(body);
+  }
+  return d;
+}
+function histPracticeBtn(skill, onOk){
+  const wrap = el('div', 'hq-prac'), b = el('button', 'btn', '🔁 Probeer een gelijkaardige vraag'); b.type = 'button'; wrap.append(b);
+  b.onclick = () => { b.remove(); const box = el('div', 'practice'); box.append(el('span', 'skill-tag', 'Oefenvraag · telt niet mee voor je score')); const qb = el('div'); box.append(qb); wrap.append(box);
+    let q; try{ q = genSafe(SKILLS[skill]); }catch(e){ return; }
+    renderQ(qb, q, ok => { if(ok){ HIST.fixed[skill] = Date.now(); histSave(); box.append(el('p', 'fb ok', '🎉 Deze fout heb je weggewerkt! Ze verdwijnt uit je lijst met fouten.')); if(onOk) onOk(); }
+      const again = el('button', 'btn ghost', 'Nog een vraag van dit soort'); again.type = 'button'; again.onclick = () => { wrap.replaceWith(histPracticeBtn(skill, onOk)); }; box.append(again); }); };
+  return wrap;
+}
+function viewHistory(a){
+  setHeader('Wiskunde · ' + (typeof YEAR!=='undefined' ? YEAR.lab : ''), 'Mijn toetsen', S.name || '');
+  if(VIEW.run != null && HIST.runs[VIEW.run]) return viewHistRun(a, HIST.runs[VIEW.run], VIEW.run);
+  a.append(head('book', 'Mijn toetsen en mijn fouten'));
+  a.append(el('p', 'lead', 'Hier zie je alle toetsen die je op dit toestel maakte. Klik op een toets om elke vraag terug te zien: wat jij invulde, wat fout liep en hoe het moest.'));
+  /* leren uit je fouten */
+  const open = histOpen(), fc = el('div', 'card hcard');
+  fc.append(el('div', 'card-head', `<h3>🎯 Leer uit je fouten ${open.length ? `<span class="hbadge">${open.length}</span>` : ''}</h3>`));
+  if(!open.length) fc.append(el('p', '', HIST.runs.length ? 'Je hebt geen open fouten meer. Knap gedaan!' : 'Je hebt nog geen toetsen gemaakt.'));
+  else {
+    fc.append(el('p', '', 'Deze vragen liepen de laatste keer niet (helemaal) goed. Bekijk wat je fout deed en los een gelijkaardige vraag juist op: dan verdwijnt de fout uit deze lijst.'));
+    const byMod = {}; open.forEach(o => (byMod[o.mod] = byMod[o.mod] || []).push(o));
+    Object.entries(byMod).forEach(([mid, list]) => { const m = modById(mid); fc.append(el('h4', 'hmod', m ? (m.code && m.code!=='D' ? 'Module ' + m.code + ' · ' : '') + m.short : mid));
+      list.forEach(o => { const q = HIST.runs[o.ri].qs[o.qi]; const card = histQCard(q, o.qi); card.open = false; card.querySelector('.hq-n').textContent = new Date(o.t).toLocaleDateString('nl-BE', {day:'numeric', month:'short'}) + ' ·';
+        const btn = card.querySelector('.hq-prac'); if(btn) btn.replaceWith(histPracticeBtn(o.s, () => card.classList.add('hq-done'))); fc.append(card); }); });
+  }
+  a.append(fc);
+  /* alle toetsen */
+  const lc = el('div', 'card hcard'); lc.append(el('div', 'card-head', '<h3>📋 Alle toetsen</h3>'));
+  if(!HIST.runs.length) lc.append(el('p', 'muted', 'Nog niets. Maak een theorietoets of een oefenlevel en kom dan terug.'));
+  const tb = el('div', 'hlist');
+  HIST.runs.map((r, i) => [r, i]).reverse().forEach(([r, i]) => { const m = modById(r.mod), w = histWrong(r).length, p = r.score / r.n;
+    const b = el('button', 'hrow', `<span class="hd">${histDate(r.t)}</span><span class="hm">${m ? (m.code && m.code!=='D' ? 'Module ' + m.code + ' · ' : '') + m.short : r.mod}</span><span class="hl">${histLvl(r.lvl)}${r.retry ? ' · herkansing' : ''}</span><span class="hs ${p >= passOf(r.lvl) - 1e-9 ? 'ok' : 'bad'}">${fmtSc(r.score)}/${r.n}</span><span class="hw">${w ? w + (w===1 ? ' fout' : ' fouten') : 'alles juist'}</span>`);
+    b.type = 'button'; b.onclick = () => go({name: 'history', run: i}); tb.append(b); });
+  lc.append(tb);
+  lc.append(el('p', 'muted', 'Je toetsen worden bewaard op dit toestel (laatste 40). Werk je op een ander toestel, dan zie je daar enkel de toetsen van dat toestel.'));
+  a.append(lc);
+}
+function viewHistRun(a, r, i){
+  const m = modById(r.mod), w = histWrong(r);
+  a.append(head('book', `${histLvl(r.lvl)}${r.retry ? ' (herkansing)' : ''} · ${m ? m.short : r.mod}`));
+  a.append(el('div', 'score', `<span class="big">${fmtSc(r.score)} / ${r.n}</span><span>${histDate(r.t)}</span><span class="lvl">${w.length ? w.length + (w.length===1 ? ' vraag' : ' vragen') + ' om uit te leren' : 'alles juist!'}</span>`));
+  const c = el('div', 'card');
+  if(w.length) c.append(el('p', '', 'Bekijk elke foute vraag rustig: vergelijk <b>jouw antwoord</b> met <b>hoe het moest</b>, lees de tip en probeer daarna een gelijkaardige vraag.'));
+  r.qs.forEach((q, k) => c.append(histQCard(q, k)));
+  const act = el('div', 'pt-actions');
+  const bk = el('button', 'btn big', '← Alle toetsen'); bk.type = 'button'; bk.onclick = () => go({name: 'history'}); act.append(bk);
+  if(m){ const md = r.mod, lv = r.lvl, bad = [...new Set(w.map(q => q.s))]; const rb = el('button', 'btn big', w.length ? 'Opnieuw, met focus op deze fouten' : 'Deze toets opnieuw maken'); rb.type = 'button'; rb.onclick = () => startLevel(md, lv, bad); act.append(rb); }
+  c.append(act); a.append(c);
+}
+/* ---- inhaken op de bestaande site ---- */
+const _histFinish = finishLevel; finishLevel = function(){ try{ histRecord(); }catch(e){ console.error(e); } return _histFinish.apply(this, arguments); };
+const _histRender = w2Render; w2Render = function(a, v){ if(v==='history' && S.name){ viewHistory(a); return true; } return _histRender(a, v); };
+const _histNav = renderNav; renderNav = function(){ _histNav(); if(!S.name) return; const nav = document.getElementById('nav'), n = histOpen().length;
+  const li = el('li'), b = el('button', '', `${ICON('book')}<span class="n">${n || ''}</span><span class="lbl">Mijn toetsen${n ? ` <span class="hbadge">${n}</span>` : ''}</span>`); b.type = 'button'; b.title = 'Mijn toetsen en fouten';
+  if(VIEW.name==='history') b.setAttribute('aria-current', 'page'); b.addEventListener('click', () => leave(() => go({name: 'history'}))); li.append(b);
+  const prog = [...nav.querySelectorAll('li')].find(x => /Mijn voortgang/.test(x.textContent)); if(prog) prog.after(li); else nav.append(li); };
+const _histRenderAll = render; render = function(){ _histRenderAll(); if(VIEW.name==='result' && HIST.runs.length){ const r = HIST.runs[HIST.runs.length - 1], w = histWrong(r).length; if(!w) return;
+  const box = el('div', 'card hcard hjump', `<p>📋 Je had <b>${w} ${w===1 ? 'vraag' : 'vragen'}</b> niet (helemaal) juist. Bekijk wat er fout liep en leer eruit.</p>`); const b = el('button', 'btn big', 'Bekijk mijn fouten'); b.type = 'button';
+  const idx = HIST.runs.length - 1; b.onclick = () => go({name: 'history', run: idx}); box.append(b); const a = app(); const sc = a.querySelector('.score'); if(sc) sc.after(box); else a.prepend(box); } };
+const histCss = document.createElement('style'); histCss.textContent = `
+.hcard{margin:16px 0} .hbadge{display:inline-block;min-width:1.5em;padding:0 .4em;border-radius:1em;background:var(--orange);color:#2b1b00;font-size:.8em;text-align:center;font-weight:700}
+.hlist{display:flex;flex-direction:column;gap:6px} .hrow{display:grid;grid-template-columns:9.5em 1fr 9em 4.5em 6.5em;gap:8px;align-items:center;text-align:left;font:inherit;padding:8px 12px;border:2px solid var(--tq);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.hrow:hover{border-color:var(--orange);background:var(--or-soft)} .hrow .hs.ok{color:var(--ok);font-weight:700} .hrow .hs.bad{color:var(--bad);font-weight:700} .hrow .hd,.hrow .hw{color:var(--ink-soft);font-size:.92em}
+@media (max-width:700px){ .hrow{grid-template-columns:1fr 1fr} }
+.hq{border:2px solid var(--border);border-radius:10px;margin:8px 0;background:var(--card)} .hq summary{cursor:pointer;padding:8px 12px;list-style-position:inside}
+.hq-ok{border-color:var(--ok-bg)} .hq-bad{border-color:var(--bad)} .hq-part{border-color:var(--orange)} .hq-done{opacity:.6}
+.hq-n{color:var(--ink-soft);font-size:.9em} .hq-l{float:right;font-size:.92em} .hq-body{padding:4px 14px 12px}
+.hq-lab{font-weight:700;color:var(--accent-dark);margin:10px 0 4px} .hq-snap{border-left:4px solid var(--bad);padding:6px 10px;background:var(--bg);border-radius:6px} .hq-snap input,.hq-snap select{pointer-events:none}
+.hq-sol{border-left:4px solid var(--ok);padding:2px 10px 8px;background:var(--ok-bg);border-radius:6px;margin-top:10px} .hq-tip{margin-top:10px;padding:8px 10px;background:var(--info-bg);border-radius:6px} .hq-prac{margin-top:10px} .hmod{margin:16px 0 4px}
+.hjump{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:2px solid var(--orange)}`;
+document.head.append(histCss);
 
 /* ===================== AANMELDEN MET HET SCHOOLACCOUNT (via de Google-pagina die deze site insluit) ===================== */
 const BRIDGE = {on:false, user:null, origin:null, busy:false};
