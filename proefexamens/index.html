@@ -2711,6 +2711,30 @@ htopic('n20','exam',3,'Schooltaalwoorden gebruiken',1,'Woordfamilie: analyse –
   {k:'Wat betekent <i>Zijn doorgedreven motivatie typeert hem.</i>', o:['is kenmerkend voor hem','verbergt hem','verandert hem','verkondigt hem'], a:0},
   {k:'Welk woord past? <i>De haas ... aan alle dieren dat het een makkie wordt.</i>', o:['verkondigt','compenseert','reconstrueert','weerlegt'], a:0}]);
 
+
+/* ------------------------------------------------------------------ SCHRIJFOPDRACHTEN */
+STORY.nS = [
+  {t:'Schrijf je schrijfopdrachten op voorhand en studeer ze in', h:`<p>Op het examen krijg je schrijfopdrachten. Die kan je <b>voorbereiden</b>: <b>schrijf ze thuis op voorhand</b>, laat ze nalezen, verbeter ze en <b>studeer ze in</b>. Dan heb je op het examen meer tijd en maak je minder fouten.</p><p>Werkwijze: <b>1</b> lees de opdracht en de criteria, <b>2</b> maak een schema (kernwoorden), <b>3</b> schrijf een kladversie, <b>4</b> lees na met de checklist hieronder, <b>5</b> schrijf de netversie, <b>6</b> studeer ze in: lees ze een paar keer luidop en schrijf ze één keer uit je hoofd.</p>`},
+  {t:'Checklist: altijd nalezen', h:`<ul><li><b>Werkwoordspelling</b>: zoek elk werkwoord; PV in tt (stam + t?), vt (’t kofschip), voltooid deelwoord (d of t?). De spellingcontrole mist die fouten!</li><li><b>Hoofdletters en leestekens</b>: hoofdletter vooraan, punt achteraan, aanhalingstekens bij citaten.</li><li><b>Precieze woorden</b>: vervang weinigzeggende woorden (doen, zeggen, leuk, dingen).</li><li><b>Duidelijke zinnen</b>: niet te lang; voeg waar nodig een bepaling toe (waar, wanneer, hoe).</li><li><b>Titel</b>: past hij bij je doel (neutraal, blikvanger, standpunt)?</li></ul>`},
+  {t:'Opdracht: een campagneaffiche (les 4)', h:`<ul><li>Bepaal je <b>doel</b> (wat wil je bereiken?) en je <b>doelpubliek</b>.</li><li>Een <b>korte, krachtige slogan</b> die zegt wat de mensen moeten doen (vaak een <b>bevel</b>). Zeg hem hardop: klinkt hij goed? Kan hij korter?</li><li>In <b>drie korte zinnen</b>: het <b>probleem</b> en de <b>oplossing</b>.</li><li><b>Naam (en logo) van de organisatie</b>.</li><li>Passende <b>illustraties</b> en een duidelijke <b>lay-out</b>.</li><li>Check: is ze <b>aantrekkelijk, duidelijk</b> (probleem, actie, organisator) en <b>gepast</b> (taal voor je doelgroep, respectvol)?</li></ul>`},
+  {t:'Opdracht: een tekst met een vergelijkend verband (les 12)', h:`<ul><li>Kies wat je vergelijkt en de <b>criteria</b> (prijs, grootte, …). Zet ze eerst in een <b>schema of tabel</b>.</li><li>Opbouw: <b>titel – inleiding – midden – slot</b>. In het midden: <b>één alinea per criterium</b> (of per zaak).</li><li>Gebruik <b>signaalwoorden</b>: net als, evenals, ook (overeenkomst); daarentegen, in tegenstelling tot, terwijl (verschil).</li><li>Gebruik de <b>trappen van vergelijking</b> correct met <b>dan</b> (ongelijk) en <b>als</b> (gelijk).</li><li>Slot: je besluit of je advies. Lees na met de checklist.</li></ul>`},
+  {t:'Spreekopdracht: noodgesprek en voicemail (les 6)', h:`<ul><li><b>Noodgesprek</b>: blijf rustig, zeg <b>waar</b>, <b>wat</b>, <b>gewonden en hoeveel</b>, beantwoord de vragen, blijf aan de lijn.</li><li><b>Voicemail</b>: groet, wie je bent, waarom je belt, wat je verwacht, je nummer traag en duidelijk, beleefd afsluiten.</li><li>Oefen ze <b>luidop</b> op voorhand.</li></ul>`}];
+htopic('nS','crit',1,'Waar let je op bij schrijfopdrachten?',0,'Op voorhand schrijven, nalezen met de checklist, inleren.',[
+  {mu:'Wat doe je met een schrijfopdracht die je al kent voor het examen?', o:['op voorhand schrijven','laten nalezen en verbeteren','instuderen','pas op het examen bedenken wat je schrijft'], a:[0,1,2]},
+  {c:'Werkwoordfouten ziet de [[0]] vaak niet. Lees dus zelf alle werkwoorden na.', a:['spellingcontrole'], x:['leerkracht','titel']},
+  {mu:'Wat staat zeker op een campagneaffiche?', o:['een slogan','het probleem en de oplossing','de naam van de organisatie','een illustratie','je eigen adres'], a:[0,1,2,3]},
+  {k:'Hoe orden je het midden van een tekst met een vergelijkend verband?', o:['één alinea per criterium','alles in één alinea','in tijdsvolgorde','zonder alinea’s'], a:0},
+  {k:'Wat maak je best vóór je een kladversie schrijft?', o:['een schema met kernwoorden','meteen de netversie','een tekening','niets'], a:0}]);
+htopic('nS','toep',2,'Een schrijfopdracht verbeteren',1,'Gebruik de checklist: werkwoorden, hoofdletters, precieze woorden, titel.',[
+  {k:'Welke slogan is het best voor een campagne tegen zwerfvuil?', o:['Gooi het in de vuilbak!','Er is veel zwerfvuil in België.','Vuil is niet leuk enzo.','Zwerfvuil'], a:0},
+  {k:'Welke zin uit een vergelijkende tekst is juist?', o:['Een lama is groter dan een alpaca.','Een lama is groter als een alpaca.','Een lama is even groot dan een alpaca.','Een lama is groterder dan een alpaca.'], a:0},
+  {c:'Verbeter: <i>De gsm word steeds goedkoper.</i> → De gsm [[0]] steeds goedkoper.', a:['wordt'], nobank:true},
+  {k:'Welk signaalwoord gebruik je om een verschil te tonen?', o:['daarentegen','evenals','ook','net als'], a:0}]);
+htopic('nS','exam',3,'Klaar voor het examen?',2,'Je opdracht is geschreven, verbeterd en ingestudeerd. Lees ze de dag voor het examen nog eens.',[
+  {k:'Wanneer studeer je je schrijfopdracht in?', o:['ruim vóór de herhalingsnamiddag, de dag voor het examen lees je ze enkel nog eens','pas op de dag van het examen','nooit','tijdens het examen'], a:0},
+  {k:'Hoe studeer je een schrijfopdracht het best in?', o:['een paar keer luidop lezen en één keer uit je hoofd opschrijven','alleen de titel onthouden','overschrijven zonder na te denken','niet: improviseren is beter'], a:0},
+  {k:'Je affiche is grappig, maar niemand weet wie de actie organiseert. Welk criterium is zwak?', o:['duidelijk','aantrekkelijk','gepast'], a:0}]);
+
 /* ===================== LESSEN ALS MODULES ===================== */
 const NED_MODULES = lessonSubject({id:'ned', pre:'n', name:'Nederlands', hdr:'Nederlands · 2de jaar', ic:'book', storyName:'De theorie',
   desc:'Leesstrategieën, werkwoordspelling, zinsdelen, titels, woordenschat …',
@@ -2727,7 +2751,8 @@ const NED_MODULES = lessonSubject({id:'ned', pre:'n', name:'Nederlands', hdr:'Ne
   ['n11','11','Precieze woordenschat','Aantrekkelijke en duidelijke woordenschat gebruiken','Weinigzeggende woorden, synoniemen, uitdrukkingen.'],
   ['n12','12','Vergelijkend verband','Teksten met een vergelijkend verband','Trappen van vergelijking, als of dan, signaalwoorden.'],
   ['n17','17','Voorwerpen en bepalingen','Zinnen aantrekkelijker maken met voorwerpen en bepalingen','Lijdend en meewerkend voorwerp, bijwoordelijke bepaling.'],
-  ['n20','20','Schooltaalwoorden','Schooltaalwoorden (les 10 en 20)','Betekenis, synoniemen, antoniemen en woordfamilie.']
+  ['n20','20','Schooltaalwoorden','Schooltaalwoorden (les 10 en 20)','Betekenis, synoniemen, antoniemen en woordfamilie.'],
+  ['nS','S','Schrijfopdrachten','Schrijfopdrachten: op voorhand schrijven en instuderen','Waar let je op? Checklists voor de affiche, de vergelijkende tekst en de spreekopdracht.']
 ]);
 
 /* ===================== ENGELS (2de jaar) · Contact 2 – Unit 1 ===================== */
@@ -2908,6 +2933,29 @@ htopic('e4','mix',3,'Present simple or present continuous?',2,'Gewoonte/feit →
   {c:'Complete: <i>She [[0]] (not like) rap, so she [[1]] (listen) to classical music now.</i>', a:['doesn’t like|doesn\'t like|does not like','is listening|’s listening'], nobank:true},
   {k:'Which sentence is correct?', o:['Are you watching the trailer now?','Do you watching the trailer now?','Are you watch the trailer now?','You are watching the trailer now?'], a:0}]);
 
+
+/* ------------------------------------------------------------------ WRITING TASKS */
+STORY.eS = [
+  {t:'Schrijf je writing tasks op voorhand en studeer ze in', h:`<p>Je kent de schrijf- en spreekopdrachten al. <b>Schrijf ze thuis op voorhand</b>, verbeter ze met de checklist, en <b>studeer ze in</b> (luidop lezen, één keer uit je hoofd schrijven). Leer vooral de <b>vaste zinnen</b> vanbuiten: die kan je op het examen meteen gebruiken.</p>`},
+  {t:'Checklist: always check', h:`<ul><li><b>Present simple</b>: he/she/it + <b>-s</b>; don’t/doesn’t + infinitive; do/does in questions.</li><li><b>Present continuous</b>: am/is/are + -ing voor wat <b>nu</b> gebeurt.</li><li>After like, love, hate, enjoy, prefer: <b>-ing</b>.</li><li>Capital letter for <b>I</b>, names, days and months.</li><li>Give a <b>reason</b>: because, as, so.</li></ul>`},
+  {t:'Task: a formal email', h:`<ul><li><b>Subject</b> line that summarises your message.</li><li>Start: <b>Dear Sir or Madam,</b> (or Dear Mr/Ms + name).</li><li>Paragraphs: why you write (<i>I want to inform you that I am interested in …</i>), why (<i>I would love to try this because …</i>), your question (<i>Could you tell me when …?</i>).</li><li><b>No short forms</b> (I am, not I’m) and <b>no abbreviations</b>.</li><li>End: <b>Yours faithfully,</b> + your name.</li></ul>`},
+  {t:'Task: a short video or presentation about yourself', h:`<ul><li>Greet your audience; say your <b>name</b>, where you <b>live</b>, your <b>hobbies</b> (play/do/go).</li><li>Two activities you <b>like</b> and two you <b>dislike</b>, with a reason (+ -ing).</li><li>A <b>chore</b> you would like and why; your <b>morning routine</b> in three sentences (present simple, time words).</li><li>Speak confidently and <b>do not read</b> your text: practise it until you know it by heart.</li></ul>`},
+  {t:'Task: a WhatsApp message or Instagram post', h:`<ul><li>Informal: <i>Hi … ! / See you! / xx</i>; short forms are fine.</li><li>Invite your friend to a musical: what, when, where, why (preference with <i>I’d love to … because …</i>).</li><li>Describe the song: genre, instruments (a piano, a violin, a drum kit …), the singer’s voice; give your opinion.</li><li>Use the present continuous for what is happening now (<i>I’m listening to …</i>).</li></ul>`}];
+htopic('eS','crit',1,'Writing tasks: what to check',1,'Formal: Dear Sir or Madam … Yours faithfully, no short forms. Informal: short forms are fine.',[
+  {mu:'What do you do with the writing tasks before the exam?', o:['write them in advance','correct them with the checklist','study them (read aloud, write from memory)','wait until the exam'], a:[0,1,2]},
+  {k:'Which opening fits a formal email to an unknown person?', o:['Dear Sir or Madam,','Hi mate!','Hey you!','Yo,'], a:0},
+  {k:'In which text are short forms (I’m, don’t) fine?', o:['a WhatsApp message to a friend','a formal email','a job application','a letter to the headmaster'], a:0},
+  {mu:'What do you say in your video about yourself?', o:['name and where you live','hobbies','likes and dislikes with a reason','your morning routine','your password'], a:[0,1,2,3]}]);
+htopic('eS','toep',2,'Correct the writing task',0,'Look at each verb: present simple or continuous? -s for he/she/it?',[
+  {c:'Correct: <i>My brother play tennis every Saturday.</i> → My brother [[0]] tennis every Saturday.', a:['plays'], nobank:true},
+  {c:'Correct: <i>I love play the piano.</i> → I love [[0]] the piano.', a:['playing'], nobank:true},
+  {c:'Formal email: <i>I’m interested in …</i> → I [[0]] interested in …', a:['am'], nobank:true},
+  {c:'Correct: <i>Right now I listen to my favourite song.</i> → Right now I [[0]] to my favourite song.', a:['am listening|’m listening|\'m listening'], nobank:true}]);
+htopic('eS','exam',3,'Ready for the exam?',0,'Your tasks are written, corrected and studied. The day before the exam you only read them again.',[
+  {k:'How do you end a formal email that started with <i>Dear Sir or Madam</i>?', o:['Yours faithfully,','Love,','Cheers!','Bye bye'], a:0},
+  {k:'What is the best way to prepare the video presentation?', o:['practise until you can say it without reading','read it from your phone','improvise','write it during the exam'], a:0},
+  {k:'Which sentence gives an opinion with a reason?', o:['I’d love to watch Matilda because I loved the book.','Matilda is a musical.','I watch.','Matilda.'], a:0}]);
+
 /* ===================== LESSEN ALS MODULES ===================== */
 const ENG_MODULES = lessonSubject({id:'eng', pre:'e', name:'Engels', hdr:'Engels · Contact 2 – Unit 1', ic:'globe', storyName:'The theory',
   desc:'Contact 2 – Unit 1: hobbies, routines, present simple en continuous, music',
@@ -2917,7 +2965,316 @@ const ENG_MODULES = lessonSubject({id:'eng', pre:'e', name:'Engels', hdr:'Engels
   ['e1','1','Hobbies, routines and emails','File 1 · The ball is in your court: vocabulary and communication','Hobbies, likes and dislikes, routines, chores, time, formal email.'],
   ['e2','2','Present simple','File 1 · Present simple','Affirmative, negative, questions, short answers, pronunciation of -s.'],
   ['e3','3','Music and opinions','File 2 · Change your tune: vocabulary and communication','Musicals, instruments, preferences, proposals, opinions.'],
-  ['e4','4','Present continuous','File 2 · Present continuous','Form, spelling of -ing, negatives, questions, simple or continuous.']
+  ['e4','4','Present continuous','File 2 · Present continuous','Form, spelling of -ing, negatives, questions, simple or continuous.'],
+  ['eS','S','Writing tasks','Writing tasks: write them in advance and study them','Formal email, video about yourself, WhatsApp message and Instagram post.']
+]);
+
+/* ===================== FRANS (2de jaar) · Univers français 2 – trajet 1 en 2 ===================== */
+CUR_SUBJ = {pre:'f', name:'Frans'};
+
+/* ------------------------------------------------------------------ 1 FAIRE DES COURSES */
+STORY.f1 = [
+  {t:'Les magasins et les produits', h:`<p>Boodschappen doen = <b>faire des courses</b>. Je gaat <b>à la boulangerie</b> (brood), <b>à la boucherie</b> (vlees), <b>à l’épicerie</b> / <b>à la supérette</b> (kruidenier, kleine supermarkt), <b>au supermarché</b>, <b>au marché</b>.</p>
+    <p>Productgroepen: <b>les légumes</b> (des carottes, des champignons, des ognons, une salade), <b>les fruits</b> (des pommes, des poires, des bananes, des fraises), <b>les produits laitiers</b> (du fromage, du lait, des œufs), <b>les boissons</b> (de l’eau, du jus d’orange, du coca), <b>la viande</b> (du jambon, du salami, de la viande hachée, un bifteck), <b>l’épicerie</b> (du sucre, des spaghettis, du chocolat), <b>le pain</b> (une baguette, des petits pains, des pains au chocolat).</p>
+    <p>Verpakkingen: <b>une barquette</b> (bakje), <b>une boîte</b> (blik, doos), <b>une bouteille</b> (fles), <b>une brique</b> (brik), <b>une canette</b> (blikje), <b>un paquet</b> (pak), <b>un sachet</b> (zakje), <b>une tranche</b> (sneetje), <b>une tablette</b> (reep), <b>un kilo</b>, <b>un gramme</b>. Verder: <b>le caddie</b> (winkelkarretje), <b>le panier</b> (mand), <b>la carte de fidélité</b> (klantenkaart), <b>l’employé(e)</b> (bediende).</p>
+    <p>Werkwoorden: <b>acheter</b> (kopen), <b>aller chercher</b> (halen), <b>demander</b> (vragen), <b>payer</b> (betalen).</p>`},
+  {t:'In de winkel: wat zeg je?', h:`<table class="t"><tr><th>de verkoper</th><th>jij</th></tr>
+    <tr><td><b>C’est à qui ?</b> Aan wie is het?</td><td><b>C’est à moi.</b> Het is aan mij.</td></tr>
+    <tr><td><b>Vous désirez ?</b> / <b>Qu’est-ce que je peux faire pour vous ?</b></td><td><b>Je voudrais</b> / <b>J’aimerais</b> un kilo de pommes. <b>Il me faut</b> deux boîtes de tomates.</td></tr>
+    <tr><td><b>Et avec ça ?</b> En wat nog? <b>C’est tout ?</b> Is dat alles?</td><td><b>Je voudrais encore</b> quatre bananes. / <b>C’est tout, merci.</b></td></tr>
+    <tr><td><b>Ça fait 4 euros 20.</b></td><td><b>Ça fait combien ?</b> Hoeveel is het?</td></tr>
+    <tr><td><b>Vous payez comment ? En espèces ou par carte ?</b></td><td><b>En espèces.</b> (contant) / <b>Par carte bancaire.</b></td></tr></table>
+    <p>Afsluiten: <b>Merci, au revoir ! À la prochaine !</b> In Frankrijk is <b>une baguette</b> het typische stokbrood; een smaller brood is <b>une ficelle</b>, een breder <b>une flûte</b>.</p>`}
+];
+htopic('f1','voc',1,'Les courses: woordenschat',0,'Leer per groepje van 8 woorden: luister, zeg luidop, bedek het Frans en schrijf het op.',[
+  {m:'Combine le mot et la traduction.', p:[['une barquette','een bakje'],['une boîte','een blik'],['une brique','een brik'],['une canette','een blikje'],['un sachet','een zakje']]},
+  {m:'Combine le mot et la traduction.', p:[['le caddie','het winkelkarretje'],['le panier','de mand'],['la carte de fidélité','de klantenkaart'],['l’employée','de bediende']]},
+  {m:'Combine le magasin et le produit.', p:[['la boulangerie','une baguette'],['la boucherie','un bifteck'],['la fromagerie','du fromage'],['le marché','des fraises']]},
+  {c:'Traduis: <i>boodschappen doen</i> = [[0]] des courses', a:['faire'], x:['aller','prendre']},
+  {c:'Traduis: <i>halen</i> = aller [[0]]', a:['chercher'], x:['acheter','demander']},
+  {k:'Dans quelle catégorie mets-tu <b>du fromage</b> ?', o:['les produits laitiers','les légumes','les boissons','l’épicerie'], a:0}]);
+htopic('f1','dial',1,'Au magasin: les phrases',1,'Leer de vragen van de verkoper én jouw antwoorden samen.',[
+  {m:'Combine la phrase et la traduction.', p:[['C’est à qui ?','Aan wie is het?'],['Et avec ça ?','En wat nog?'],['C’est tout ?','Is dat alles?'],['Ça fait combien ?','Hoeveel is het?'],['En espèces ou par carte ?','Contant of met de kaart?']]},
+  {c:'Le vendeur: <i>C’est à qui ?</i> – Toi: <i>C’est à [[0]].</i>', a:['moi'], x:['toi','qui']},
+  {c:'<i>Je [[0]] un kilo de pommes, s’il vous plaît.</i>', a:['voudrais|voudrai'], x:['veux pas','paie']},
+  {k:'Le vendeur demande <i>Vous payez comment ?</i> Que réponds-tu ?', o:['Par carte bancaire.','C’est à moi.','Un kilo, merci.','Et avec ça ?'], a:0},
+  {k:'Comment dis-tu <i>contant</i> ?', o:['en espèces','par carte','en caisse','au comptant d’euro'], a:0}]);
+htopic('f1','app',2,'Un dialogue au magasin',1,'Volg het vaste verloop: begroeten – vragen – nog iets? – betalen – afscheid.',[
+  {k:'Remets dans l’ordre: quelle réplique vient <b>après</b> <i>Bonjour, vous désirez ?</i>', o:['Je voudrais deux biftecks.','Ça fait 12 euros.','Au revoir !','En espèces.'], a:0},
+  {k:'Le vendeur dit <i>Et avec ça ?</i> Tu n’as plus besoin de rien. Que dis-tu ?', o:['C’est tout, merci.','C’est à moi.','Vous désirez ?','Ça fait combien ?'], a:0},
+  {c:'Complète: <i>[[0]] fait combien ? – Ça [[1]] 4 euros 20.</i>', a:['ça','fait'], nobank:true},
+  {c:'Complète: <i>Il me [[0]] deux boîtes de tomates.</i>', a:['faut'], nobank:true},
+  {k:'Où achètes-tu de la viande hachée ?', o:['à la boucherie','à la boulangerie','à la pharmacie','à la librairie'], a:0}]);
+htopic('f1','exam',3,'Faire des courses: examenniveau',1,'Lees de situatie goed: wie spreekt er en wat is de vraag?',[
+  {c:'Traduis: <i>Ik zou graag een fles water hebben.</i> → Je [[0]] une [[1]] d’eau.', a:['voudrais|voudrai|aimerais','bouteille'], nobank:true},
+  {c:'Traduis: <i>Hoeveel is het?</i> → [[0]]', a:['ça fait combien ?|ça fait combien|c’est combien ?|c’est combien|c\'est combien ?|c\'est combien'], nobank:true},
+  {k:'Tu as oublié ta liste de courses. Tu écris à ta mamie sur WhatsApp. Quelle phrase convient ?', o:['Mamie, il faut combien d’œufs pour les crêpes ?','Vous payez comment ?','C’est à qui ?','Et avec ça ?'], a:0},
+  {k:'Qu’est-ce qu’une <b>ficelle</b> ?', o:['un stokbrood dat heel smal is','een zak','een kaart','een kassa'], a:0}]);
+
+/* ------------------------------------------------------------------ 2 LES VERBES AU PRÉSENT */
+STORY.f2 = [
+  {t:'Les verbes en -ER', h:`<p><b>parler</b>: stam <b>parl</b> + uitgangen <b>-e, -es, -e, -ons, -ez, -ent</b>.</p><table class="t"><tr><td>je parl<b>e</b></td><td>nous parl<b>ons</b></td></tr><tr><td>tu parl<b>es</b></td><td>vous parl<b>ez</b></td></tr><tr><td>il/elle/on parl<b>e</b></td><td>ils/elles parl<b>ent</b></td></tr></table>
+    <p>Zo ook: chercher, adorer, travailler, jouer, habiter, présenter, acheter (j’ach<b>è</b>te, nous achetons), manger (nous mang<b>e</b>ons), commencer (nous commen<b>ç</b>ons).</p>`},
+  {t:'Les verbes en -IR', h:`<p><b>Type finir</b> (meervoud met <b>-iss-</b>): je fin<b>is</b>, tu fin<b>is</b>, il fin<b>it</b>, nous fin<b>issons</b>, vous fin<b>issez</b>, ils fin<b>issent</b>. Zo ook: choisir, grandir, grossir, réfléchir, rougir, réagir, remplir.</p>
+    <p><b>Type partir</b> (zonder -iss-, laatste medeklinker van de stam valt weg in het enkelvoud): je par<b>s</b>, tu par<b>s</b>, il par<b>t</b>, nous part<b>ons</b>, vous part<b>ez</b>, ils part<b>ent</b>. Zo ook: dormir (je dors), sortir (je sors), sentir (je sens), mentir (je mens), servir (je sers).</p>`},
+  {t:'Les verbes en -RE', h:`<p><b>vendre</b>: je vend<b>s</b>, tu vend<b>s</b>, il vend (geen uitgang!), nous vend<b>ons</b>, vous vend<b>ez</b>, ils vend<b>ent</b>. Zo ook: attendre, entendre, descendre, répondre, rendre (visite à), perdre.</p>`},
+  {t:'Quelques verbes irréguliers', h:`<table class="t"><tr><th>être</th><th>avoir</th><th>aller</th><th>faire</th></tr>
+    <tr><td>je suis</td><td>j’ai</td><td>je vais</td><td>je fais</td></tr><tr><td>tu es</td><td>tu as</td><td>tu vas</td><td>tu fais</td></tr><tr><td>il est</td><td>il a</td><td>il va</td><td>il fait</td></tr><tr><td>nous sommes</td><td>nous avons</td><td>nous allons</td><td>nous faisons</td></tr><tr><td>vous êtes</td><td>vous avez</td><td>vous allez</td><td>vous faites</td></tr><tr><td>ils sont</td><td>ils ont</td><td>ils vont</td><td>ils font</td></tr></table>
+    <table class="t"><tr><th>venir</th><th>mettre</th><th>prendre</th></tr><tr><td>je viens</td><td>je mets</td><td>je prends</td></tr><tr><td>tu viens</td><td>tu mets</td><td>tu prends</td></tr><tr><td>il vient</td><td>il met</td><td>il prend</td></tr><tr><td>nous venons</td><td>nous mettons</td><td>nous prenons</td></tr><tr><td>vous venez</td><td>vous mettez</td><td>vous prenez</td></tr><tr><td>ils viennent</td><td>ils mettent</td><td>ils prennent</td></tr></table>
+    <p>Zoals prendre: apprendre, comprendre. Zoals venir: revenir, devenir.</p>`}
+];
+htopic('f2','regles',1,'Les terminaisons',0,'-ER: e, es, e, ons, ez, ent. Finir: is, is, it, issons, issez, issent. -RE: s, s, –, ons, ez, ent.',[
+  {c:'Les terminaisons des verbes en -ER: je -e, tu [[0]], il -e, nous [[1]], vous -ez, ils -ent.', a:['-es|es','-ons|ons'], x:['-s','-ez']},
+  {c:'Bij <i>finir</i> komt er in het meervoud [[0]] bij: nous finissons.', a:['-iss-|iss'], x:['-ss-','-i-']},
+  {c:'Bij <i>vendre</i> heeft de 3de persoon enkelvoud [[0]] uitgang: il vend.', a:['geen'], x:['een t','een s']},
+  {m:'Combine le verbe et le type.', p:[['choisir','comme finir (-iss-)'],['dormir','comme partir'],['attendre','verbe en -RE'],['habiter','verbe en -ER']]},
+  {k:'Quelle forme est correcte?', o:['nous mangeons','nous mangons','nous mangeions','nous manjons'], a:0}]);
+htopic('f2','irr',1,'Les verbes irréguliers',3,'Leer être, avoir, aller, faire, venir, mettre, prendre vanbuiten (luidop + opschrijven).',[
+  {c:'être: je suis, tu es, il est, nous [[0]], vous êtes, ils [[1]]', a:['sommes','sont'], nobank:true},
+  {c:'avoir: j’ai, tu as, il a, nous avons, vous [[0]], ils [[1]]', a:['avez','ont'], nobank:true},
+  {c:'aller: je vais, tu vas, il va, nous [[0]], vous allez, ils [[1]]', a:['allons','vont'], nobank:true},
+  {c:'faire: je fais, tu fais, il fait, nous faisons, vous [[0]], ils [[1]]', a:['faites','font'], nobank:true},
+  {c:'venir: je viens, nous venons, ils [[0]]', a:['viennent'], nobank:true},
+  {c:'prendre: je prends, nous prenons, ils [[0]]', a:['prennent'], nobank:true}]);
+htopic('f2','app',2,'Conjugue à l’indicatif présent',1,'Zoek het onderwerp, bepaal het type werkwoord, kies de uitgang.',[
+  {c:'Mon père (travailler) [[0]] toujours dehors.', a:['travaille'], nobank:true},
+  {c:'Nous (habiter) [[0]] à Liège.', a:['habitons'], nobank:true},
+  {c:'Vous (partir) [[0]] quand ?', a:['partez'], nobank:true},
+  {c:'Mes sœurs (dormir) [[0]] jusqu’à midi.', a:['dorment'], nobank:true},
+  {c:'Tu (sortir) [[0]] ce soir ?', a:['sors'], nobank:true},
+  {c:'Vous (choisir) [[0]] quel film ?', a:['choisissez'], nobank:true},
+  {c:'Les cours (finir) [[0]] à quelle heure ?', a:['finissent'], nobank:true},
+  {c:'Le train n’(attendre) [[0]] pas.', a:['attend'], nobank:true},
+  {c:'Lara, tu (descendre) [[0]] ?', a:['descends'], nobank:true},
+  {c:'Ici, on (vendre) [[0]] du poulet rôti.', a:['vend'], nobank:true}]);
+htopic('f2','irr2',2,'Les irréguliers dans la phrase',3,'Eerst het onderwerp, dan de juiste vorm uit je tabel.',[
+  {c:'Tu (faire) [[0]] les courses, Rodrigo ?', a:['fais'], nobank:true},
+  {c:'Qu’est-ce que vous (mettre) [[0]] pour la fête ?', a:['mettez'], nobank:true},
+  {c:'Elle (avoir) [[0]] quel âge, ta mamie ?', a:['a'], nobank:true},
+  {c:'Nous (venir) [[0]] de la boucherie.', a:['venons'], nobank:true},
+  {c:'Ils (aller) [[0]] à la fête de Fabien.', a:['vont'], nobank:true},
+  {c:'J’(apprendre) [[0]] l’espagnol.', a:['apprends'], nobank:true},
+  {c:'Vous (être) [[0]] où maintenant ?', a:['êtes|etes'], nobank:true}]);
+htopic('f2','exam',3,'Singulier, pluriel et négation',2,'Zet onderwerp én werkwoord samen in het enkelvoud of meervoud. Ontkenning: ne … pas rond het werkwoord.',[
+  {c:'Mets au pluriel: <i>Tu es où ?</i> → [[0]] [[1]] où ?', a:['vous','êtes|etes'], nobank:true},
+  {c:'Mets au pluriel: <i>Il fait une activité sportive.</i> → Ils [[0]] une activité sportive.', a:['font'], nobank:true},
+  {c:'Mets au singulier: <i>Elles choisissent une pizza.</i> → Elle [[0]] une pizza.', a:['choisit'], nobank:true},
+  {c:'Mets au singulier: <i>Nous ne mentons pas !</i> → Je ne [[0]] pas !', a:['mens'], nobank:true},
+  {c:'Négation: <i>Je vais au Patro.</i> → Je [[0]] vais [[1]] au Patro.', a:['ne','pas'], nobank:true},
+  {k:'Quelle phrase est correcte ?', o:['Nous prenons le bus.','Nous prendons le bus.','Nous prennons le bus.','Nous prenez le bus.'], a:0}]);
+
+/* ------------------------------------------------------------------ 3 CHIFFRES */
+STORY.f3 = [
+  {t:'Les nombres de 0 à 1000', h:`<p>In België zeg je <b>septante</b> (70), <b>quatre-vingts</b> (80) en <b>nonante</b> (90). In Frankrijk: soixante-dix, quatre-vingts, quatre-vingt-dix.</p>
+    <ul><li>21 vingt <b>et</b> un, 31 trente et un … 71 septante et un; maar 81 quatre-vingt-un en 91 nonante et un.</li><li>22 vingt-deux, 75 septante-cinq, 99 nonante-neuf.</li><li><b>quatre-vingts</b> krijgt een <b>s</b>, maar <b>quatre-vingt-trois</b> niet.</li><li>100 <b>cent</b>, 200 <b>deux cents</b>, 250 deux cent cinquante, 1000 <b>mille</b> (nooit een s).</li></ul>`},
+  {t:'Les opérations mathématiques', h:`<p><b>+</b> plus / et, <b>−</b> moins, <b>×</b> fois / multiplié par, <b>:</b> divisé par. Resultaat: <b>est égal à / font / égale(nt) / ça fait / ça donne</b>.</p><p><i>16 + 2 = 18: Seize plus deux est égal à dix-huit. 4 × 15 = 60: Quatre fois quinze font soixante.</i></p>`}
+];
+htopic('f3','nb',1,'Les nombres',0,'Belgisch Frans: septante, quatre-vingts, nonante. Cent en mille.',[
+  {m:'Combine le nombre et le mot.', p:[['70','septante'],['80','quatre-vingts'],['90','nonante'],['100','cent'],['1000','mille']]},
+  {c:'71 = septante [[0]] un', a:['et'], x:['-','plus']},
+  {c:'200 = deux [[0]]', a:['cents'], x:['cent','mille']},
+  {c:'Le signe × se dit [[0]] ou multiplié par.', a:['fois'], x:['plus','moins']},
+  {c:'Le signe : se dit [[0]] par.', a:['divisé|divise'], x:['multiplié','fois']}]);
+htopic('f3','app',2,'Écris en lettres',1,'Schrijf het streepje tussen tientallen en eenheden (vingt-deux), behalve met et.',[
+  {c:'Écris en lettres: 75 = [[0]]', a:['septante-cinq|septante cinq'], nobank:true},
+  {c:'Écris en lettres: 99 = [[0]]', a:['nonante-neuf|nonante neuf'], nobank:true},
+  {c:'Écris en lettres: 81 = [[0]]', a:['quatre-vingt-un|quatre vingt un'], nobank:true},
+  {c:'Écris en lettres: 300 = [[0]]', a:['trois cents|trois-cents'], nobank:true},
+  {k:'16 + 2 = 18. Comment le dis-tu ?', o:['Seize plus deux est égal à dix-huit.','Seize moins deux est égal à dix-huit.','Seize fois deux font dix-huit.','Seize divisé par deux font dix-huit.'], a:0}]);
+htopic('f3','exam',3,'Calcule en français',1,'Reken uit en schrijf het antwoord voluit in het Frans.',[
+  {c:'Trente-trois moins six, ça donne [[0]]. (in letters)', a:['vingt-sept|vingt sept'], nobank:true},
+  {c:'Quatre fois quinze font [[0]]. (in letters)', a:['soixante'], nobank:true},
+  {c:'Septante-deux divisé par neuf égalent [[0]]. (in letters)', a:['huit'], nobank:true},
+  {c:'Cent plus cinquante est égal à [[0]]. (in letters)', a:['cent cinquante|cent-cinquante'], nobank:true}]);
+
+/* ------------------------------------------------------------------ 4 L'ARTICLE PARTITIF ET LA QUANTITÉ */
+STORY.f4 = [
+  {t:'L’article partitif', h:`<p>Het <b>deelaangevend lidwoord</b> gebruik je voor een <b>onbepaalde hoeveelheid</b> (wat, een beetje):</p><table class="t"><tr><td>mannelijk</td><td><b>du</b> fromage</td></tr><tr><td>vrouwelijk</td><td><b>de la</b> viande</td></tr><tr><td>voor een klinker of stomme h</td><td><b>de l’</b>eau</td></tr><tr><td>meervoud</td><td><b>des</b> œufs</td></tr></table>
+    <p>Na een <b>ontkenning</b> wordt het <b>de / d’</b>: <i>Je ne mange pas <b>de</b> viande. Il n’y a plus <b>d’</b>eau.</i></p>`},
+  {t:'La quantité', h:`<p>Na een <b>hoeveelheid</b> gebruik je altijd <b>de / d’</b>: <i>un peu <b>de</b> lait, une bouteille <b>d’</b>eau, deux paquets <b>de</b> café, 300 grammes <b>de</b> farine, beaucoup <b>d’</b>amour, une tranche <b>de</b> fromage.</i></p><p>Met een getal: gewoon het getal: <i>six œufs, cinq poivrons</i>.</p>
+    <p><i>— Tu prends du beurre ? — Oui, je prends un paquet <b>de</b> beurre.</i></p>`},
+  {t:'Les pays et les spécialités', h:`<p>Naar of in een land: <b>en</b> + vrouwelijk land (en France, en Belgique, en Chine, en Italie), <b>au</b> + mannelijk land (au Maroc, au Japon, au Congo, au Mexique), <b>aux</b> + meervoud (aux Pays-Bas, aux États-Unis). Steden: <b>à</b> Paris.</p>
+    <p>Frankrijk heet ook <b>l’Hexagone</b> (zeshoek). Een paar specialiteiten: la quiche lorraine (Lorraine), les crêpes (Bretagne), la bouillabaisse (Marseille), le camembert (Normandie).</p>`}
+];
+htopic('f4','reg',1,'Du, de la, de l’, des, de',0,'Onbepaalde hoeveelheid: du/de la/de l’/des. Na hoeveelheid of ontkenning: de/d’.',[
+  {c:'Avant un nom masculin, l’article partitif est [[0]]. Avant un nom féminin, c’est [[1]].', a:['du','de la'], x:['des','de l’']},
+  {c:'Avant une voyelle: [[0]]eau.', a:['de l’|de l\''], x:['du','de la']},
+  {c:'Après une quantité, on emploie toujours [[0]]: un peu de lait.', a:['de|de / d’'], x:['du','des']},
+  {c:'Après une négation, on emploie [[0]]: Je ne mange pas de viande.', a:['de'], x:['du','des']},
+  {m:'Combine le pays et la préposition.', p:[['la France','en'],['le Maroc','au'],['les Pays-Bas','aux'],['Paris','à']]}]);
+htopic('f4','app',2,'Complète avec le bon article',1,'Mannelijk, vrouwelijk, klinker of meervoud? Staat er een hoeveelheid of ontkenning? Dan de/d’.',[
+  {c:'Pour les crêpes, il faut [[0]] lait, [[1]] farine et [[2]] œufs.', a:['du','de la','des'], x:['de','de l’']},
+  {c:'Je bois [[0]] eau gazeuse.', a:['de l’|de l\''], x:['du','de la']},
+  {c:'Je voudrais un kilo [[0]] pommes.', a:['de'], x:['des','du']},
+  {c:'Il y a beaucoup [[0]] amour dans cette recette.', a:['d’|d\''], x:['de l’','des']},
+  {c:'Non merci, je ne prends pas [[0]] sucre.', a:['de'], x:['du','des']},
+  {c:'Une brique [[0]] jus de fruits, s’il vous plaît.', a:['de'], x:['du','des']},
+  {c:'Trang habite [[0]] Chine. Ahmed habite [[1]] Maroc.', a:['en','au'], x:['aux','à']}]);
+htopic('f4','exam',3,'La liste de courses',1,'Schrijf telkens: hoeveelheid + de/d’ + product.',[
+  {c:'Traduis: <i>twee pakken koffie</i> → deux paquets [[0]] café', a:['de'], nobank:true},
+  {c:'Traduis: <i>Neem je boter? Ja, ik neem een pakje boter.</i> → Tu prends [[0]] beurre ? Oui, je prends un paquet [[1]] beurre.', a:['du','de'], nobank:true},
+  {c:'Traduis: <i>vijf sneetjes kaas</i> → cinq [[0]] de fromage', a:['tranches'], nobank:true},
+  {c:'Traduis: <i>Ik eet geen vlees.</i> → Je ne mange pas [[0]] viande.', a:['de'], nobank:true},
+  {k:'Quelle phrase est correcte ?', o:['Il me faut 300 grammes de farine.','Il me faut 300 grammes de la farine.','Il me faut 300 grammes du farine.','Il me faut 300 grammes des farine.'], a:0},
+  {k:'Quelle phrase est correcte ?', o:['En Belgique, les jeunes aiment les frites.','Au Belgique, les jeunes aiment les frites.','Aux Belgique, les jeunes aiment les frites.','À la Belgique, les jeunes aiment les frites.'], a:0}]);
+
+/* ------------------------------------------------------------------ 5 PRONONCIATION ET ORTHOGRAPHE */
+STORY.f5 = [
+  {t:'Les lettres c et s', h:`<ul><li><b>[s]</b> zoals in salut: een <b>s</b> vooraan (sur), een s na een medeklinker (la danse), <b>ss</b> (paresseux), een <b>c voor e of i</b> (le cinéma, commencer).</li><li><b>[z]</b> zoals in musée: een <b>s tussen twee klinkers</b> (la maison, dangereuse, la télévision).</li><li><b>[k]</b> zoals in carte: een <b>c voor a, o, u</b> (une carotte, un concombre, cuisiner).</li><li>Wil je [s] voor a, o, u? Schrijf <b>ç</b>: nous commen<b>ç</b>ons, un gar<b>ç</b>on, <b>ç</b>a. Wil je [ʒ] voor a, o, u? Schrijf <b>ge</b>: nous man<b>ge</b>ons.</li></ul>`},
+  {t:'Le son [o] comme dans vélo', h:`<p>Je hoort [o], je schrijft: <b>o</b> (la météo, un sac à dos), <b>ô</b> (la côte, bientôt, plutôt), <b>au</b> (chaud, mauvais, des chaussures), <b>eau</b> (beau, l’eau, un gâteau, beaucoup).</p>`}
+];
+htopic('f5','son',1,'Prononciation: c, s, ç, [o]',0,'c voor e/i = [s], c voor a/o/u = [k]; s tussen twee klinkers = [z].',[
+  {k:'Dans <b>la maison</b>, la lettre s se prononce …', o:['[z]','[s]','[k]'], a:0},
+  {k:'Dans <b>le cinéma</b>, la lettre c se prononce …', o:['[s]','[k]','[z]'], a:0},
+  {k:'Dans <b>une carotte</b>, la lettre c se prononce …', o:['[k]','[s]','[z]'], a:0},
+  {k:'Dans <b>paresseux</b>, les lettres ss se prononcent …', o:['[s]','[z]','[k]'], a:0},
+  {c:'Pour avoir le son [s] devant a, o, u, on écrit [[0]]: un garçon.', a:['ç'], x:['c','s']},
+  {mu:'Dans quels mots entends-tu [o] ?', o:['beau','chaud','la côte','la météo','la danse'], a:[0,1,2,3]}]);
+htopic('f5','app',2,'Écris sans fautes',1,'Denk aan de regel: welke klank wil je horen?',[
+  {c:'Complète: nous commen[[0]]ons', a:['ç'], nobank:true},
+  {c:'Complète: nous man[[0]]ons', a:['ge'], nobank:true},
+  {c:'Complète: il fait ch[[0]]d (warm)', a:['au'], nobank:true},
+  {c:'Complète: un gât[[0]] (taart)', a:['eau'], nobank:true},
+  {c:'Complète: la c[[0]]te (kust)', a:['ô'], nobank:true}]);
+
+/* ------------------------------------------------------------------ 6 LE TEMPS ET LES CONSEILS */
+STORY.f6 = [
+  {t:'Les vacances et les activités', h:`<ul><li><i>Tu vas où ? / Vous allez où ?</i> — <b>Je vais à la côte / à la montagne / à la mer / à la campagne. On va / Nous allons …</b></li><li><i>Tu vas faire quoi ? Vous allez faire quelles activités ?</i> — <b>Je vais faire de l’accrobranche / du ski / du VTT / de la plongée / une rando. On va rouler en quad. Nous allons jouer au beach-volley.</b></li></ul>`},
+  {t:'Parler du temps', h:`<ul><li><i>Il fait quel temps ? Tu sais quel temps il va faire ? On prévoit quel temps ?</i></li><li><b>Il fait beau / mauvais / chaud / froid / frais / nuageux.</b> <b>Il y a du soleil / du vent / du brouillard / des nuages / de l’orage.</b> <b>Il pleut</b> (het regent) / <b>il va pleuvoir. Il neige / il va neiger. Il gèle</b> (het vriest).</li><li><i>Il fait quelle température ?</i> — <b>Il fait 15 degrés. La température est de 15 degrés.</b></li><li>Voor de toekomst: <b>il va faire beau, il va pleuvoir</b> (futur proche).</li></ul>`},
+  {t:'Donner des conseils', h:`<ul><li><b>Mon conseil, c’est de / d’</b> + infinitief: <i>Mon conseil, c’est d’emporter un parapluie.</i></li><li><b>N’oublie pas de / N’oubliez pas de</b> + infinitief: <i>N’oublie pas ta crème solaire.</i></li><li><b>Il vaut mieux</b> + infinitief (je doet beter): <i>Il vaut mieux mettre un anorak.</i></li><li><b>Il faut</b> + infinitief: <i>Il faut emporter de l’eau.</i></li><li>Reageren: <b>D’accord. Bonne idée. Très bien. Merci pour le conseil.</b></li></ul>
+    <p>Kleding: une veste (jas), un anorak, un pull, un bonnet, une écharpe, des gants, des lunettes de soleil, de la crème solaire, un parapluie, un maillot de bain.</p>`}
+];
+htopic('f6','voc',1,'Le temps qu’il fait',1,'Il fait + bijvoeglijk naamwoord, il y a + du/de la/des, il pleut, il neige.',[
+  {m:'Combine la phrase et la traduction.', p:[['Il pleut.','Het regent.'],['Il neige.','Het sneeuwt.'],['Il y a du vent.','Het waait.'],['Il y a du brouillard.','Het is mistig.'],['Il gèle.','Het vriest.']]},
+  {c:'Il [[0]] beau aujourd’hui.', a:['fait'], x:['est','a']},
+  {c:'Il [[0]] du soleil.', a:['y a'], x:['fait','est']},
+  {c:'Demain, il va [[0]]. (regenen)', a:['pleuvoir'], x:['pleut','neiger']},
+  {c:'Il fait quelle température ? – Il fait 15 [[0]].', a:['degrés|degres'], x:['heures','euros']}]);
+htopic('f6','cons',1,'Donner des conseils',2,'Mon conseil, c’est de … / N’oublie pas de … / Il vaut mieux … / Il faut … + infinitief.',[
+  {c:'Mon conseil, c’[[0]] d’emporter un parapluie.', a:['est'], x:['a','fait']},
+  {c:'N’oublie [[0]] ta crème solaire !', a:['pas'], x:['plus','jamais']},
+  {c:'Il vaut [[0]] mettre un anorak.', a:['mieux'], x:['bien','plus']},
+  {m:'Combine le temps et le conseil.', p:[['Il fait très chaud.','N’oublie pas ta crème solaire.'],['Il va pleuvoir.','Emporte un parapluie.'],['Il fait froid.','Mets un bonnet et des gants.'],['Il y a du soleil à la mer.','Prends tes lunettes de soleil.']]},
+  {k:'Ton ami te donne un conseil. Comment réagis-tu ?', o:['Merci pour le conseil.','Il pleut.','Tu vas où ?','Il fait 15 degrés.'], a:0}]);
+htopic('f6','app',2,'Une conversation de vacances',1,'Vraag – antwoord: waar? wat doen? welk weer? welke raad?',[
+  {k:'<i>Tu vas où pendant les vacances ?</i>', o:['Je vais à la montagne.','Il fait froid.','Merci pour le conseil.','Il vaut mieux partir.'], a:0},
+  {k:'<i>Vous allez faire quelles activités ?</i>', o:['Nous allons faire du ski.','Nous allons à la côte.','Il neige.','D’accord.'], a:0},
+  {c:'Traduis: <i>Ik ga een wandeltocht maken.</i> → Je vais faire une [[0]].', a:['rando|randonnée|randonnee'], nobank:true},
+  {c:'Traduis: <i>Het is bewolkt.</i> → Il fait [[0]].', a:['nuageux'], nobank:true},
+  {c:'Traduis: <i>Je doet beter een jas aan.</i> → Il vaut [[0]] mettre une [[1]].', a:['mieux','veste'], nobank:true}]);
+htopic('f6','exam',3,'Le temps et les conseils: examenniveau',1,'Lees de situatie en kies een logisch antwoord met het juiste weer en een passende raad.',[
+  {k:'Ton ami écrit sur Snapchat: <i>Demain, on va à la mer ! Il va faire 30 degrés.</i> Que réponds-tu ?', o:['Super ! N’oublie pas ta crème solaire !','Mets un bonnet, il va neiger.','Il fait froid, prends tes gants.','Il y a du brouillard.'], a:0},
+  {k:'Dans les Alpes, il y a un vent fort et il fait 5 degrés. Quel conseil donnes-tu ?', o:['Il vaut mieux mettre un anorak.','Mon conseil, c’est de nager.','N’oublie pas ton maillot de bain.','Il faut mettre des lunettes de soleil seulement.'], a:0},
+  {c:'Complète: <i>Tu [[0]] quel temps il va faire ? – Il va [[1]] beau.</i>', a:['sais','faire'], nobank:true},
+  {c:'Complète: <i>On [[0]] quel temps là-bas ?</i> (voorspellen)', a:['prévoit|prevoit'], nobank:true}]);
+
+/* ------------------------------------------------------------------ 7 FUTUR PROCHE, PASSÉ RÉCENT, PASSÉ COMPOSÉ */
+STORY.f7 = [
+  {t:'Le futur proche', h:`<p>Voor de <b>nabije toekomst</b>: <b>aller</b> (présent) + <b>infinitief</b>. <i>Je <b>vais préparer</b> les pommes de terre. Nous <b>allons manger</b>. Ils <b>vont habiter</b> dans un chalet.</i></p>`},
+  {t:'Le passé récent', h:`<p>Voor iets dat <b>zonet</b> gebeurd is: <b>venir</b> (présent) + <b>de / d’</b> + <b>infinitief</b>. <i>Je <b>viens de faire</b> mon devoir. On <b>vient d’acheter</b> une baguette. Ils <b>viennent d’aller</b> à la boucherie.</i></p><p><i>— Tu vas répondre quand ? — Mais je <b>viens de répondre</b> !</i></p>`},
+  {t:'Le passé composé', h:`<p>Wat je in het verleden gedaan hebt (hier, la semaine passée …): <b>avoir</b> of <b>être</b> (présent) + <b>participe passé</b>.</p>
+    <p>Participe passé: <b>-ER → é</b> (manger → mangé), <b>-IR → i</b> (finir → fini), <b>-RE → u</b> (perdre → perdu). Onregelmatig: avoir → <b>eu</b>, être → <b>été</b>, faire → <b>fait</b>, mettre → <b>mis</b>, prendre → <b>pris</b>, boire → <b>bu</b>, venir → <b>venu</b>.</p>
+    <p>De meeste werkwoorden gebruiken <b>avoir</b>: <i>Hier, nous <b>avons mangé</b> des spaghettis.</i> Met <b>être</b>: monter – descendre, arriver – partir, aller – venir, entrer – sortir, rester, passer, tomber, retourner, rentrer, naître – mourir (en revenir, devenir).</p>
+    <p>Met <b>être</b> komt de participe overeen met het onderwerp: <i>Elle est rentré<b>e</b>. Nous sommes parti<b>s</b>. Elles sont tombé<b>es</b>.</i> Gemengde groep (minstens één man): mannelijk meervoud.</p>`}
+];
+htopic('f7','reg',1,'Les trois temps',0,'Futur proche: aller + inf. Passé récent: venir de + inf. Passé composé: avoir/être + participe passé.',[
+  {c:'Le futur proche = aller + [[0]].', a:['infinitif|infinitief'], x:['participe passé','présent']},
+  {c:'Le passé récent = venir + [[0]] + infinitif.', a:['de|de / d’'], x:['à','pour']},
+  {c:'Le passé composé = avoir ou être + [[0]].', a:['participe passé|participe passe'], x:['infinitif','présent']},
+  {m:'Combine le verbe et le participe passé.', p:[['faire','fait'],['prendre','pris'],['mettre','mis'],['avoir','eu'],['être','été']]},
+  {mu:'Quels verbes se conjuguent avec <b>être</b> au passé composé ?', o:['tomber','partir','arriver','manger','faire','prendre'], a:[0,1,2]},
+  {c:'-ER → é, -IR → i, -RE → [[0]] (perdre → perdu)', a:['u'], x:['é','i']}]);
+htopic('f7','fp',2,'Futur proche et passé récent',1,'Vervoeg aller of venir; het tweede werkwoord blijft infinitief.',[
+  {c:'Ce soir, nous (manger) [[0]] [[1]] des spaghettis. (futur proche)', a:['allons','manger'], nobank:true},
+  {c:'Il a besoin d’argent, donc il (chercher) [[0]] [[1]] du travail. (futur proche)', a:['va','chercher'], nobank:true},
+  {c:'En été, ils (faire) [[0]] [[1]] du vélo. (futur proche)', a:['vont','faire'], nobank:true},
+  {c:'Tu vas partir quand ? – Mais je [[0]] [[1]] partir ! (passé récent)', a:['viens','de'], nobank:true},
+  {c:'Ils vont déménager quand ? – Mais ils [[0]] de déménager !', a:['viennent'], nobank:true},
+  {c:'Nous [[0]] de manger. (passé récent)', a:['venons'], nobank:true}]);
+htopic('f7','pc',2,'Le passé composé',2,'Avoir of être? Met être: overeenkomst met het onderwerp (e, s, es).',[
+  {c:'Hier, nous [[0]] [[1]] des spaghettis. (manger)', a:['avons','mangé|mange'], nobank:true},
+  {c:'Tu [[0]] [[1]] ton vélo ? (trouver)', a:['as','trouvé|trouve'], nobank:true},
+  {c:'Il [[0]] [[1]] un gâteau. (faire)', a:['a','fait'], nobank:true},
+  {c:'Elle [[0]] [[1]] avant minuit. (rentrer)', a:['est','rentrée|rentree'], nobank:true},
+  {c:'Nous [[0]] [[1]] à temps. (partir, wij = jongens)', a:['sommes','partis'], nobank:true},
+  {c:'Le prof [[0]] [[1]] dans la cour. (tomber)', a:['est','tombé|tombe'], nobank:true},
+  {c:'Vous [[0]] [[1]] dans votre nouveau lit ? (dormir)', a:['avez','dormi'], nobank:true},
+  {c:'J’[[0]] [[1]] le bus. (prendre)', a:['ai','pris'], nobank:true}]);
+htopic('f7','exam',3,'Quel temps ? Examenniveau',3,'Signaalwoorden: demain/ce soir → futur proche; il y a cinq minutes/zonet → passé récent; hier/la semaine passée → passé composé.',[
+  {c:'Tu as déjà coupé le gazon ? – Non, mais je [[0]] couper le gazon samedi.', a:['vais'], nobank:true},
+  {c:'Vous avez déjà fait les courses ? – Non, mais nous [[0]] les faire dans une heure.', a:['allons'], nobank:true},
+  {c:'Jean, Fatima et Olga sont [[0]] à Charleroi. (descendre)', a:['descendus'], nobank:true},
+  {c:'La semaine passée, mes cousines sont [[0]] à Paris. (aller)', a:['allées|allees'], nobank:true},
+  {k:'Quelle phrase est correcte ?', o:['Hier, j’ai fait mes devoirs.','Hier, je suis fait mes devoirs.','Hier, je vais faire mes devoirs.','Hier, j’ai faire mes devoirs.'], a:0},
+  {k:'Quelle phrase est correcte ?', o:['Elles sont arrivées à huit heures.','Elles ont arrivé à huit heures.','Elles sont arrivé à huit heures.','Elles sont arriver à huit heures.'], a:0},
+  {k:'<i>Il y a cinq minutes, ...</i> Quel temps choisis-tu ?', o:['je viens de téléphoner','je vais téléphoner','je téléphonerai demain','je vais téléphoner ce soir'], a:0}]);
+
+/* ------------------------------------------------------------------ 8 LE FÉMININ ET LE PLURIEL DU SUBSTANTIF */
+STORY.f8 = [
+  {t:'Le féminin du substantif', h:`<p>Meestal: <b>mannelijk + e</b>: un ami → une ami<b>e</b>, un cousin → une cousin<b>e</b>, un Français → une Français<b>e</b>, un client → une client<b>e</b>.</p>
+    <p>Speciale vormen: <b>-er → -ère</b> (boulanger → boulangère), <b>-eur → -euse</b> (coiffeur → coiffeuse, danseur → danseuse), <b>-teur → -trice</b> (directeur → directrice), <b>-ien → -ienne</b> (Italien → Italienne), <b>-on → -onne</b> (champion → championne), <b>-f → -ve</b> (sportif → sportive), <b>-e blijft</b> (un élève → une élève, un prof → une prof).</p>
+    <p>Andere woorden: un frère → une sœur, un garçon → une fille, un fils → une fille, un père → une mère, un homme → une femme, un monsieur → une dame, un mari → une femme, un oncle → une tante, un neveu → une nièce, un grand-père → une grand-mère, un beau-frère → une belle-sœur, un petit-fils → une petite-fille.</p>`},
+  {t:'Le pluriel du substantif', h:`<p>Meestal: <b>enkelvoud + s</b>: un frère → des frère<b>s</b>.</p><p>Speciaal: <b>-s, -x, -z blijven</b> (un prix → des prix, un bras → des bras); <b>-eau → -eaux</b> (un gâteau → des gâteau<b>x</b>, un tableau → des tableaux); <b>-eu → -eux</b> (un jeu → des jeu<b>x</b>, un neveu → des neveux); <b>-al → -aux</b> (un cheval → des chev<b>aux</b>, un animal → des animaux).</p><p>Altijd meervoud: les vacances, les ciseaux, les cheveux, les lunettes.</p>`}
+];
+htopic('f8','reg',1,'Les règles',0,'Vrouwelijk: + e, -er → -ère, -eur → -euse, -teur → -trice, -ien → -ienne. Meervoud: + s, -eau/-eu → x, -al → -aux.',[
+  {m:'Combine le masculin et le féminin.', p:[['un boulanger','une boulangère'],['un coiffeur','une coiffeuse'],['un directeur','une directrice'],['un Italien','une Italienne'],['un champion','une championne']]},
+  {m:'Combine le masculin et le féminin.', p:[['un frère','une sœur'],['un oncle','une tante'],['un homme','une femme'],['un neveu','une nièce'],['un fils','une fille']]},
+  {c:'Le pluriel de <i>un gâteau</i> est des [[0]].', a:['gâteaux|gateaux'], x:['gâteaus','gâteau']},
+  {c:'Le pluriel de <i>un cheval</i> est des [[0]].', a:['chevaux'], x:['chevals','cheval']},
+  {c:'Le pluriel de <i>un prix</i> est des [[0]].', a:['prix'], x:['prixs','prixes']}]);
+htopic('f8','app',2,'Féminin et pluriel dans la phrase',1,'Vrouwelijk? Pas ook het lidwoord en het bijvoeglijk naamwoord aan.',[
+  {c:'Mon père est coiffeur et ma mère est [[0]].', a:['coiffeuse'], nobank:true},
+  {c:'Cet athlète est un grand sportif; sa femme est une grande [[0]].', a:['sportive'], nobank:true},
+  {c:'Alessandro est un Italien et Isabella est une [[0]].', a:['Italienne|italienne'], nobank:true},
+  {c:'Mes frères aiment jouer à des [[0]] vidéo. (jeu)', a:['jeux'], nobank:true},
+  {c:'Nous avons deux [[0]]. (cheval)', a:['chevaux'], nobank:true},
+  {c:'Ma maman est une [[0]]. (Français)', a:['Française|francaise|française'], nobank:true},
+  {c:'Prenez les [[0]] et coupez la feuille. (schaar)', a:['ciseaux'], nobank:true}]);
+htopic('f8','exam',3,'Réécris au féminin ou au pluriel',1,'Verander alle woorden die mee moeten: lidwoord, naamwoord, bijvoeglijk naamwoord.',[
+  {c:'C’est un père curieux ? – Non, c’est une [[0]] curieuse.', a:['mère|mere'], nobank:true},
+  {c:'C’est une grande championne ? – Non, c’est un grand [[0]].', a:['champion'], nobank:true},
+  {c:'Il a un petit-fils intelligent ? – Non, il a une [[0]] intelligente.', a:['petite-fille|petite fille'], nobank:true},
+  {c:'Au pluriel: <i>le tableau connu</i> → les [[0]] connus', a:['tableaux'], nobank:true},
+  {c:'Au singulier: <i>ses animaux domestiques</i> → son [[0]] domestique', a:['animal'], nobank:true},
+  {k:'Réécris au féminin: <i>Je suis un sportif. Les moniteurs sont sympas.</i>', o:['Je suis une sportive. Les monitrices sont sympas.','Je suis une sportife. Les moniteuses sont sympas.','Je suis un sportive. Les moniteurs sont sympas.','Je suis une sportif. Les monitrices sont sympas.'], a:0}]);
+
+/* ------------------------------------------------------------------ SCHRIJF- EN SPREEKOPDRACHTEN */
+STORY.fS = [
+  {t:'Schrijf je opdrachten op voorhand en studeer ze in', h:`<p>Je kent de schrijf- en spreekopdrachten al: <b>schrijf ze thuis op voorhand</b>, verbeter ze met de checklist, laat ze nalezen en <b>studeer ze in</b>: lees ze een paar keer luidop en schrijf ze één keer uit je hoofd. Leer vooral de <b>vaste zinnen</b> (taalhandelingen) vanbuiten.</p>`},
+  {t:'Checklist: altijd nalezen', h:`<ul><li><b>Werkwoorden</b>: juiste uitgang bij het onderwerp (je parle, tu parles, nous parlons …); onregelmatige werkwoorden (être, avoir, aller, faire, venir, mettre, prendre).</li><li><b>Tijd</b>: nu → présent, straks → futur proche (aller + inf.), zonet → passé récent (venir de + inf.), gisteren → passé composé (avoir/être + participe; met être: overeenkomst!).</li><li><b>Lidwoorden</b>: du/de la/de l’/des; na een hoeveelheid of ontkenning <b>de/d’</b>.</li><li><b>Vrouwelijk en meervoud</b>: une amie, des gâteaux.</li><li><b>Accenten</b> (é, è, à, ç) en hoofdletters; een aanspreking en een slot.</li></ul>`},
+  {t:'Opdrachten uit trajet 1', h:`<ul><li><b>Een WhatsApp-gesprek met je mamie</b>: je bent je boodschappenlijst vergeten. Vraag welke producten en hoeveel (<i>Mamie, il faut combien d’œufs ? Tu veux du fromage râpé ?</i>). Gebruik hoeveelheden met <b>de</b>.</li><li><b>Een boodschappenlijst / ingrediëntenlijst</b> voor een gerecht (crêpes, quiche lorraine, spaghetti bolognaise): elk product met een <b>hoeveelheid + de</b> (300 grammes de farine, un litre de lait, trois œufs).</li><li><b>Een gesprek op de markt</b> (spreken): begroeten, <i>Je voudrais …, C’est tout, Ça fait combien ?, Par carte</i>, afscheid.</li><li><b>Jezelf en je familie voorstellen</b>: naam, leeftijd, woonplaats, familie, hobby’s (présent).</li></ul>`},
+  {t:'Opdrachten uit trajet 2', h:`<ul><li><b>Een kaartje of bericht vanop vakantie</b> aan je nicht: waar je bent, het weer (<i>Il fait beau, il y a du soleil</i>), wat je gedaan hebt (passé composé), wat je nog gaat doen (futur proche), een groet (<i>Grosses bises !</i>).</li><li><b>Een Snapchat-bericht beantwoorden</b>: praat over het weer en geef raad (<i>Mon conseil, c’est de …, N’oublie pas …, Il vaut mieux …</i>).</li><li><b>Het weerbericht</b> voorstellen of beschrijven welk weer het gaat zijn (<i>il va faire beau, il va pleuvoir</i>).</li><li><b>Een blogtekst</b> over wat je deed (passé composé met avoir en être, overeenkomst!).</li></ul>`}
+];
+htopic('fS','crit',1,'Waar let je op?',1,'Werkwoorden, tijd, lidwoorden, vrouwelijk/meervoud, accenten. Op voorhand schrijven en instuderen.',[
+  {mu:'Wat doe je met de schrijfopdrachten vóór het examen?', o:['op voorhand schrijven','nalezen met de checklist en verbeteren','luidop lezen en uit je hoofd opschrijven','niets, ik improviseer'], a:[0,1,2]},
+  {k:'Je schrijft een kaartje over wat je <b>gisteren</b> deed. Welke tijd gebruik je?', o:['le passé composé','le futur proche','le présent','le passé récent'], a:0},
+  {k:'In een ingrediëntenlijst schrijf je …', o:['300 grammes de farine','300 grammes du farine','300 grammes de la farine','300 grammes des farine'], a:0},
+  {k:'Hoe sluit je een kaartje aan je nicht af?', o:['Grosses bises !','Vous désirez ?','C’est à qui ?','Ça fait combien ?'], a:0}]);
+htopic('fS','toep',2,'Verbeter de opdracht',3,'Zoek per zin het werkwoord en het lidwoord: klopt de vorm?',[
+  {c:'Verbeter: <i>Hier, je suis mangé une crêpe.</i> → Hier, j’[[0]] mangé une crêpe.', a:['ai'], nobank:true},
+  {c:'Verbeter: <i>Ma sœur est parti à la mer.</i> → Ma sœur est [[0]] à la mer.', a:['partie'], nobank:true},
+  {c:'Verbeter: <i>Il me faut un kilo des pommes.</i> → un kilo [[0]] pommes', a:['de'], nobank:true},
+  {c:'Verbeter: <i>Demain, nous allons faisons du ski.</i> → Demain, nous allons [[0]] du ski.', a:['faire'], nobank:true}]);
+htopic('fS','exam',3,'Klaar voor het examen?',3,'De dag voor het examen lees je je opdrachten nog eens luidop. Niets nieuws meer.',[
+  {k:'Welke zin past in een vakantiekaartje?', o:['Ici, il fait beau et hier, nous avons fait du VTT.','C’est à qui ?','Vous payez comment ?','Quatre fois quinze font soixante.'], a:0},
+  {k:'Welke zin geeft een raad?', o:['N’oublie pas ton parapluie !','Il pleut.','Je vais à la côte.','Hier, il a plu.'], a:0},
+  {k:'Wanneer studeer je je schrijfopdrachten in?', o:['ruim vóór de herhalingsnamiddag','pas op het examen','nooit','de avond voor het examen voor het eerst'], a:0}]);
+
+/* ===================== LESSEN ALS MODULES ===================== */
+const FRA_MODULES = lessonSubject({id:'fra', pre:'f', name:'Frans', hdr:'Frans · Univers français 2', ic:'chat', storyName:'La théorie',
+  desc:'Univers français 2 – trajet 1 en 2: courses, verbes, partitif, temps, passé composé …',
+  lvl:{1:'Ken je het?', 2:'Pas het toe', 3:'Examenniveau'},
+  lvlDesc:{1:'Ken je het? Woorden, regels en vaste zinnen.', 2:'Pas het toe in zinnen.', 3:'Examenniveau: gemengde opdrachten zoals op het examen.'},
+  intro:'Elke les begint met <b>la théorie</b>: die nemen we samen door. Daarna oefen je in drie levels: <b>Ken je het?</b>, <b>Pas het toe</b> en <b>Examenniveau</b>. Woordenschat leer je per groepje van 8 woorden: luidop zeggen, Frans bedekken, opschrijven en verbeteren.'}, [
+  ['f1','1','Faire des courses','Trajet 1 · Faire des courses','Winkels, producten, verpakkingen, een gesprek in de winkel, betalen.'],
+  ['f2','2','Les verbes au présent','Trajet 1 · Les verbes en -ER, -IR, -RE et quelques verbes irréguliers','Vervoegen in de indicatif présent.'],
+  ['f3','3','Les nombres','Trajet 1 · Chiffres et lettres','Getallen van 0 tot 1000 en bewerkingen.'],
+  ['f4','4','L’article partitif','Trajet 1 · L’article partitif et la quantité','Du, de la, de l’, des, de; hoeveelheden; landen en specialiteiten.'],
+  ['f5','5','Uitspraak en spelling','Trajet 1 en 2 · Les lettres c et s, le son [o]','c, s, ç, ge en de [o]-klank.'],
+  ['f6','6','Le temps et les conseils','Trajet 2 · Parler du temps / Donner des conseils','Vakantie, activiteiten, het weer, raad geven, kleding.'],
+  ['f7','7','Futur proche et passé','Trajet 2 · Le futur proche, le passé récent, le passé composé','Aller + inf., venir de + inf., avoir/être + participe passé.'],
+  ['f8','8','Féminin et pluriel','Trajet 2 · Le féminin et le pluriel du substantif','Vrouwelijke vormen en meervoud van zelfstandige naamwoorden.'],
+  ['fS','S','Schrijfopdrachten','Schrijf- en spreekopdrachten: op voorhand schrijven en instuderen','Checklist en de opdrachten van trajet 1 en 2.']
 ]);
 
 const SC = r => r.frac == null ? (r.ok ? 1 : 0) : r.frac;
@@ -3249,13 +3606,19 @@ function planTasks(ex){
     const vn = SUBJ[ex.vak].name; T.push({vak:ex.vak, mod:m.id, lvl:'S', min:20, label:`${vn} · les ${m.code} ${m.short}: de theorie samen doornemen`});
     [1,2,3].forEach(l => T.push({vak:ex.vak, mod:m.id, lvl:l, min:l===1 ? 15 : 20, label:`${vn} · les ${m.code}: level ${l} (${LV(m)[l]})`})); });
   else { const n = Math.max(1, +ex.lessen || 6); for(let i = 1; i <= n; i++){ T.push({vak:ex.vak, min:30, label:`${ex.name || vakLabel(ex.vak)}: les/hoofdstuk ${i} instuderen`}); T.push({vak:ex.vak, min:20, label:`${ex.name || vakLabel(ex.vak)}: les/hoofdstuk ${i} inoefenen (oefeningen, kernwoorden)`}); } }
-  return T.filter(t => !(t.mod && t.lvl!=='S' && lp(t.mod, t.lvl).passed));
+  /* schrijfopdrachten: op voorhand schrijven (halverwege) en instuderen (vóór de herhalingsnamiddag) */
+  const W = WRITE[ex.vak] || (ex.vak==='wis' ? [] : [`de schrijfopdrachten van ${ex.name || vakLabel(ex.vak)}`]), nm = ex.name || vakLabel(ex.vak), wm = SUBJ[ex.vak] && SUBJ[ex.vak].mods.find(m => m.code==='S');
+  const keep = T.filter(t => !(t.mod && t.lvl!=='S' && lp(t.mod, t.lvl).passed)), mid = Math.ceil(keep.length/2);
+  keep.splice(mid, 0, ...W.map(w => ({vak:ex.vak, min:30, write:true, mod:wm && wm.id, lvl:wm ? 'S' : null, label:`✍️ ${nm}: schrijf ${w} op voorhand (kladversie, nalezen met de checklist, netversie)`})));
+  W.forEach(w => keep.push({vak:ex.vak, min:15, write:true, mod:wm && wm.id, lvl:wm ? 'S' : null, label:`✍️ ${nm}: studeer ${w} in (luidop lezen, één keer uit je hoofd schrijven)`}));
+  return keep;
 }
+const WRITE = {ned:['de campagneaffiche (les 4)','de tekst met een vergelijkend verband (les 12)','het noodgesprek en de voicemail (les 6, luidop)'], eng:['the formal email','the video about yourself','the WhatsApp message and Instagram post'], ges:[], fra:['het WhatsApp-gesprek met mamie en de boodschappenlijst (trajet 1)','het vakantiekaartje en het Snapchat-bericht (trajet 2)','het gesprek op de markt (luidop)']};
 function planReview(ex, kind){
   const nm = ex.name || vakLabel(ex.vak), H = SUBJ[ex.vak] && SUBJ[ex.vak].mods.find(m => m.code==='H');
   return kind==='herh'
     ? {vak:ex.vak, min:60, review:true, mod:H && H.id, lvl:H ? 1 : null, label:`${nm}: herhalingsnamiddag. Herhaal je samenvattingen en je fouten (Mijn voortgang). Niets nieuws meer!`}
-    : {vak:ex.vak, min:90, review:true, mod:H && H.id, lvl:H ? 2 : null, label:`${nm}: herhalen voor het examen van morgen. Alles door elkaar, je moeilijke punten nog eens. Niets nieuws instuderen.`};
+    : {vak:ex.vak, min:90, review:true, mod:H && H.id, lvl:H ? 2 : null, label:`${nm}: herhalen voor het examen van morgen. Alles door elkaar, je moeilijke punten en je schrijfopdrachten nog eens lezen. Niets nieuws instuderen.`};
 }
 /* ---- de planning berekenen ---- */
 function planBuild(P){
@@ -3387,6 +3750,7 @@ function viewPlanWizard(a){
   if(step===4){
     const P = {exams: D.exams.filter(e => e.on && e.date).map(e => ({vak:e.vak, name:e.name, date:e.date, herh:e.herh, lessen:e.lessen})), hobbies:(D.hobbies || []).filter(h => h.name), cap:D.cap, freeAfternoon:D.freeAfternoon, examCap:D.examCap || 180, start:todayS()};
     const R = planBuild(P), keys = Object.keys(R.days).sort();
+    a.append(el('div', 'tip', `${ICON('bulb')}<div><b>Schrijfopdrachten</b> (✍️): die ken je al. Schrijf ze <b>op voorhand</b>, verbeter ze met de checklist bij <i>Schrijfopdrachten</i> en <b>studeer ze in</b>. Dan sta je sterk op het examen.</div>`));
     a.append(el('p', 'lead', 'Dit is mijn voorstel. Bekijk het rustig. Akkoord? Klik dan op <b>Dit is mijn planning</b>. Je kan ze later altijd aanpassen.'));
     R.warn.forEach(w => a.append(el('div', 'tip', `${ICON('bulb')}<div>${w}</div>`)));
     const c = el('div', 'card'), t = el('table', 't plprev');
