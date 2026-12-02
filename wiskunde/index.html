@@ -2021,24 +2021,30 @@ const fmtSc = x => (Math.round(x*10)/10).toString().replace('.', ',');
 /* ===================== SCHERMEN ===================== */
 const VAKKEN = [
   {id:'wis', name:'Wiskunde', ic:'calc', ready:true, desc:'Diagnostische module en modules 1 tot 5'},
-  {id:'ned', name:'Nederlands', ic:'book', ready:false},
+  {id:'ned', name:'Nederlands', ic:'book', ready:false, desc:''},
   {id:'fra', name:'Frans', ic:'chat', ready:false},
-  {id:'eng', name:'Engels', ic:'globe', ready:false},
+  {id:'eng', name:'Engels', ic:'globe', ready:false, desc:''},
   {id:'ges', name:'Geschiedenis', ic:'clock', ready:true, desc:'De klassieke oudheid: les 1 tot 7 en les 12'}
 ];
 const LVLNAME = {1:'basis', 2:'oefenen', 3:'verdieping', T:'theorie', B:'bewijs'};
 const GESLVL = {1:'Ken je het?', 2:'Leg verbanden', 3:'Inzicht'};
+/* vakken met lessen en een verhaal (geschiedenis, Nederlands, Engels …): SUBJ[id] = {name, hdr, ic, lvl, intro, mods} */
+if(typeof SUBJ === 'undefined') var SUBJ = {};
+Object.values(SUBJ).forEach(sj => { const v = VAKKEN.find(x => x.id===sj.id); if(v){ v.ready = true; v.desc = sj.desc; } });
+const isStorySubj = id => !!SUBJ[id];
+const LV = m => (m && SUBJ[m.subject] && SUBJ[m.subject].lvl) || GESLVL;
+const SJ = m => SUBJ[m && m.subject] || {name:'Geschiedenis', hdr:'Geschiedenis'};
 const LVLTITLE = l => l==='T' ? 'Theorie' : l==='B' ? 'Bewijs' : 'Level ' + l;
 const hasLevels = m => !!(m.levels && m.levels[1]);
 const hasTheory = m => !!(THEORY[m.id] && THEORY[m.id].length);
 const usable = m => hasLevels(m) || hasTheory(m);
 const THEORY_N = m => m.theoryN || (m.id==='m05' ? 10 : 8);
 const app = () => document.getElementById('app');
-const ALLMODS = () => [...MODULES, ...GES_MODULES];
+const ALLMODS = () => [...MODULES, ...Object.values(SUBJ).flatMap(sj => sj.mods)];
 const modById = id => ALLMODS().find(m => m.id===id);
-const subjMods = () => S.vak==='ges' ? GES_MODULES : MODULES;
-const isGes = m => m && m.subject==='ges';
-const vakName = m => isGes(m) ? 'Geschiedenis' : (SITE_ID==='w2' ? 'Wiskunde 2de jaar' : SITE_ID==='w1' ? 'Wiskunde 1ste jaar' : 'Wiskunde');
+const subjMods = () => SUBJ[S.vak] ? SUBJ[S.vak].mods : MODULES;
+const isGes = m => !!(m && m.subject && SUBJ[m.subject]);
+const vakName = m => isGes(m) ? SJ(m).name : (SITE_ID==='w2' ? 'Wiskunde 2de jaar' : SITE_ID==='w1' ? 'Wiskunde 1ste jaar' : 'Wiskunde');
 const modLabel = m => m.code==='D' ? 'diagnostische module' : isGes(m) ? (m.code==='H' ? 'herhaling' : 'les ' + m.code) : 'module ' + m.code;
 const modFull = m => m.code==='D' ? 'Diagnostische module' : isGes(m) ? (m.code==='H' ? 'Herhaling alle lessen' : 'Les ' + m.code + ' ' + m.short) : 'M0' + m.code + ' ' + m.short;
 let VIEW = {name:'home'};
@@ -2065,7 +2071,7 @@ function renderNav(){
     if(cur) b.setAttribute('aria-current','page'); if(dis){ b.disabled = true; b.style.opacity = .45; b.style.cursor = 'not-allowed'; }
     b.addEventListener('click', () => leave(fn)); li.append(b); nav.append(li); };
   add('home', '', 'Start', VIEW.name==='home', () => go({name:'home'}));
-  if((S.vak==='wis' || S.vak==='ges') && S.name){
+  if((S.vak==='wis' || isStorySubj(S.vak)) && S.name){
     const vk = VAKKEN.find(v => v.id===S.vak);
     add(vk.ic, '', vk.name, VIEW.name==='subject', () => go({name:'subject'}));
     subjMods().forEach(m => add(m.ic, m.code, m.short, (VIEW.name==='module'||VIEW.name==='run'||VIEW.name==='result'||VIEW.name==='story') && VIEW.mod===m.id, () => go({name:'module', mod:m.id}), !usable(m)));
@@ -2111,7 +2117,7 @@ function viewHome(a){
 
 /* ---- vak: overzicht modules ---- */
 function viewSubject(a){
-  if(S.vak==='ges') return viewGesSubject(a);
+  if(isStorySubj(S.vak)) return viewGesSubject(a);
   setHeader('Wiskunde · proefexamens', 'Wiskunde', 'kies een module');
   a.append(head('calc', 'Kies een module'));
   a.append(el('p','lead','Studeer eerst de theorie van een module en maak de theorietoets. Daarna gaan de oefenlevels open: level 1 (basis), level 2 (oefenen) en level 3 (verdieping).'));
@@ -2124,11 +2130,12 @@ function viewSubject(a){
 }
 
 function viewGesSubject(a){
-  setHeader('Geschiedenis · klassieke oudheid', 'Geschiedenis', 'kies een les');
-  a.append(head('clock', 'Kies een les'));
-  a.append(el('p','lead','Elke les heeft een <b>verhaal</b> om te leren en drie korte levels: <b>Ken je het?</b>, <b>Leg verbanden</b> en <b>Inzicht</b>. Haal je 80 %, dan gaat het volgende level open. Twijfel je nog? Lees dan eerst het verhaal.'));
+  const sj = SUBJ[S.vak], L3 = sj.lvl || GESLVL;
+  setHeader(sj.hdr, sj.name, 'kies een les');
+  a.append(head(sj.ic || 'clock', 'Kies een les'));
+  a.append(el('p','lead', sj.intro || `Elke les heeft een <b>verhaal</b> om te leren en drie korte levels: <b>${L3[1]}</b>, <b>${L3[2]}</b> en <b>${L3[3]}</b>. Haal je 80 %, dan gaat het volgende level open. Twijfel je nog? Lees dan eerst het verhaal.`));
   const tiles = el('div','tiles');
-  GES_MODULES.forEach(m => { const pips = [1,2,3].map(l => { const p = lp(m.id,l); return `<span class="pip ${p.passed?'on':p.tries?'half':''}"></span>`; }).join('');
+  sj.mods.forEach(m => { const pips = [1,2,3].map(l => { const p = lp(m.id,l); return `<span class="pip ${p.passed?'on':p.tries?'half':''}"></span>`; }).join('');
     const t = el('button','tile', `<span class="t-ic">${ICON(m.ic)}</span><b>${m.code==='H' ? '' : 'Les '+m.code+' · '}${m.short}</b><small>${m.desc}</small><span class="pips">${pips}</span>`);
     t.type='button'; t.addEventListener('click', () => go({name:'module', mod:m.id})); tiles.append(t); });
   a.append(tiles);
@@ -2136,7 +2143,7 @@ function viewGesSubject(a){
 }
 function viewStory(a, m, sec){
   const st = STORY[m.id] || [];
-  setHeader('Geschiedenis · ' + modLabel(m), 'Het verhaal', m.short);
+  setHeader(SJ(m).name + ' · ' + modLabel(m), SJ(m).storyName || 'Het verhaal', m.short);
   a.append(head('book', `${m.code}. ${m.title}`));
   a.append(el('p','lead','Lees rustig. De belangrijke woorden staan in het vet: die moet je kennen en kunnen uitleggen.'));
   const c = el('div','card story');
@@ -2150,7 +2157,7 @@ function viewStory(a, m, sec){
 
 /* ---- module: de drie levels ---- */
 function viewModule(a, m){
-  if(isGes(m)) setHeader('Geschiedenis · klassieke oudheid', m.code==='H' ? 'Herhaling' : 'Les ' + m.code, m.short);
+  if(isGes(m)) setHeader(SJ(m).hdr, m.code==='H' ? 'Herhaling' : 'Les ' + m.code, m.short);
   else setHeader('Wiskunde · proefexamens', m.code==='D' ? 'Wiskunde' : 'Module ' + m.code, m.code==='D' ? 'diagnostische module' : m.short.toLowerCase());
   a.append(head(m.ic, m.title, m.code==='D' || m.code==='H' ? '' : m.code + '.'));
   if(m.intro) a.append(el('p','lead', m.intro));
@@ -2183,7 +2190,7 @@ function viewModule(a, m){
     const row = el('div','lvl-row' + (open?'':' locked') + (p.passed?' done':''));
     row.append(el('span','lnum', p.passed ? '✓' : String(l)));
     const status = !open ? (l===1 ? '🔒 Gaat open als je de theorietoets haalt (6 op 8).' : `🔒 Gaat open als je level ${l-1} haalt (80 %).`) : p.tries ? `Beste score: ${Math.round(p.best*100)} % · ${p.tries} keer geprobeerd · ${fmtTime(p.sec)} geoefend` : `${L.items.length} vragen · ongeveer 10 minuten`;
-    row.append(el('div','ltxt', `<b>Level ${l} · ${isGes(m) ? GESLVL[l] : LVLNAME[l]}</b><small>${L.desc}</small><br><small>${status}</small>`));
+    row.append(el('div','ltxt', `<b>Level ${l} · ${isGes(m) ? LV(m)[l] : LVLNAME[l]}</b><small>${L.desc}</small><br><small>${status}</small>`));
     if(open){ const b = el('button','btn big', p.tries ? (p.passed ? 'Opnieuw' : 'Probeer opnieuw') : 'Start'); b.type='button'; b.addEventListener('click', () => startLevel(m.id, l)); row.append(b); }
     list.append(row); });
   a.append(list);
@@ -2208,7 +2215,7 @@ function startLevel(modId, lvl, focus){
 }
 function viewRun(a){
   const m = modById(RUN.mod), sk = SKILLS[RUN.items[RUN.i]];
-  setHeader(vakName(m) + ' · ' + modLabel(m), LVLTITLE(RUN.lvl), (typeof RUN.lvl==='number' ? (isGes(m) ? GESLVL[RUN.lvl].toLowerCase() : LVLNAME[RUN.lvl]) : (isGes(m) ? m.short : m.short.toLowerCase())) + (RUN.retry ? ' · herkansing' : ''));
+  setHeader(vakName(m) + ' · ' + modLabel(m), LVLTITLE(RUN.lvl), (typeof RUN.lvl==='number' ? (isGes(m) ? LV(m)[RUN.lvl].toLowerCase() : LVLNAME[RUN.lvl]) : (isGes(m) ? m.short : m.short.toLowerCase())) + (RUN.retry ? ' · herkansing' : ''));
   const n = RUN.items.length;
   const top = el('div','run-top', `<span>Vraag ${RUN.i+1} van ${n}</span><span>${m.short} · ${LVLTITLE(RUN.lvl).toLowerCase()}</span>`);
   const bar = el('div','bar', `<span style="width:${Math.round(RUN.i/n*100)}%"></span>`);
@@ -2249,7 +2256,7 @@ function finishLevel(){
   RUN.done = true; const m = modById(RUN.mod), n = RUN.items.length, score = scoreOf(RUN), p = score/n;
   const st = lp(RUN.mod, RUN.lvl); st.tries++; st.sec += RUN.sec; st.best = Math.max(st.best, p); if(p >= passOf(RUN.lvl) - 1e-9) st.passed = true; saveS();
   const wrong = [...new Set(RUN.res.filter(r => SC(r) < .5).map(r => r.skill))];
-  sendRow({NAAM:S.name, VAK:vakName(m), MODULE:modFull(m), LEVEL:`${typeof RUN.lvl==='number' ? 'Level '+RUN.lvl+' '+(isGes(m) ? GESLVL[RUN.lvl] : LVLNAME[RUN.lvl]) : LVLTITLE(RUN.lvl)}${RUN.retry?' (herkansing)':''}`,
+  sendRow({NAAM:S.name, VAK:vakName(m), MODULE:modFull(m), LEVEL:`${typeof RUN.lvl==='number' ? 'Level '+RUN.lvl+' '+(isGes(m) ? LV(m)[RUN.lvl] : LVLNAME[RUN.lvl]) : LVLTITLE(RUN.lvl)}${RUN.retry?' (herkansing)':''}`,
     SCORE:`${fmtSc(score)}/${n} (${Math.round(p*100)}%)`, TIJD:(Math.round(RUN.sec/6)/10).toString().replace('.',','), HERHALEN: wrong.map(s => SKILLS[s].name).join('; ') || '-',
     RESULTAAT: p >= passOf(RUN.lvl) - 1e-9 ? 'begrepen' : p >= .6 ? 'bijna' : 'nog niet'});
   if(typeof w2After==='function') w2After(m, p, RUN);
@@ -2260,7 +2267,7 @@ function viewResult(a){
   const num = typeof RUN.lvl==='number';
   if(typeof w2Result==='function' && w2Result(a, m, p)) return;
   setHeader(vakName(m) + ' · ' + modLabel(m), LVLTITLE(RUN.lvl), 'resultaat');
-  a.append(head('chart', num ? `Resultaat level ${RUN.lvl} · ${isGes(m) ? GESLVL[RUN.lvl] : LVLNAME[RUN.lvl]}` : `Resultaat ${LVLTITLE(RUN.lvl).toLowerCase()} · ${m.short}`));
+  a.append(head('chart', num ? `Resultaat level ${RUN.lvl} · ${isGes(m) ? LV(m)[RUN.lvl] : LVLNAME[RUN.lvl]}` : `Resultaat ${LVLTITLE(RUN.lvl).toLowerCase()} · ${m.short}`));
   const lvlTxt = passed ? (p===1 ? 'alles juist!' : 'begrepen') : p >= .6 ? 'bijna' : 'nog niet';
   a.append(el('div','score', `<span class="big">${fmtSc(score)} / ${n}</span><span>${Math.round(p*100)} % · geoefend: ${fmtTime(RUN.sec)}</span><span class="lvl">${lvlTxt}</span>`));
   const c = el('div','card');
@@ -2296,12 +2303,12 @@ function viewResult(a){
 
 /* ---- voortgang (voor leerling en ouder, op dit toestel) ---- */
 function viewProgress(a){
-  setHeader((S.vak==='ges' ? 'Geschiedenis' : 'Wiskunde') + ' · proefexamens', 'Mijn voortgang', S.name || '');
+  setHeader((SUBJ[S.vak] ? SUBJ[S.vak].name : 'Wiskunde') + ' · proefexamens', 'Mijn voortgang', S.name || '');
   a.append(head('chart', 'Mijn voortgang'));
   let tot = 0; const c = el('div','card');
   let rows = '';
   subjMods().filter(usable).forEach(m => (hasTheory(m)?['T']:[]).concat(m.id==='m03'?['B']:[], hasLevels(m)?[1,2,3]:[]).forEach(l => { const p = lp(m.id,l); tot += p.sec;
-    rows += `<tr><td>${m.code==='D'?'Diagnostische module':isGes(m)?(m.code==='H'?'Herhaling':'Les '+m.code):'Module '+m.code}</td><td>${typeof l==='number' ? 'Level '+l+' · '+(isGes(m)?GESLVL[l]:LVLNAME[l]) : LVLTITLE(l)}</td><td>${p.tries ? Math.round(p.best*100)+' %' : '–'}</td><td>${p.passed ? '✅ gehaald' : p.tries ? 'nog niet' : (typeof l!=='number' || levelOpen(m.id,l)) ? 'open' : '🔒'}</td><td>${p.tries}</td><td>${p.sec ? fmtTime(p.sec) : '–'}</td></tr>`; }));
+    rows += `<tr><td>${m.code==='D'?'Diagnostische module':isGes(m)?(m.code==='H'?'Herhaling':'Les '+m.code):'Module '+m.code}</td><td>${typeof l==='number' ? 'Level '+l+' · '+(isGes(m)?LV(m)[l]:LVLNAME[l]) : LVLTITLE(l)}</td><td>${p.tries ? Math.round(p.best*100)+' %' : '–'}</td><td>${p.passed ? '✅ gehaald' : p.tries ? 'nog niet' : (typeof l!=='number' || levelOpen(m.id,l)) ? 'open' : '🔒'}</td><td>${p.tries}</td><td>${p.sec ? fmtTime(p.sec) : '–'}</td></tr>`; }));
   c.append(el('p','', `Totale oefentijd op dit toestel: <b>${fmtTime(tot)}</b>`));
   const wrap = el('div',''); wrap.style.overflowX = 'auto';
   wrap.innerHTML = `<table class="prog"><thead><tr><th>Module</th><th>Level</th><th>Beste score</th><th>Status</th><th>Pogingen</th><th>Oefentijd</th></tr></thead><tbody>${rows}</tbody></table>`;
@@ -2764,10 +2771,25 @@ render = function(){ _renderBase.apply(this, arguments); if(!BRIDGE.on) return; 
   const nav = document.getElementById('nav'); if(u.home && SITE_ID!=='all' && nav && !document.getElementById('homeLink')){ const li = document.createElement('li'); li.innerHTML = `<a id="homeLink" class="navhome" target="_top" href="${esc(u.home)}">↩ <span class="t">Ander jaar kiezen</span></a>`; nav.append(li); }
   document.querySelectorAll('.linkbtn').forEach(b => { if(/wijzig je naam/i.test(b.textContent)){ const s = el('p','muted', `Aangemeld als ${esc(u.name)} (${esc(u.email)})`); b.replaceWith(s); } });
 };
+/* ===================== PROEFEXAMENS: resultaten ook bij de ouder/leerkracht krijgen ===================== */
+const SCHOOL_URL = 'https://script.google.com/a/macros/svsl.be/s/AKfycbyOy0KzD5GAY5WNV6-LuDEmqINUiYO3MLNcXuF_luk6_-pOd8Nf8oEx57uNjDwEZnPWzA/exec';
+if(SITE_ID==='all'){
+  /* wie de site rechtstreeks opent, krijgt de vraag om via de schoollink te werken (anders komen de resultaten niet in het overzicht) */
+  const _rb = render; render = function(){ _rb.apply(this, arguments); if(window.parent !== window || BRIDGE.on) return; const a = document.getElementById('app'); if(!a || a.querySelector('.schoolnote')) return;
+    a.prepend(el('div', 'card schoolnote', `<p>⚠️ <b>Je resultaten worden nu niet doorgestuurd.</b> Open de proefexamens via de schoollink en meld je aan met je <b>@svsl.be</b>-account. Wat je al deed op dit toestel, neem je mee.</p><p><a class="btn" target="_top" href="${SCHOOL_URL}?p=proef">Open via de schoollink</a></p>`)); };
+  /* eenmalig: wat al gemaakt werd vóór het aanmelden, alsnog doorsturen (beste score per level) */
+  addEventListener('message', e => { if(!fromGoogle(e) || !e.data || e.data.type!=='cl-user' || !e.data.email) return;
+    S.synced = S.synced || {}; if(S.synced[e.data.email]) return; let n = 0;
+    MODULES.forEach(m => { const P = (S.prog || {})[m.id] || {}; Object.keys(P).forEach(k => { const st = P[k]; if(!st || !st.tries) return; const l = /^\d+$/.test(k) ? +k : k;
+      sendRow({NAAM:S.name, VAK:vakName(m), MODULE:modFull(m), LEVEL:`${typeof l==='number' ? 'Level ' + l + ' ' + (isGes(m) ? LV(m)[l] : LVLNAME[l]) : LVLTITLE(l)} (eerder gemaakt)`,
+        SCORE:`beste score ${Math.round((st.best || 0)*100)}% (${st.tries}×)`, TIJD:(Math.round((st.sec || 0)/6)/10).toString().replace('.', ','), HERHALEN:'-',
+        RESULTAAT: st.passed ? 'begrepen' : (st.best || 0) >= .6 ? 'bijna' : 'nog niet'}); n++; }); });
+    S.synced[e.data.email] = Date.now(); saveS(); });
+}
 
 /* ---- start ---- */
 window.addEventListener('beforeunload', e => { if(RUN && !RUN.done && RUN.answered){ e.preventDefault(); e.returnValue = ''; } });
-VIEW = S.name && (S.vak==='wis' || S.vak==='ges') ? {name:'subject'} : {name:'home'};
+VIEW = S.name && (S.vak==='wis' || (typeof SUBJ!=='undefined' && !!SUBJ[S.vak])) ? {name:'subject'} : {name:'home'};
 render(); flushQueue();
 
 </script>

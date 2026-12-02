@@ -1855,9 +1855,11 @@ const MODULES = [
    1 = Ken je het? (begrippen en feiten)   2 = Leg verbanden (oorzaak-gevolg, chronologie, vergelijken)   3 = Inzicht (bronnen, waarom, toepassen) */
 const STORY = {};
 const HT = {};                                         /* HT[les][niveau] = lijst van onderwerp-id's */
+var SUBJ = (typeof SUBJ !== 'undefined' && SUBJ) || {};
+let CUR_SUBJ = {pre:'g', name:'Geschiedenis'};          /* wordt per vak (Nederlands, Engels …) omgezet vóór de htopic-oproepen */
 function htopic(les, key, lvl, name, sec, tip, items){
-  const id = `g_${les}_${key}`; let recent = [];
-  SKILLS[id] = {name, ref:`Geschiedenis · les ${les.replace('g','')}`, tip, story:{les, sec}, n: items.some(it => it.gen) ? 99 : items.length, gen(){
+  const id = `${CUR_SUBJ.pre}_${les}_${key}`; let recent = [];
+  SKILLS[id] = {name, ref:`${CUR_SUBJ.name} · les ${les.replace(/^\D+/,'')}`, tip, story:{les, sec}, n: items.some(it => it.gen) ? 99 : items.length, gen(){
     const free = items.map((_,i)=>i).filter(i => !recent.includes(i)); const k = pick(free.length ? free : items.map((_,i)=>i));
     recent.push(k); if(recent.length > items.length-1) recent.shift(); return prepT(items[k]); }};
   ((HT[les] = HT[les] || {})[lvl] = HT[les][lvl] || []).push(id);
@@ -2248,6 +2250,675 @@ GES_MODULES.push({id:'gH', code:'H', subject:'ges', ic:'mix', short:'Alles door 
   levels:{1:{desc:'Ken je het? Uit alle lessen.', items:shuffle(Object.keys(HT).flatMap(l => HT[l][1])).slice(0,10)},
           2:{desc:'Leg verbanden: uit alle lessen.', items:shuffle(Object.keys(HT).flatMap(l => HT[l][2])).slice(0,8)},
           3:{desc:'Inzicht: uit alle lessen.', items:shuffle(Object.keys(HT).flatMap(l => HT[l][3])).slice(0,7)}}, mix:true});
+SUBJ.ges = {id:'ges', name:'Geschiedenis', hdr:'Geschiedenis · klassieke oudheid', ic:'clock', desc:'De klassieke oudheid: les 1 tot 7 en les 12', mods:GES_MODULES};
+/* algemene bouwer voor een vak met lessen: lijst [id, code, kort, titel, omschrijving] */
+function lessonSubject(cfg, list){
+  const pad = (arr, n) => { arr = arr || []; if(!arr.length) return []; const cap = arr.reduce((t,id) => t + SKILLS[id].n, 0), m = Math.min(n, cap), out = []; for(let i=0;i<m;i++) out.push(arr[i % arr.length]); return out; };
+  const L = cfg.lvl, D = cfg.lvlDesc;
+  const mods = list.map(([id, code, short, title, desc]) => ({id, code, subject:cfg.id, ic:cfg.ic, short, title, desc, intro:desc, ready:true, know:[],
+    levels:{1:{desc:D[1], items:pad(HT[id][1], 10)}, 2:{desc:D[2], items:pad(HT[id][2], 8)}, 3:{desc:D[3], items:pad(HT[id][3], 7)}}}));
+  const all = l => list.flatMap(([id]) => (HT[id] && HT[id][l]) || []);
+  mods.push({id:cfg.pre + 'H', code:'H', subject:cfg.id, ic:'mix', short:'Alles door elkaar', title:'Herhaling: alle lessen door elkaar', desc:'Een gemengde toets over alle lessen: ideaal voor de herhaling.', intro:'Net als op het examen: vragen uit alle lessen door elkaar.', ready:true, know:[], mix:true,
+    levels:{1:{desc:L[1] + ': uit alle lessen.', items:shuffle(all(1)).slice(0,10)}, 2:{desc:L[2] + ': uit alle lessen.', items:shuffle(all(2)).slice(0,8)}, 3:{desc:L[3] + ': uit alle lessen.', items:shuffle(all(3)).slice(0,7)}}});
+  SUBJ[cfg.id] = Object.assign({}, cfg, {mods});
+  return mods;
+}
+
+/* ===================== NEDERLANDS (2de jaar) ===================== */
+/* Per les: de theorie samen doornemen (STORY) en drie levels: 1 = Ken je het?  2 = Pas het toe  3 = Examenniveau */
+CUR_SUBJ = {pre:'n', name:'Nederlands'};
+
+/* ------------------------------------------------------------------ LES 2 LEESSTRATEGIEËN */
+STORY.n2 = [
+  {t:'Je leesdoel bepaalt hoe je leest', h:`<p>Een goede lezer leest niet elke tekst op dezelfde manier. Wat je wilt weten, bepaalt hoe ver je gaat. Je kent vier manieren van lezen:</p><ul>
+    <li><b>Oriënterend lezen</b>: je wilt een <b>eerste indruk</b>. Je kijkt naar de <b>titel</b>, de <b>illustraties</b>, <b>opvallende woorden</b>, de <b>schrijver</b> en de <b>bron</b>. Zo weet je snel het onderwerp, het <b>teksttype</b> en het <b>doelpubliek</b>.</li>
+    <li><b>Globaal lezen</b>: je zoekt het <b>onderwerp</b>, de <b>hoofdgedachte</b> en de <b>hoofdpunten</b>. Je leest de <b>inleiding en het slot</b>, de <b>tussentitels</b> en de <b>eerste en laatste zin van elke alinea</b>.</li>
+    <li><b>Zoekend lezen</b>: je zoekt <b>snel één bepaald gegeven</b> (een datum, een prijs, een uitleg) zonder de hele tekst te lezen.</li>
+    <li><b>Intensief lezen</b>: je wilt de tekst <b>helemaal begrijpen</b>. Je let op de hoofdgedachte, de <b>opbouw</b>, het <b>tekstdoel</b>, de <b>verbanden</b>, de <b>signaalwoorden</b> en de betekenis van moeilijke woorden.</li></ul>`},
+  {t:'Opbouw: inleiding, midden en slot', h:`<p>Veel teksten hebben een <b>driedelige structuur</b>: <b>inleiding – midden – slot</b> (I – M – S). Sommige teksten hebben een <b>tweedelige structuur</b> (inleiding – midden, zonder slot).</p><p>Korte teksttypes zoals een <b>weetje</b> worden niet opgesplitst in inleiding, midden en slot.</p><p>De <b>kernzin</b> van een alinea vat samen waarover die alinea gaat. Je vindt hem vaak als eerste of laatste zin.</p>`},
+  {t:'Drie verbanden en hun signaalwoorden', h:`<ul>
+    <li><b>Beschrijvend verband</b>: de auteur beschrijft een gebeurtenis, een begrip, een wezen of een voorwerp. Hij beantwoordt <b>topische vragen</b> (wat? wie? waar? wanneer? hoe groot? …). Dit verband heeft <b>geen typische signaalwoorden</b>.</li>
+    <li><b>Opsommend verband</b>: de tekst bevat een <b>opsomming</b>; de <b>volgorde is niet zo belangrijk</b>. Signaalwoorden: <b>bovendien, daarnaast, ook, ten tweede, verder, ten slotte</b>.</li>
+    <li><b>Chronologisch verband</b>: de gebeurtenissen staan in <b>tijdsvolgorde</b>. Signaalwoorden: <b>eerst, om te beginnen, vervolgens, daarna, vroeger, ten slotte, in 2006</b>.</li></ul>
+    <p>Let op: <b>ten slotte</b> kan bij een opsomming én bij een chronologie horen. Kijk dus altijd of de volgorde belangrijk is.</p>`},
+  {t:'De bedoeling van de zender', h:`<p>Elke tekst heeft een <b>zender</b> met een bedoeling. Met zijn tekst wil de zender:</p><ul>
+    <li>de ontvanger <b>informeren</b> (bv. een weetje, een infographic, een artikel);</li>
+    <li>de gedachten, de mening of het gedrag van de ontvanger <b>beïnvloeden</b> (bv. een advertentie, een campagne);</li>
+    <li>een <b>verhaal vertellen</b> (bv. een reisverhaal, een getuigenis);</li>
+    <li><b>instructies</b> geven (bv. een recept, spelregels, een bijsluiter);</li>
+    <li><b>zijn mening of standpunt</b> geven (bv. een recensie, een opiniestuk).</li></ul>
+    <p>Teksttypes die je moet herkennen: aankondiging, advertentie, bijsluiter, checklist, etiket, getuigenis, infographic, instructie, interview, lijstje, plattegrond, recensie, reglement, spelregels, tijdlijn, weetje, zoekertje.</p>`}
+];
+htopic('n2','lezen',1,'Vier manieren van lezen',0,'Oriënterend = eerste indruk, globaal = hoofdgedachte en hoofdpunten, zoekend = één gegeven, intensief = alles begrijpen.',[
+  {c:'Als je een eerste indruk van een tekst wilt, lees je [[0]]. Wil je de tekst helemaal begrijpen, dan lees je [[1]].', a:['oriënterend|orienterend','intensief'], x:['globaal','zoekend']},
+  {c:'Bij [[0]] lezen zoek je het onderwerp, de hoofdgedachte en de hoofdpunten.', a:['globaal'], x:['oriënterend','zoekend']},
+  {c:'Wie snel één gegeven zoekt zonder de hele tekst te lezen, leest [[0]].', a:['zoekend'], x:['intensief','globaal']},
+  {m:'Verbind de manier van lezen met waarop je let.', p:[['oriënterend lezen','titel, illustraties, schrijver en bron'],['globaal lezen','inleiding, slot, tussentitels, eerste en laatste zin van een alinea'],['zoekend lezen','alleen het gegeven dat je nodig hebt'],['intensief lezen','opbouw, tekstdoel, verbanden en signaalwoorden']]},
+  {k:'Je kijkt in een tv-gids om hoe laat je favoriete serie begint. Hoe lees je?', o:['zoekend','oriënterend','globaal','intensief'], a:0},
+  {k:'Je bladert door een tijdschrift en bekijkt titels en foto’s om te kiezen wat je wilt lezen. Hoe lees je?', o:['oriënterend','zoekend','intensief','globaal'], a:0}]);
+htopic('n2','verband',1,'Verbanden en signaalwoorden',2,'Beschrijvend: topische vragen, geen signaalwoorden. Opsommend: ook, daarnaast, bovendien. Chronologisch: eerst, daarna, vervolgens.',[
+  {c:'Een tekst met een [[0]] verband plaatst gebeurtenissen in tijdsvolgorde.', a:['chronologisch'], x:['opsommend','beschrijvend']},
+  {c:'Bij een [[0]] verband is de volgorde niet zo belangrijk.', a:['opsommend'], x:['chronologisch','vergelijkend']},
+  {c:'Het [[0]] verband beantwoordt topische vragen en heeft geen typische signaalwoorden.', a:['beschrijvend'], x:['opsommend','chronologisch']},
+  {m:'Verbind het signaalwoord met het verband.', p:[['bovendien','opsommend verband'],['vervolgens','chronologisch verband'],['daarnaast','opsommend verband'],['vroeger','chronologisch verband']]},
+  {mu:'Welke signaalwoorden horen bij een opsommend verband?', o:['ten tweede','verder','bovendien','eerst','vervolgens','in 1999'], a:[0,1,2]},
+  {mu:'Welke signaalwoorden horen bij een chronologisch verband?', o:['om te beginnen','daarna','in 2006','daarnaast','bovendien','ook'], a:[0,1,2]}]);
+htopic('n2','zender',1,'Bedoeling van de zender en teksttypes',3,'Informeren, beïnvloeden, een verhaal vertellen, instructies geven, een mening geven.',[
+  {c:'Met een advertentie wil de zender de ontvanger [[0]]. Met een weetje wil hij de ontvanger [[1]].', a:['beïnvloeden|beinvloeden|overtuigen','informeren'], x:['instructies geven','een verhaal vertellen']},
+  {m:'Verbind het teksttype met de bedoeling van de zender.', p:[['spelregels','instructies geven'],['recensie','zijn mening geven'],['reisverhaal','een verhaal vertellen'],['campagneaffiche','beïnvloeden'],['infographic','informeren']]},
+  {k:'Een tekst zonder inleiding, midden en slot die kort één opvallend feit vertelt, is …', o:['een weetje','een recensie','een interview','een reglement'], a:0},
+  {w:'Een tekst heeft altijd een driedelige structuur.', a:false, s:'Sommige teksten hebben een tweedelige structuur (I – M), korte teksttypes zoals een weetje hebben er geen.'}]);
+htopic('n2','toepas',2,'Verbanden herkennen in tekstjes',2,'Zoek eerst de signaalwoorden. Geen signaalwoorden maar antwoorden op wie, wat, waar? Dan is het beschrijvend.',[
+  {k:'Welk verband? <i>Eerst meng je de henna met citroensap. Daarna laat je het mengsel een nacht rusten. Ten slotte breng je het aan op je hand.</i>', o:['chronologisch','opsommend','beschrijvend'], a:0},
+  {k:'Welk verband? <i>Bezoek het centrale plein. Ook de oude koranschool is de moeite waard. Daarnaast mag je de botanische tuin niet missen.</i>', o:['opsommend','chronologisch','beschrijvend'], a:0},
+  {k:'Welk verband? <i>De luchthaven ligt op drie kilometer van de stad. Het witte gebouw is ontworpen door een bekend architectenbureau en heeft ramen met sierlijke motieven.</i>', o:['beschrijvend','opsommend','chronologisch'], a:0},
+  {k:'Welk verband? <i>In 1061 werd de stad gesticht. Honderd jaar later bouwde men er een moskee. In de twintigste eeuw kwam er een nieuw stadscentrum.</i>', o:['chronologisch','beschrijvend','opsommend'], a:0},
+  {k:'Welk verband? <i>Een goede sportschoen moet licht zijn. Bovendien moet hij je enkel steunen. Ten tweede let je best op een stevige zool.</i>', o:['opsommend','chronologisch','beschrijvend'], a:0},
+  {c:'Vul een passend signaalwoord in: <i>Je kunt met de bus gaan. [[0]] kun je ook de fiets nemen.</i> (opsomming)', a:['daarnaast|bovendien|verder|ook'], nobank:true}]);
+htopic('n2','lees2',2,'Welke leesstrategie past?',0,'Denk aan je leesdoel: indruk, hoofdzaak, één gegeven of alles begrijpen.',[
+  {k:'Je moet morgen een toets maken over een tekst. Je wilt alles begrijpen, ook de moeilijke woorden. Hoe lees je?', o:['intensief','oriënterend','zoekend','globaal'], a:0},
+  {k:'Je wilt weten wat de hoofdgedachte en de hoofdpunten van een artikel zijn, zonder elk detail. Wat lees je zeker?', o:['inleiding, slot, tussentitels en de eerste en laatste zin van elke alinea','alleen de foto’s','enkel de bron','elk woord in het woordenboek opzoeken'], a:0},
+  {k:'Je zoekt in een reisgids alleen het telefoonnummer van een hotel. Hoe lees je?', o:['zoekend','intensief','globaal','oriënterend'], a:0},
+  {w:'Een geoefende lezer zet veel leesstappen onbewust.', a:true}]);
+htopic('n2','exam',3,'Een tekst analyseren',3,'Hoofdgedachte = de kern van de hele tekst in één zin. Zoek daarna het verband, de signaalwoorden en de bedoeling.',[
+  {k:'<i>Wil je een pizzadeeg zonder fouten? Neem eerst bloem en gist. Vervolgens kneed je tien minuten. Daarna laat je het deeg een uur rijzen. Ten slotte rol je het uit.</i> Wat is de bedoeling van de zender?', o:['instructies geven','zijn mening geven','een verhaal vertellen','beïnvloeden'], a:0},
+  {mu:'<i>De film is te lang en de grappen zijn flauw, maar de muziek is prachtig. Ik geef hem twee sterren.</i> Wat klopt?', o:['Het is een recensie.','De zender geeft zijn mening.','Het is een instructie.','Het verband is chronologisch.'], a:[0,1]},
+  {k:'<i>Bonsai is de Japanse kunst om kleine boompjes in potten te kweken. Het vraagt veel geduld: een boompje vormen duurt jaren.</i> Welke topische vraag wordt NIET beantwoord?', o:['Hoeveel kost een bonsai?','Wat is bonsai?','Waar komt bonsai vandaan?','Wat vraagt bonsai van de kweker?'], a:0},
+  {k:'Een tekst over de geschiedenis van een stad heeft drie tussentitels: <i>In de oudheid – De grote dynastieën – De twintigste eeuw</i>. Welk verband verwacht je in het midden?', o:['chronologisch','opsommend','beschrijvend'], a:0},
+  {k:'Welke vraag stel je bij <b>oriënterend</b> lezen?', o:['Welk doelpubliek willen de makers bereiken?','Wat betekent elk moeilijk woord?','Wat is de kernzin van alinea 4?','Welke signaalwoorden staan in de laatste alinea?'], a:0}]);
+
+/* ------------------------------------------------------------------ LES 3 WERKWOORDSPELLING */
+STORY.n3 = [
+  {t:'Spellingstrategieën en de spellingcontrole', h:`<p>Om een woord juist te schrijven, gebruik je een <b>spellingstrategie</b>:</p><ul>
+    <li>de <b>hoorstrategie</b>: je schrijft wat je hoort (boek);</li>
+    <li>de <b>regelstrategie</b>: je past een spellingregel toe (armband met d, want armbanden; de persoonsvorm; hoofdletters);</li>
+    <li>de <b>analogiestrategie</b>: je schrijft het zoals een gelijkaardig woord (bureau zoals cadeau; hij vindt zoals hij werkt);</li>
+    <li>de <b>onthoudstrategie</b>: je leert het woord vanbuiten (pyjama, cactus).</li></ul>
+    <p>De <b>spellingcontrole</b> onderstreept woorden die ze niet kent. Maar: <b>niet elk onderstreept woord is fout</b> (ze kent het woord gewoon niet) en <b>niet elke fout wordt onderstreept</b>. Vooral <b>werkwoordfouten</b> ziet ze vaak niet, omdat die vorm wel bestaat (<i>hij verandert</i> – <i>veranderd</i>; <i>jou</i> – <i>jouw</i>). Twijfel je? Kijk in een woordenboek of op woordenlijst.org.</p>`},
+  {t:'De persoonsvorm in de tegenwoordige tijd', h:`<p>Werkwijze: <b>1</b> neem de <b>infinitief</b> (vinden), <b>2</b> vorm de <b>stam</b> (vind), <b>3</b> voeg de uitgang toe.</p>
+    <table class="t"><tr><th></th><th>enkelvoud</th><th>meervoud</th></tr><tr><td>1ste persoon</td><td>ik <b>vind</b> (stam)</td><td>wij <b>vinden</b></td></tr><tr><td>2de persoon</td><td>jij <b>vindt</b> (stam + t)</td><td>jullie <b>vinden</b></td></tr><tr><td>3de persoon</td><td>hij/zij/het <b>vindt</b> (stam + t)</td><td>zij <b>vinden</b></td></tr></table>
+    <p>Staat <b>je/jij</b> als onderwerp <b>na</b> de persoonsvorm, dan valt de <b>-t weg</b>: <i>Vind jij dat leuk?</i> Maar: <i>Vindt je broer dat leuk?</i> (onderwerp = je broer).</p>
+    <p>Twijfel je? <b>Vervang</b> het werkwoord door <b>werken</b>: <i>hij werkt</i> → <i>hij vindt</i>.</p>
+    <p>De <b>imperatief</b> (gebiedende wijs) schrijf je meestal als de <b>stam</b>: <i>Antwoord op de vraag! Leid me niet af!</i></p>`},
+  {t:'De persoonsvorm in de verleden tijd', h:`<p>Neem de infinitief, vorm de stam en voeg <b>-te(n)</b> of <b>-de(n)</b> toe. Welke? Zit de <b>laatste letter van de stam</b> in <b>’t kofschip</b> (t, k, f, s, ch, p), dan wordt het <b>-te</b>, anders <b>-de</b>.</p>
+    <p><i>ik fietste, jij groette, hij antwoordde, wij dweilden, ze verplichtten</i>.</p>
+    <p>Let op: kijk naar de <b>stam</b>, niet naar de infinitief: <i>verhuizen → stam verhuis → verhuisde</i> (want de infinitief heeft een z); <i>leven → leef → leefde</i>.</p>
+    <p><b>Onregelmatige werkwoorden</b> veranderen van klank: <i>lopen → liep, verdwijnen → verdween, zwemmen → zwom</i>. Die leer je vanbuiten.</p>`},
+  {t:'Het voltooid deelwoord', h:`<p>Bij een <b>voltooid deelwoord</b> (VD) hoort altijd een persoonsvorm van <b>hebben, zijn</b> of <b>worden</b>. Het begint meestal met <b>ge-</b>.</p>
+    <p>Een <b>regelmatig</b> VD eindigt op <b>-d</b> of <b>-t</b>. Twijfel? Kijk naar de <b>verleden tijd</b>: <i>we kampeerden → gekampeerd</i>; <i>ik hakte → gehakt</i>.</p>
+    <p>Een <b>onregelmatig</b> VD eindigt meestal op <b>-en</b>: <i>gezwommen, geslonken, gehesen</i>.</p>
+    <p>Woorden die al met een onbeklemtoond voorvoegsel beginnen (be-, ge-, her-, ont-, ver-) krijgen geen extra ge-: <i>verduidelijkt, behandeld, herleid</i>. Scheidbare werkwoorden krijgen ge- in het midden: <i>opleveren → opgeleverd</i>.</p>`}
+];
+htopic('n3','strat',1,'Spellingstrategieën en spellingcontrole',0,'Hoor-, regel-, analogie- en onthoudstrategie. De spellingcontrole mist vaak werkwoordfouten.',[
+  {m:'Verbind het voorbeeld met de spellingstrategie.', p:[['boek: je schrijft wat je hoort','hoorstrategie'],['armband met d, want armbanden','regelstrategie'],['bureau schrijf je zoals cadeau','analogiestrategie'],['pyjama leer je vanbuiten','onthoudstrategie']]},
+  {c:'Als je een woord schrijft zoals een gelijkaardig woord, gebruik je de [[0]].', a:['analogiestrategie'], x:['hoorstrategie','onthoudstrategie']},
+  {w:'Elk woord dat de spellingcontrole rood onderstreept, is fout.', a:false, s:'Soms kent het programma het woord gewoon niet, bv. een virtual reality-bril.'},
+  {k:'Waarom ziet de spellingcontrole <i>De klas veranderd enorm</i> niet als fout?', o:['omdat <i>veranderd</i> bestaat (als voltooid deelwoord)','omdat het juist is','omdat het programma geen werkwoorden kent','omdat het een hoofdletter mist'], a:0},
+  {c:'Twijfel je over de persoonsvorm, vervang het werkwoord dan door het werkwoord [[0]].', a:['werken'], x:['lopen','zijn']}]);
+htopic('n3','regel',1,'De regels voor de persoonsvorm en het voltooid deelwoord',1,'TT: stam (+ t). VT: stam + te/de (’t kofschip). VD: ge + stam + d/t, of -en.',[
+  {c:'In de tegenwoordige tijd krijgt de 2de en 3de persoon enkelvoud de [[0]] + t.', a:['stam'], x:['infinitief','uitgang']},
+  {c:'Staat jij na de persoonsvorm, dan valt de [[0]] weg.', a:['t|-t'], x:['d','stam']},
+  {c:'Eindigt de stam op een letter uit ’t [[0]], dan krijgt de verleden tijd -te.', a:['kofschip'], x:['fokschaap','schip']},
+  {c:'Bij een voltooid deelwoord hoort altijd een vorm van hebben, zijn of [[0]].', a:['worden'], x:['blijven','kunnen']},
+  {c:'Een onregelmatig voltooid deelwoord eindigt meestal op [[0]].', a:['-en|en'], x:['-d','-t']},
+  {k:'Hoe schrijf je meestal de imperatief?', o:['zoals de stam','zoals de infinitief','stam + t','stam + de'], a:0}]);
+htopic('n3','tt',2,'Persoonsvorm in de tegenwoordige tijd',1,'Zoek eerst het onderwerp. Jij na de PV? Geen t.',[
+  {c:'De verzekeringsfirma (begroten) [[0]] de schade.', a:['begroot'], nobank:true},
+  {c:'Wat (vinden) [[0]] jij van een reis naar Amerika?', a:['vind'], nobank:true},
+  {c:'Wat (vinden) [[0]] je broer van een reis naar Amerika?', a:['vindt'], nobank:true},
+  {c:'Deze aanbieding (gelden) [[0]] alleen vandaag.', a:['geldt'], nobank:true},
+  {c:'(Leiden) [[0]] me niet af tijdens de rit! (imperatief)', a:['leid'], nobank:true},
+  {c:'Waarom (schudden) [[0]] je je hoofd?', a:['schud'], nobank:true},
+  {c:'Een pinguïn (broeden) [[0]] ook in Zuid-Afrika.', a:['broedt'], nobank:true},
+  {c:'Wie (verbieden) [[0]] je dit?', a:['verbiedt'], nobank:true},
+  {c:'Ik (benijden) [[0]] je om dit buitenkansje.', a:['benijd'], nobank:true},
+  {c:'(Behandelen) [[0]] je leerkracht iedereen gelijk?', a:['behandelt'], nobank:true}]);
+htopic('n3','vt',2,'Persoonsvorm in de verleden tijd',2,'Stam + te/de. Kijk naar de stam en ’t kofschip. Onregelmatig? Vanbuiten kennen.',[
+  {c:'Door haar houding (verplichten) [[0]] mijn vriendin me te liegen.', a:['verplichtte'], nobank:true},
+  {c:'Waarom (vergoeden) [[0]] jullie de schade niet?', a:['vergoedden'], nobank:true},
+  {c:'Jullie (proeven) [[0]] toch ook die zurige smaak?', a:['proefden'], nobank:true},
+  {c:'De regendruppels (plenzen) [[0]] tegen de ramen.', a:['plensden'], nobank:true},
+  {c:'Iedereen (slagen) [[0]] voor het proefwerk.', a:['slaagde'], nobank:true},
+  {c:'Ze (verhuizen) [[0]] vorig jaar naar Gent.', a:['verhuisde'], nobank:true},
+  {c:'De zwemmer (zwemmen) [[0]] naar de overkant.', a:['zwom'], nobank:true},
+  {c:'Hij (controleren) [[0]] het touw aan zijn voet.', a:['controleerde'], nobank:true},
+  {c:'Zijn longen (branden) [[0]].', a:['brandden'], nobank:true}]);
+htopic('n3','vd',2,'Het voltooid deelwoord',3,'d of t? Kijk naar de verleden tijd. Geen extra ge- na be-, ver-, her-, ont-.',[
+  {c:'Deze brief heeft veel (verduidelijken) [[0]].', a:['verduidelijkt'], nobank:true},
+  {c:'Je hebt je huiswerk (verwaarlozen) [[0]].', a:['verwaarloosd'], nobank:true},
+  {c:'Wie is er naar Ecuador (reizen) [[0]]?', a:['gereisd'], nobank:true},
+  {c:'Ik heb me nooit zo voor kunst (interesseren) [[0]].', a:['geïnteresseerd|geinteresseerd'], nobank:true},
+  {c:'De voorraad chocolade is snel (slinken) [[0]].', a:['geslonken'], nobank:true},
+  {c:'Op 21 juli wordt de vlag (hijsen) [[0]].', a:['gehesen'], nobank:true},
+  {c:'Wie goed (behandelen) [[0]] wordt, is vriendelijker.', a:['behandeld'], nobank:true},
+  {c:'De verkoop heeft veel geld (opleveren) [[0]].', a:['opgeleverd'], nobank:true}]);
+htopic('n3','exam',3,'Werkwoordfouten verbeteren',2,'Bepaal per werkwoord: is het een PV (tt of vt) of een VD? Zoek het onderwerp.',[
+  {c:'Verbeter de fout: <i>De titel verbaasd je misschien.</i> → De titel [[0]] je misschien.', a:['verbaast'], nobank:true},
+  {c:'Verbeter de fout: <i>Je vind het wellicht vies.</i> → Je [[0]] het wellicht vies.', a:['vindt'], nobank:true},
+  {c:'Verbeter de fout: <i>De leerkracht berijdt de les voor.</i> → De leerkracht [[0]] de les voor.', a:['bereidt'], nobank:true},
+  {c:'Verbeter de fout: <i>Dit word bepaald op basis van jou resultaten.</i> → Dit [[0]] bepaald op basis van [[1]] resultaten.', a:['wordt','jouw'], nobank:true},
+  {c:'Verbeter de fout: <i>Een lagere hartslag betekend dat je moe bent.</i> → Een lagere hartslag [[0]] dat je moe bent.', a:['betekent'], nobank:true},
+  {k:'Welke zin is helemaal juist?', o:['Wordt je broer vandaag geopereerd?','Word je broer vandaag geopereerd?','Wordt je broer vandaag geoppereerd?','Word je broer vandaag geopereert?'], a:0},
+  {k:'Welke zin is helemaal juist?', o:['Hij antwoordde niet op mijn vraag.','Hij antwoorde niet op mijn vraag.','Hij antwoordte niet op mijn vraag.','Hij antwoordden niet op mijn vraag.'], a:0}]);
+
+/* ------------------------------------------------------------------ LES 4 KRITISCH KIJKEN NAAR MEDIA */
+STORY.n4 = [
+  {t:'Intensief en kritisch luisteren en kijken', h:`<p>Hoe je luistert of kijkt, hangt af van je doel.</p><ul>
+    <li><b>Intensief luisteren/kijken</b>: je wilt de boodschap <b>grondig opnemen</b>, omdat je er iets mee wilt doen (je coach legt een judogreep uit; je leraar legt leerstof uit voor een toets).</li>
+    <li><b>Kritisch luisteren/kijken</b>: je gaat <b>niet zomaar mee</b> met de bedoeling van de zender; je vormt je <b>eigen oordeel</b> (een inspecteur houdt <b>feiten en meningen</b> uit elkaar; je ontdekt de trucjes van een verkoper).</li></ul>`},
+  {t:'Een campagne bekijken', h:`<p>Met een <b>campagnefilm</b> of een <b>campagneaffiche</b> wil de zender de gedachten, de mening of het gedrag van de ontvanger <b>beïnvloeden</b> (bv. laat je huisdier niet achter, denk na voor je een dier neemt).</p>
+    <p>Bij een campagne zoek je: de <b>zender</b> (wie maakt het? wat verwacht je van hem?), het <b>doelpubliek</b>, het <b>onderwerp</b> en de <b>hoofdgedachte</b> (de boodschap in één zin). De <b>slogan</b> vat kort samen wat je moet doen.</p>
+    <p>Je beoordeelt een campagne op vijf criteria: <b>zinvol, betrouwbaar, aantrekkelijk, duidelijk en gepast</b>.</p>`},
+  {t:'Technieken om de boodschap te versterken', h:`<p>Makers gebruiken trucjes zodat je hun boodschap onthoudt: een <b>bekend persoon</b> opvoeren, zaken <b>herhalen</b>, <b>overdrijven</b>, een <b>vraag stellen</b> waarover je nadenkt, een <b>emotie</b> oproepen, <b>figuurlijke taal</b>, <b>kleurgebruik</b>, een <b>duidelijke slogan</b>, <b>herkenbare situaties</b>, een <b>bevel</b>, een <b>onverwachte lay-out</b>, je <b>nieuwsgierig</b> maken, dingen <b>vergelijken</b>, <b>sprookjeselementen</b>, <b>grappige beelden</b>.</p>
+    <p>Bij een film let je ook op de <b>montage</b> (chronologisch of niet), de <b>geluiden</b> en de <b>muziek</b>.</p>`},
+  {t:'Zelf een affiche maken', h:`<p>Een goede affiche is <b>aantrekkelijk</b> (de woorden en beelden spreken aan), <b>duidelijk</b> (het probleem is vermeld, je weet wat je moet doen en wie de actie organiseert) en <b>gepast</b> (ze spreekt de doelgroep aan en respecteert ze).</p>
+    <p>Op je affiche staan zeker: de <b>slogan</b>, een korte tekst met het <b>probleem en de oplossing</b>, de <b>naam (en het logo) van de organisatie</b> en passende <b>illustraties</b>. Test je slogan door hem hardop te zeggen: kan hij korter of klinkt een synoniem beter?</p>`}
+];
+htopic('n4','luister',1,'Intensief en kritisch luisteren',0,'Intensief = grondig opnemen om er iets mee te doen. Kritisch = eigen oordeel vormen, feiten en meningen scheiden.',[
+  {c:'Je luistert [[0]] als je de boodschap grondig wilt opnemen om er iets mee te doen.', a:['intensief'], x:['kritisch','oriënterend']},
+  {c:'Bij [[0]] luisteren vorm je je eigen oordeel en houd je feiten en meningen uit elkaar.', a:['kritisch'], x:['intensief','globaal']},
+  {k:'Je leraar legt uit wat je moet kennen voor de toets. Hoe luister je?', o:['intensief','kritisch'], a:0},
+  {k:'Een verkoper probeert je een duur abonnement aan te smeren. Hoe luister je best?', o:['kritisch','intensief'], a:0}]);
+htopic('n4','camp',1,'Campagnes',1,'Zender, doelpubliek, onderwerp, hoofdgedachte, slogan. Criteria: zinvol, betrouwbaar, aantrekkelijk, duidelijk, gepast.',[
+  {c:'Met een campagne wil de zender de mening of het gedrag van de ontvanger [[0]].', a:['beïnvloeden|beinvloeden'], x:['informeren','vertellen']},
+  {c:'De [[0]] vat kort en krachtig samen wat de mensen moeten doen.', a:['slogan'], x:['titel','bron']},
+  {mu:'Op welke criteria beoordeel je een campagnefilm?', o:['zinvol','betrouwbaar','aantrekkelijk','duidelijk','gepast','lang'], a:[0,1,2,3,4]},
+  {k:'Een campagne heeft als onderwerp <i>huisdieren achterlaten</i>. Wat is een goede hoofdgedachte?', o:['Laat je huisdier niet achter.','huisdieren','Honden zijn trouw.','Er zijn veel asielen.'], a:0}]);
+htopic('n4','tech',2,'Technieken herkennen',2,'Vraag je af: welk trucje zorgt ervoor dat ik dit onthoud of voel?',[
+  {k:'Op een affiche staat <i>Een dier huilt niet … Het lijdt in stilte.</i> Welke techniek zie je vooral?', o:['een emotie oproepen','een bekend persoon opvoeren','grappige beelden tonen','sprookjeselementen gebruiken'], a:0},
+  {k:'Een affiche herhaalt tien keer <i>Ik ben geen …-hond</i>. Welke techniek?', o:['zaken herhalen','dingen vergelijken','een bevel gebruiken','kleurgebruik'], a:0},
+  {k:'Een filmpje start met <i>Wat is het verschil tussen sushi en een schildpad?</i> Welke techniek?', o:['een vraag stellen waarover je nadenkt','zaken overdrijven','een bekend persoon opvoeren','sprookjeselementen gebruiken'], a:0},
+  {k:'Een bekende voetballer zegt in een spot: <i>Ik draag altijd een fietshelm.</i> Welke techniek?', o:['een bekend persoon opvoeren','figuurlijke taal gebruiken','een vraag stellen','grappige beelden tonen'], a:0},
+  {k:'De slogan <i>Bezint eer ge met dieren begint</i> wil vooral zeggen:', o:['Denk goed na voor je een huisdier neemt.','Koop zo snel mogelijk een dier.','Dieren zijn duur.','Dieren horen in het asiel.'], a:0},
+  {c:'Een filmmaker toont beelden in tijdsvolgorde. De montage is dan [[0]].', a:['chronologisch'], x:['opsommend','kritisch']}]);
+htopic('n4','affiche',3,'Een affiche beoordelen en maken',3,'Aantrekkelijk, duidelijk (probleem, actie, organisator) en gepast (doelgroep).',[
+  {mu:'Wat moet zeker op een campagneaffiche staan?', o:['de slogan','het probleem en de oplossing in korte tekst','de naam van de organisatie','passende illustraties','het adres van de drukker','een lange uitleg van twee bladzijden'], a:[0,1,2,3]},
+  {k:'Op een affiche weet je niet wie de actie organiseert. Welk criterium is dan zwak?', o:['duidelijk','aantrekkelijk','gepast','zinvol'], a:0},
+  {k:'Een affiche voor kleuters gebruikt moeilijke woorden en een sombere foto. Welk criterium is zwak?', o:['gepast','betrouwbaar','duidelijk','zinvol'], a:0},
+  {k:'Je wilt dat minder mensen hun dier tijdens het vuurwerk buiten laten. Welke slogan is het sterkst?', o:['Vuurwerk? Houd je dier binnen!','Er bestaan veel soorten vuurwerk.','Dieren hebben oren.','Oud en nieuw is een feest.'], a:0},
+  {k:'Wat verwacht je van een campagne van de Vlaamse overheid?', o:['correcte informatie in het algemeen belang','reclame voor een merk','een spannend verhaal zonder boodschap','grappen zonder inhoud'], a:0}]);
+
+/* ------------------------------------------------------------------ LES 5 DE DELEN VAN EEN ZIN */
+STORY.n5 = [
+  {t:'Onderwerp en persoonsvorm', h:`<p>Een zin bestaat uit het <b>onderwerp</b> en de zinsdelen die iets over dat onderwerp zeggen.</p>
+    <p>De <b>persoonsvorm</b> (PV) is de vervoegde vorm van het werkwoord. Je vindt hem door van de zin een <b>ja-neevraag</b> te maken: de PV staat dan vooraan. <i>Igor houdt niet van Halloween → <b>Houdt</b> Igor …?</i> In een bevelende zin staat een <b>imperatief</b>.</p>
+    <p>Het <b>onderwerp</b> (O) is het zinsdeel waarover iets gezegd wordt. Het kan <b>één woord</b>, een <b>woordgroep</b> of een <b>zin</b> zijn (<i>Wie de beste outfit kiest</i>, wordt de ster).</p>
+    <p>Met de <b>getalsproef</b> vind je het onderwerp: zet de PV in het meervoud (of enkelvoud); het zinsdeel dat mee verandert, is het onderwerp. <i>Het meisje is bang → De meisjes zijn bang.</i></p>`},
+  {t:'Hoofdwerkwoord en hulpwerkwoord', h:`<p>Staat er maar één werkwoord in de zin, dan is dat de PV én het <b>hoofdwerkwoord</b>. Staan er meer werkwoorden, dan draagt het <b>hoofdwerkwoord</b> (howw) de betekenis. De andere zijn <b>hulpwerkwoorden</b> (huww): <b>hebben, zijn, worden, moeten, kunnen, willen, zullen</b> …</p>
+    <p><i>Ik <b>zou</b> elke week Halloween <b>willen</b> <u>vieren</u>.</i> → zou en willen = huww, vieren = howw.</p>`},
+  {t:'Zelfstandig werkwoord of koppelwerkwoord', h:`<p>Het hoofdwerkwoord is ofwel een <b>zelfstandig werkwoord</b> (zww): het heeft genoeg betekenis (eten, bouwen, aanvallen), ofwel een <b>koppelwerkwoord</b> (kww): het koppelt het onderwerp aan noodzakelijke informatie.</p>
+    <p>Koppelwerkwoorden: <b>ZWoBBelS</b> = <b>zijn, worden, blijven, blijken, lijken, schijnen</b>. Test: vervang het door een ander koppelwerkwoord; de betekenis blijft bijna gelijk (<i>Hij is/lijkt/schijnt bang</i>).</p>
+    <p>Opgelet: <i>Opa blijft logeren</i> → blijft = huww. <i>We zijn in de winkel</i> en <i>De zon schijnt</i> → zww.</p>`},
+  {t:'Werkwoordelijk en naamwoordelijk gezegde', h:`<p>Het <b>gezegde</b> zegt wat het onderwerp <b>doet</b> (<b>doen-relatie</b>) of wat het onderwerp <b>is</b> (<b>zijn-relatie</b>).</p>
+    <p><b>Werkwoordelijk gezegde</b> (WWG): het hoofdwerkwoord is een zww; alle werkwoorden samen vormen het WWG. Het kan bestaan uit: de PV alleen; PV + andere werkwoorden; PV + <b>afgescheiden deel</b> (<i>geeft … op</i>); PV + <b>wederkerend voornaamwoord</b> (<i>verveelt zich</i>); PV + <b>niet-werkwoordelijk deel van een uitdrukking</b> (<i>slaat een flater</i>).</p>
+    <p><b>Naamwoordelijk gezegde</b> (NWG): het hoofdwerkwoord is een kww. Het bestaat uit een <b>werkwoordelijk deel</b> (alle werkwoorden) en een <b>naamwoordelijk deel</b> (de noodzakelijke aanvulling, met een bijvoeglijk of zelfstandig naamwoord): <i>De wedstrijd <b>is</b> <u>spannend</u>.</i></p>`}
+];
+htopic('n5','begr',1,'Begrippen bij de zinsdelen',0,'PV: ja-neevraag. O: getalsproef. Kww: ZWoBBelS. NWG = werkwoordelijk deel + naamwoordelijk deel.',[
+  {c:'Je vindt de persoonsvorm door van de zin een [[0]] te maken.', a:['ja-neevraag|ja-nee-vraag|ja/neevraag'], x:['vraagzin','getalsproef']},
+  {c:'Met de [[0]] vind je het onderwerp: het zinsdeel dat mee verandert als de PV van getal verandert.', a:['getalsproef'], x:['vraagproef','vervangproef']},
+  {c:'De koppelwerkwoorden onthoud je met het ezelsbruggetje [[0]].', a:['ZWoBBelS|zwobbels'], x:['kofschip','PV-test']},
+  {m:'Verbind het begrip met de uitleg.', p:[['hoofdwerkwoord','draagt de betekenis'],['hulpwerkwoord','helpt het hoofdwerkwoord, bv. zullen, moeten'],['koppelwerkwoord','koppelt het onderwerp aan noodzakelijke informatie'],['zelfstandig werkwoord','heeft op zichzelf genoeg betekenis']]},
+  {c:'Een naamwoordelijk gezegde bestaat uit een werkwoordelijk deel en een [[0]] deel.', a:['naamwoordelijk'], x:['bijwoordelijk','lijdend']},
+  {m:'Verbind de relatie met het gezegde.', p:[['doen-relatie','werkwoordelijk gezegde'],['zijn-relatie','naamwoordelijk gezegde']]}]);
+htopic('n5','ow',2,'Onderwerp en persoonsvorm zoeken',1,'Maak een ja-neevraag voor de PV en doe de getalsproef voor het onderwerp.',[
+  {k:'Wat is het onderwerp? <i>Dit weekend liepen allerlei griezelige figuren op straat.</i>', o:['allerlei griezelige figuren','dit weekend','op straat','liepen'], a:0},
+  {k:'Wat is de persoonsvorm? <i>Kinderen hadden zich verkleed voor het feest.</i>', o:['hadden','verkleed','zich','kinderen'], a:0},
+  {k:'Wat is het onderwerp? <i>Wie bang is voor spinnen, blijft best uit de buurt.</i>', o:['Wie bang is voor spinnen','spinnen','best','de buurt'], a:0},
+  {k:'Uit wat bestaat het onderwerp in: <i>Lisa uit de andere klas is bang van spoken.</i>', o:['een woordgroep','één woord','een zin'], a:0},
+  {k:'Uit wat bestaat het onderwerp in: <i>Ze verzamelden lekkere snoepjes.</i>', o:['één woord','een woordgroep','een zin'], a:0},
+  {k:'Wat is de persoonsvorm? <i>Met deze tips wordt jouw feest onvergetelijk.</i>', o:['wordt','tips','onvergetelijk','jouw'], a:0}]);
+htopic('n5','ww',2,'Soorten werkwoorden',2,'Meer werkwoorden? Het hoofdwerkwoord draagt de betekenis. Kan je het vervangen door een ander kww? Dan is het een kww.',[
+  {k:'Welk werkwoord is het hoofdwerkwoord? <i>Je kan de pitten uit de pompoen scheppen.</i>', o:['scheppen','kan'], a:0},
+  {k:'Wat is <b>blijft</b> in: <i>Dit blijft het zwaarste werk.</i>', o:['koppelwerkwoord','hulpwerkwoord','zelfstandig werkwoord'], a:0},
+  {k:'Wat is <b>blijft</b> in: <i>Opa blijft logeren.</i>', o:['hulpwerkwoord','koppelwerkwoord','zelfstandig werkwoord'], a:0},
+  {k:'Wat is <b>schijnt</b> in: <i>De zon schijnt fel.</i>', o:['zelfstandig werkwoord','koppelwerkwoord','hulpwerkwoord'], a:0},
+  {k:'Wat is <b>lijkt</b> in: <i>Het keuzeaanbod lijkt eindeloos.</i>', o:['koppelwerkwoord','zelfstandig werkwoord','hulpwerkwoord'], a:0},
+  {k:'Wat is <b>zijn</b> in: <i>We zijn in de supermarkt.</i>', o:['zelfstandig werkwoord','koppelwerkwoord','hulpwerkwoord'], a:0}]);
+htopic('n5','gez',3,'Het gezegde benoemen',3,'Kww als hoofdwerkwoord → NWG (zijn-relatie). Zww → WWG (doen-relatie).',[
+  {k:'Welk gezegde? <i>Het weer tijdens Halloween is vaak koud en winderig.</i>', o:['naamwoordelijk gezegde','werkwoordelijk gezegde'], a:0},
+  {k:'Welk gezegde? <i>Bij een kampvuur vertellen ze enge verhalen.</i>', o:['werkwoordelijk gezegde','naamwoordelijk gezegde'], a:0},
+  {k:'Wat is het naamwoordelijk deel in: <i>Zal de tocht populair worden?</i>', o:['populair','zal worden','de tocht','worden'], a:0},
+  {k:'Wat is het werkwoordelijk gezegde in: <i>Pjotr geeft nooit op.</i>', o:['geeft op','geeft','nooit op','Pjotr geeft'], a:0},
+  {k:'Waaruit bestaat het WWG in: <i>Op het veld verveelt hij zich nooit.</i>', o:['PV + wederkerend voornaamwoord','PV + afgescheiden deel','PV + infinitief','PV + voltooid deelwoord'], a:0},
+  {k:'Waaruit bestaat het WWG in: <i>Soms slaat Pjotr een flater.</i>', o:['PV + niet-werkwoordelijk deel van een uitdrukking','PV + lijdend voorwerp','PV + afgescheiden deel','PV alleen'], a:0},
+  {k:'Welke relatie? <i>Het bleek gelukkig maar een kat.</i>', o:['zijn-relatie','doen-relatie'], a:0},
+  {k:'Wat is het werkwoordelijk deel in: <i>Die thriller is een echte hit geworden.</i>', o:['is geworden','is','een echte hit','geworden'], a:0}]);
+
+/* ------------------------------------------------------------------ LES 6 NOODZAKELIJKE INFORMATIE GEVEN */
+STORY.n6 = [
+  {t:'Noodnummers', h:`<p>Bel een noodnummer <b>alleen</b> als er <b>dringende hulp</b> nodig is. Valse oproepen houden hulpdiensten weg van echte noodgevallen en kunnen leiden tot <b>boetes</b> of zelfs <b>vervolging</b>.</p><ul>
+    <li><b>112</b>: <b>brandweer</b> en <b>dringende ambulance</b>;</li><li><b>101</b>: <b>politie</b>;</li><li><b>102</b>: aanspreekpunt voor <b>kinderen en jongeren met problemen</b> (Awel);</li><li>het <b>Antigifcentrum</b> bij vergiftiging; <b>Child Focus</b> voor vermiste kinderen; <b>Teleblok</b> voor studenten in de examenperiode.</li></ul>
+    <p>Per ongeluk een noodnummer gebeld? <b>Hang niet op</b> en zeg dat alles in orde is.</p>`},
+  {t:'Een noodgesprek voeren', h:`<p><b>1</b> Bel 112 (of 101). <b>2</b> <b>Luister</b> naar de operator. <b>3</b> Vertel kort en duidelijk: <b>Waar?</b> (precies adres), <b>Wat?</b> (wat is er gebeurd, is er levensgevaar), <b>Gewond? Hoeveel?</b> <b>4</b> <b>Blijf aan de lijn</b> en <b>haak niet in</b>. Bel opnieuw als de situatie verandert.</p>
+    <p>Tips: blijf <b>rustig</b>, <b>beantwoord de vragen</b>, bel opnieuw bij een slechte verbinding, zet de deur open, houd huisdieren apart en maak ruimte voor de hulpdiensten.</p>`},
+  {t:'Goede notities nemen', h:`<p>Goede notities zijn <b>kort, duidelijk en volledig</b>.</p><ul><li>Schrijf geen volledige zinnen, maar <b>kernwoorden</b> (<b>telegramstijl</b>).</li><li>Noteer alleen de <b>hoofdzaken</b>.</li><li>Gebruik <b>symbolen</b> (→, +, =) en <b>afkortingen</b> die je zelf begrijpt.</li><li>Zorg dat je de <b>structuur</b> snel ziet (opsomming, vergelijking, tabel).</li><li>Laat <b>ruimte</b> om later aan te vullen.</li></ul>`},
+  {t:'Een voicemailbericht inspreken', h:`<p>Een goed voicemailbericht is kort en volledig: <b>groet</b>, zeg <b>wie je bent</b>, <b>waarom</b> je belt, wat je <b>verwacht</b> (terugbellen? wanneer?) en je <b>telefoonnummer</b> (traag en duidelijk), en <b>sluit beleefd af</b>.</p>`}
+];
+htopic('n6','nummers',1,'Noodnummers',0,'112 brandweer en ambulance, 101 politie, 102 jongeren met problemen.',[
+  {m:'Verbind het nummer met de dienst.', p:[['112','brandweer en dringende ambulance'],['101','politie'],['102','kinderen en jongeren met problemen']]},
+  {c:'Bij een brand of een zwaar ongeval bel je [[0]].', a:['112'], x:['101','102']},
+  {c:'Wil je de politie bereiken, dan bel je [[0]].', a:['101'], x:['112','102']},
+  {k:'Je hebt per ongeluk 112 gebeld. Wat doe je?', o:['Niet ophangen en zeggen dat alles in orde is.','Meteen ophangen.','Nog eens bellen.','Niets doen.'], a:0},
+  {w:'Een valse noodoproep kan leiden tot een boete.', a:true}]);
+htopic('n6','gesprek',2,'Een noodgesprek',1,'Waar? Wat? Gewond? Hoeveel? Blijf aan de lijn.',[
+  {mu:'Welke informatie geef je zeker in een noodgesprek?', o:['waar het is (precies adres)','wat er gebeurd is','of er gewonden zijn en hoeveel','je lievelingskleur','wat je gisteren at'], a:[0,1,2]},
+  {k:'Wat doe je nadat je je boodschap gaf?', o:['aan de lijn blijven','meteen inhaken','een selfie maken','een ander nummer bellen'], a:0},
+  {k:'Een beller roept en huilt en praat door de operator heen. Welke tip geef je?', o:['Breng je boodschap rustig en luister naar de operator.','Bel een ander nummer.','Hang op.','Stuur een sms.'], a:0},
+  {k:'Iemand belt 112 omdat zijn kat in een boom zit, zonder gevaar. Wat is het probleem?', o:['Er is geen dringende hulp nodig.','Hij gaf geen adres.','Hij belde de politie.','Hij sprak te traag.'], a:0}]);
+htopic('n6','notities',2,'Notities nemen',2,'Kernwoorden, hoofdzaken, symbolen en afkortingen, duidelijke structuur.',[
+  {c:'Goede notities zijn kort, duidelijk en [[0]].', a:['volledig'], x:['lang','mooi']},
+  {c:'In notities schrijf je geen volledige zinnen, maar [[0]] (telegramstijl).', a:['kernwoorden'], x:['vragen','synoniemen']},
+  {k:'Welke notitie is het best? Een operator hoort: <i>Er is een vrachtwagen gekanteld op de E17, de chauffeur zit nog binnen.</i>', o:['ongeval vrachtwagen E17 → chauffeur nog binnen','Er is een ongeval gebeurd met een vrachtwagen op de E17 en de chauffeur zit er nog in.','vrachtwagen','chauffeur'], a:0},
+  {w:'In je notities laat je best wat ruimte vrij om later aan te vullen.', a:true}]);
+htopic('n6','exam',3,'Informatie correct doorgeven',3,'Denk aan je ontvanger: wat moet die absoluut weten?',[
+  {k:'Welk voicemailbericht is het best?', o:['Dag, met Noah Peeters. Ik bel over mijn bestelling van zaterdag. Kunt u mij terugbellen op 0470 12 34 56? Dank u.','Hallo, ik ben het. Bel me terug.','Dag, het gaat over iets. Tot later.','Bel me op mijn nummer, u weet het wel.'], a:0},
+  {k:'Een meisje van vijf is verdwenen op de zeedijk. Welke informatie is voor de hulpdiensten het belangrijkst?', o:['leeftijd, kledij en waar ze het laatst gezien werd','haar lievelingseten','de naam van haar juf','hoe laat ze opstond'], a:0},
+  {k:'Wanneer bel je het nummer 102?', o:['als je als jongere met een probleem zit en wilt praten','als je huis in brand staat','als er een inbreker is','bij een verkeersongeval'], a:0},
+  {k:'Waarom gebruikt een overheidscampagne over 112 voor kinderen een rap?', o:['zodat de boodschap makkelijk te onthouden is','omdat rap verplicht is','om geld te verdienen','omdat kinderen niet kunnen lezen'], a:0}]);
+
+/* ------------------------------------------------------------------ LES 7 TEKSTEN SCHEMATISEREN */
+STORY.n7 = [
+  {t:'Titel en tussentitels', h:`<p>Met <b>titels en tussentitels</b> maak je een tekst aantrekkelijk en duidelijk. Soms is een (tussen)titel de <b>kortste samenvatting</b> van een tekst(deel).</p>
+    <p>De <b>titel</b> (kop) trekt de aandacht en/of informeert over het onderwerp. <b>Tussentitels</b> staan tussen alinea's; ze vertellen meestal waarover de volgende alinea gaat, zodat de lezer snel iets terugvindt.</p>`},
+  {t:'Drie soorten titels', h:`<ul><li>Een <b>neutrale titel</b> geeft kort <b>informatie</b>: je weet meteen waarover de tekst gaat (<i>Nieuw model Audi voorgesteld</i>).</li>
+    <li>Een <b>blikvanger</b> trekt de <b>aandacht</b> en maakt <b>nieuwsgierig</b>, bv. met een vraag, een woordspeling of een spectaculair feit (<i>Kun je een aap leren fluiten?</i>).</li>
+    <li>Een <b>standpunttitel</b> geeft het <b>standpunt</b> van de auteur (<i>Klimaatbetogingen zijn zinloos</i>).</li></ul>`},
+  {t:'Kernzinnen en een schema', h:`<p>Een <b>inleiding</b> kan het onderwerp verklappen, de opbouw aangeven, vragen stellen aan de lezer of een detail in de kijker zetten. Het <b>slot</b> vat samen of sluit aan bij de laatste alinea.</p>
+    <p>Om een tekst te <b>schematiseren</b> zoek je per alinea de <b>kernzin</b> (de zin die zegt waarover de alinea gaat). In het schema zet je die hoofdpunten in <b>kernwoorden</b>, met de structuur van de tekst (opsomming, oorzaak-gevolg, tijdsvolgorde).</p>`},
+  {t:'Bevestigend en ontkennend, aanhalingstekens', h:`<p>Een zin kan <b>bevestigend</b> of <b>ontkennend</b> zijn. Ontkennende woorden: <b>niet, geen, niets, nooit, niemand, nergens</b>. <i>Ik heb iets gekocht → Ik heb niets gekocht.</i> Een auteur kiest soms voor een ontkenning om iets te <b>beklemtonen</b> of omdat het beter klinkt. Een <b>dubbele ontkenning</b> is bevestigend: <i>niet onterecht = terecht</i>.</p>
+    <p><b>Aanhalingstekens</b> gebruik je voor de letterlijke woorden van iemand (citaat), voor een titel, of om aan te geven dat een woord in een speciale (ironische) betekenis gebruikt wordt.</p>`}
+];
+htopic('n7','titel',1,'Soorten titels',1,'Neutraal = informeert. Blikvanger = nieuwsgierig maken. Standpunttitel = mening van de auteur.',[
+  {c:'Een [[0]] titel geeft kort informatie over de tekst.', a:['neutrale'], x:['standpunt','lokkende']},
+  {c:'Een [[0]] trekt de aandacht en maakt de lezer nieuwsgierig.', a:['blikvanger'], x:['standpunttitel','tussentitel']},
+  {c:'Een [[0]] geeft weer wat de auteur over het onderwerp denkt.', a:['standpunttitel'], x:['blikvanger','kop']},
+  {m:'Verbind de titel met de soort.', p:[['China presenteert langste elektrische bus','neutrale titel'],['Kun je een aap leren fluiten?','blikvanger'],['Verkiezingsdebat was een grote klucht','standpunttitel']]},
+  {c:'[[0]] staan tussen de alinea’s en vertellen waarover de volgende alinea gaat.', a:['tussentitels'], x:['kernzinnen','bronnen']}]);
+htopic('n7','ontk',1,'Bevestigend en ontkennend',3,'Niet, geen, niets, nooit, niemand, nergens maken een zin ontkennend.',[
+  {c:'Maak ontkennend: <i>Ik heb iets gekocht.</i> → Ik heb [[0]] gekocht.', a:['niets'], nobank:true},
+  {c:'Maak ontkennend: <i>Heb jij een vulpen?</i> → Heb jij [[0]] vulpen?', a:['geen'], nobank:true},
+  {c:'Maak bevestigend zonder dat de betekenis verandert: <i>Dat is niet onterecht.</i> → Dat is [[0]].', a:['terecht'], nobank:true},
+  {mu:'Welke woorden maken een zin ontkennend?', o:['niet','nooit','niemand','altijd','iedereen','ook'], a:[0,1,2]},
+  {k:'Waarom gebruik je aanhalingstekens in: <i>De leraar zei: ‘Morgen is er een toets.’</i>', o:['voor letterlijke woorden van iemand','voor een titel','voor een ontkenning','voor een opsomming'], a:0}]);
+htopic('n7','schema',2,'Inleiding, kernzinnen en schema',2,'Kernzin = de zin die zegt waarover de alinea gaat. In een schema: kernwoorden en structuur.',[
+  {mu:'Wat kan een inleiding doen?', o:['het onderwerp verklappen','aangeven hoe de tekst opgebouwd is','vragen stellen aan de lezer','een detail in de kijker zetten'], a:[0,1,2,3]},
+  {k:'Een tekst heeft vier tussentitels in het midden. Hoeveel delen heeft het midden waarschijnlijk?', o:['vier','twee','één','acht'], a:0},
+  {k:'Wat schrijf je in een schema?', o:['de hoofdpunten in kernwoorden, met de structuur','de hele tekst opnieuw','alleen de titel','alle voorbeelden'], a:0},
+  {k:'Welke zin is de kernzin? <i>Sommige leerlingen klagen over vreemde examenomstandigheden. Een meisje vond dat de leraar slecht rook. Een ander vond hem te knap om zich te concentreren.</i>', o:['Sommige leerlingen klagen over vreemde examenomstandigheden.','Een meisje vond dat de leraar slecht rook.','Een ander vond hem te knap om zich te concentreren.'], a:0}]);
+htopic('n7','exam',3,'Titels kiezen en zinnen herformuleren',3,'Kies de titel die past bij wat je wilt bereiken: informeren, lokken of je mening geven.',[
+  {k:'Je wilt lezers nieuwsgierig maken naar een tekst over grappige examenfouten. Welke titel past het best?', o:['Is een schimmel het paard van Sinterklaas?','Examenfouten in het secundair onderwijs','Examenfouten zijn dom','Over examens'], a:0},
+  {k:'Je wilt je mening geven over het nieuwe schoolreglement. Welke titel kies je?', o:['Nieuw schoolreglement is te streng','Nieuw schoolreglement goedgekeurd','Wat staat er in het nieuwe reglement?','Reglement'], a:0},
+  {k:'Welke zin heeft dezelfde betekenis als: <i>Het is niet ongewoon dat leerlingen fouten maken.</i>', o:['Het is gewoon dat leerlingen fouten maken.','Leerlingen maken nooit fouten.','Het is ongewoon dat leerlingen fouten maken.','Leerlingen maken geen fouten.'], a:0},
+  {k:'In <i>Zijn ‘grappige’ opmerking maakte niemand aan het lachen</i> staan aanhalingstekens omdat …', o:['het woord ironisch bedoeld is','het een citaat is','het een titel is','het een ontkenning is'], a:0}]);
+
+/* ------------------------------------------------------------------ LES 9 ONLINE JE LEESVOORKEUR */
+STORY.n9 = [
+  {t:'Informatie over een boek vinden', h:`<p>Op een <b>verkoopsite</b> of in een bibliotheekcatalogus vind je veel informatie over een boek: de <b>titel</b>, de <b>auteur</b>, de <b>uitgever</b>, de <b>reeks</b> (serie), de <b>taal</b>, de <b>bindwijze</b> (paperback, hardcover, e-book), het <b>aantal pagina’s</b>, de <b>flaptekst</b> (korte inhoud) en <b>recensies</b> van lezers.</p>
+    <p>De <b>flaptekst</b> wil je <b>nieuwsgierig</b> maken; hij verklapt het einde niet. Een <b>recensie</b> geeft een <b>mening</b> over het boek: lees ze <b>kritisch</b>, want iemand anders kan een andere smaak hebben.</p>`},
+  {t:'Je leesvoorkeur ontdekken', h:`<p>Iedereen heeft een eigen <b>leesvoorkeur</b>: een <b>genre</b> (avontuur, fantasy, thriller, humor, liefde, waargebeurd …), een vorm (roman, strip, graphic novel, poëzie, e-book, luisterboek) en een onderwerp.</p>
+    <p>Nieuwe boeken vind je via <b>boekentips</b> van vrienden of je leerkracht, de bibliotheek, <b>reviews</b> van lezers, <b>online leesclubs</b> of de website van de <b>Kinder- en Jeugdjury</b>.</p>`}
+];
+htopic('n9','boek',1,'Informatie over een boek',0,'Titel, auteur, uitgever, reeks, bindwijze, aantal pagina’s, flaptekst en recensies.',[
+  {c:'De [[0]] is een korte inhoud die je nieuwsgierig maakt naar het boek.', a:['flaptekst'], x:['recensie','uitgever']},
+  {c:'In een [[0]] geeft een lezer zijn mening over het boek.', a:['recensie'], x:['flaptekst','inhoudstafel']},
+  {m:'Verbind het begrip met de uitleg.', p:[['uitgever','het bedrijf dat het boek uitgeeft'],['reeks','verschillende boeken die bij elkaar horen'],['hardcover','een boek met een harde kaft'],['e-book','een digitaal boek']]},
+  {w:'Een flaptekst verklapt meestal het einde van het verhaal.', a:false}]);
+htopic('n9','kies',2,'Kritisch boeken kiezen',1,'Een recensie is een mening; vergelijk meerdere reviews en kijk of het genre bij jou past.',[
+  {k:'Je houdt van spanning en geheimen. Welk genre past het best?', o:['thriller','poëzie','kookboek','woordenboek'], a:0},
+  {k:'Waarom lees je recensies best kritisch?', o:['omdat het een mening is en smaken verschillen','omdat ze altijd vals zijn','omdat ze te kort zijn','omdat ze van de uitgever komen'], a:0},
+  {mu:'Waar vind je goede boekentips?', o:['bij vrienden en je leerkracht','in de bibliotheek','bij de Kinder- en Jeugdjury','in reviews van echte lezers'], a:[0,1,2,3]}]);
+htopic('n9','exam',3,'Een boekbeschrijving lezen',1,'Wat is informatie (feit) en wat is een mening?',[
+  {k:'<i>Aantal pagina’s: 416</i>. Is dit een feit of een mening?', o:['een feit','een mening'], a:0},
+  {k:'<i>Dit is het spannendste boek dat ik ooit las!</i> Is dit een feit of een mening?', o:['een mening','een feit'], a:0},
+  {k:'Je wilt weten of een boek bij je past. Welke informatie helpt het meest?', o:['de flaptekst en enkele recensies','de prijs van de verzending','het gewicht van het boek','de afmetingen'], a:0}]);
+
+/* ------------------------------------------------------------------ LES 11 WOORDENSCHAT */
+STORY.n11 = [
+  {t:'Weinigzeggende woorden vervangen', h:`<p>Sommige woorden hebben <b>weinig betekenis</b>: <i>zeggen, doen, gaan, lopen, zien, mooi, leuk, dingen</i>. Kies <b>precieze woorden</b> die weergeven wat je bedoelt en die passen bij je doel.</p>
+    <p><i>De boef zei dat hij fout was → De boef <b>snikte / stamelde / schreeuwde</b> …</i></p>
+    <p>Een goed <b>synoniem</b> geeft vaak extra informatie: <i>slenteren</i> (traag, zonder doel), <i>wandelen</i> (rustig, voor het plezier), <i>rennen</i> (snel), <i>sluipen</i> (stil, ongemerkt).</p>`},
+  {t:'Synoniemen per situatie', h:`<p>Het juiste synoniem hangt af van de situatie. <b>Schoonmaken</b> wordt: de stal <b>uitmesten</b>, de vloer <b>dweilen/schrobben</b>, de glazen <b>afwassen</b>, de kast <b>afstoffen</b>.</p>
+    <p>Synoniemen voor <b>zeggen</b>: meedelen, opperen, verkondigen, suggereren, stamelen, mompelen, fluisteren. Voor <b>zien</b>: spotten, bespeuren, loeren, staren, gapen. Voor <b>lopen</b>: hollen, rennen, snellen, schuifelen, wankelen, sukkelen.</p>`},
+  {t:'Uitdrukkingen met de zintuigen', h:`<p>Een <b>uitdrukking</b> neem je niet letterlijk; het is <b>figuurlijk taalgebruik</b>. Voorbeelden met de zintuigen:</p><ul>
+    <li><b>zich blind staren op iets</b>: alleen nog op één ding letten;</li><li><b>in het duister tasten</b>: geen aanknopingspunten hebben, niets weten;</li><li><b>de tanden laten zien</b>: tonen dat je je fel zal verdedigen;</li><li><b>horen, zien en zwijgen</b>: je nergens mee bemoeien, er niets van zeggen;</li><li><b>wie niet horen wil, moet voelen</b>: wie niet luistert, krijgt straf;</li><li><b>de luistervink spelen</b>: stiekem afluisteren;</li><li><b>iets ruiken</b>: iets vermoeden;</li><li><b>de smaak te pakken hebben</b>: er nog van willen.</li></ul>`}
+];
+htopic('n11','prec',1,'Precieze woordenschat',0,'Vervang weinigzeggende woorden door een precies synoniem dat extra informatie geeft.',[
+  {c:'Woorden als <i>doen, zeggen</i> en <i>leuk</i> noem je [[0]] woorden.', a:['weinigzeggende'], x:['moeilijke','precieze']},
+  {c:'Een woord met (bijna) dezelfde betekenis is een [[0]].', a:['synoniem'], x:['antoniem','uitdrukking']},
+  {m:'Verbind het synoniem van <b>lopen</b> met de extra informatie.', p:[['wandelen','rustig, voor het plezier'],['rennen','heel snel'],['sluipen','stil en ongemerkt'],['wankelen','onvast, bijna vallend']]},
+  {m:'Verbind de situatie met het passende synoniem van <b>schoonmaken</b>.', p:[['de paardenstal','uitmesten'],['de vloer','dweilen'],['de wijnglazen','afwassen'],['de boekenkast','afstoffen']]}]);
+htopic('n11','uitdr',1,'Uitdrukkingen met de zintuigen',2,'Een uitdrukking neem je figuurlijk, niet letterlijk.',[
+  {m:'Verbind de uitdrukking met de betekenis.', p:[['in het duister tasten','geen aanknopingspunten hebben'],['horen, zien en zwijgen','er niets van zeggen'],['de luistervink spelen','stiekem afluisteren'],['de tanden laten zien','tonen dat je je fel zal verdedigen']]},
+  {c:'Wie niet horen wil, moet [[0]].', a:['voelen'], x:['zien','ruiken']},
+  {c:'Zich blind [[0]] op iets: alleen nog naar één ding kijken.', a:['staren'], x:['tasten','horen']},
+  {k:'Wat betekent <i>de smaak te pakken hebben</i>?', o:['er nog van willen','iets vies vinden','honger hebben','koken'], a:0}]);
+htopic('n11','verv',2,'Een precies woord kiezen',1,'Wat gebeurt er precies? Hoe? Kies het woord dat dat het best toont.',[
+  {k:'Kies het preciezere woord: <i>Het kind <u>zei</u> zachtjes dat het bang was.</i>', o:['fluisterde','verkondigde','schreeuwde','opperde'], a:0},
+  {k:'Kies het preciezere woord: <i>De oude man <u>liep</u> met kleine pasjes door de gang.</i>', o:['schuifelde','rende','stoof','holde'], a:0},
+  {k:'Kies het preciezere woord: <i>De tijger <u>zag</u> in de verte een koe.</i>', o:['spotte','gaapte','fluisterde','schuifelde'], a:0},
+  {k:'Kies het preciezere woord: <i>De burgemeester <u>zei</u> plechtig dat het feest begon.</i>', o:['verkondigde','mompelde','stamelde','snikte'], a:0},
+  {c:'Kies een precies synoniem voor <b>schoonmaken</b>: de vloer [[0]].', a:['dweilen|schrobben|schuren|stofzuigen|vegen'], nobank:true}]);
+htopic('n11','exam',3,'Een tekst aantrekkelijker maken',1,'Zoek eerst de weinigzeggende woorden; vervang ze door woorden die precies tonen wat er gebeurt.',[
+  {k:'Welke versie is het aantrekkelijkst en duidelijkst?', o:['Het konijn holde de heuvel op en duwde een enorm rotsblok naar beneden.','Het konijn ging de heuvel op en deed iets met een steen.','Het konijn liep ergens naartoe en deed dingen.','Het konijn was daar en de steen ook.'], a:0},
+  {k:'In welke zin past <i>suggereren</i>?', o:['‘Kom, volg mij’, suggereerde het konijn.','Het konijn suggereerde de heuvel op.','De koe suggereerde van angst.','De tijger suggereerde in de verte een koe.'], a:0},
+  {k:'Wat betekent <i>iets ruiken</i> in: <i>Mama rook dat er iets niet klopte.</i>', o:['iets vermoeden','iets met de neus waarnemen','iets koken','iets vies vinden'], a:0},
+  {k:'Welk woord is <b>geen</b> synoniem van zeggen?', o:['bespeuren','opperen','meedelen','verkondigen'], a:0}]);
+
+/* ------------------------------------------------------------------ LES 12 VERGELIJKEND VERBAND */
+STORY.n12 = [
+  {t:'De trappen van vergelijking', h:`<p>Als je twee of meer zaken vergelijkt, gebruik je de <b>trappen van vergelijking</b> van het bijvoeglijk naamwoord of het bijwoord:</p>
+    <ul><li><b>stellende trap</b>: <i>Ik ben handig.</i></li><li><b>vergrotende trap</b>: <i>Mama is handiger.</i></li><li><b>overtreffende trap</b>: <i>Mijn tante is het handigst.</i></li></ul>
+    <p>Soms omschrijf je de trappen met <b>meer</b> en <b>meest</b>: <i>logisch – logischer / meer logisch – het meest logisch</i>.</p>`},
+  {t:'Als of dan?', h:`<p>Gebruik <b>dan</b> als je <b>ongelijke</b> dingen vergelijkt (na de <b>vergrotende trap</b>): <i>Hij is groter <b>dan</b> zijn buurman.</i></p>
+    <p>Gebruik <b>als</b> als je <b>gelijke</b> dingen vergelijkt (bij de <b>stellende trap</b>): <i>Het kamp was even spectaculair <b>als</b> vorig jaar. Hij is net zo groot <b>als</b> ik.</i></p>
+    <p><b>Als</b> kan ook een <b>voorwaarde</b> inleiden: <i><b>Als</b> je over taal nadenkt, ontdek je leuke dingen.</i> Dan is het geen vergelijking.</p>`},
+  {t:'Het vergelijkend verband', h:`<p>In een tekst met een <b>vergelijkend verband</b> zet de auteur <b>overeenkomsten</b> en <b>verschillen</b> tussen twee of meer zaken op een rij (bv. een lama en een alpaca, twee brillen, twee gsm’s).</p>
+    <p>Signaalwoorden: <b>net als, evenals, ook, hetzelfde, eveneens, op dezelfde manier</b> (overeenkomst); <b>daarentegen, in tegenstelling tot, maar, terwijl, anders dan, verschillen</b> (verschil); en de trappen van vergelijking met <b>dan/als</b>.</p>
+    <p>Een vergelijking zet je overzichtelijk in een <b>schema of tabel</b> met de <b>criteria</b> (prijs, grootte, …) en de zaken naast elkaar. Let bij reclame op: vergelijkt de maker <b>eerlijk</b>?</p>`}
+];
+htopic('n12','trap',1,'De trappen van vergelijking',0,'Stellend (groot), vergrotend (groter), overtreffend (het grootst).',[
+  {c:'<i>Mama is handiger.</i> Hier staat de [[0]] trap.', a:['vergrotende'], x:['stellende','overtreffende']},
+  {c:'<i>Mijn tante is het handigst.</i> Hier staat de [[0]] trap.', a:['overtreffende'], x:['vergrotende','stellende']},
+  {c:'<i>Ik ben handig.</i> Hier staat de [[0]] trap.', a:['stellende'], x:['vergrotende','overtreffende']},
+  {c:'Vul de vergrotende trap in: <i>Jakob praat [[0]] dan Mirjam.</i> (luid)', a:['luider'], nobank:true},
+  {c:'Vul de overtreffende trap in: <i>Mijn verjaardag wordt vast het [[0]].</i> (gezellig)', a:['gezelligst'], nobank:true}]);
+htopic('n12','alsdan',1,'Als of dan',1,'Ongelijk (vergrotende trap) → dan. Gelijk (even, net zo) → als.',[
+  {c:'Vind jij voetbal leuker [[0]] basketbal?', a:['dan'], x:['als']},
+  {c:'Het kamp was even spectaculair [[0]] vorig jaar.', a:['als'], x:['dan']},
+  {c:'Ik doe al veel langer aan judo [[0]] Riadh.', a:['dan'], x:['als']},
+  {c:'Deze hit klinkt net zo saai [[0]] de vorige.', a:['als'], x:['dan']},
+  {k:'Wat drukt <b>als</b> uit in: <i>Als je oefent, word je beter.</i>', o:['een voorwaarde','een vergelijking','een opsomming','een tijdsvolgorde'], a:0}]);
+htopic('n12','verband',2,'Het vergelijkend verband herkennen',2,'Overeenkomsten en verschillen? Dan is het een vergelijkend verband.',[
+  {mu:'Welke signaalwoorden horen bij een vergelijkend verband?', o:['daarentegen','in tegenstelling tot','net als','vervolgens','ten eerste','eerst'], a:[0,1,2]},
+  {k:'Welk verband? <i>Een lama is groter dan een alpaca. Een alpaca heeft daarentegen zachtere wol.</i>', o:['vergelijkend','chronologisch','opsommend','beschrijvend'], a:0},
+  {k:'Welk signaalwoord drukt een <b>overeenkomst</b> uit?', o:['evenals','daarentegen','terwijl','anders dan'], a:0},
+  {k:'Hoe zet je een vergelijking overzichtelijk op papier?', o:['in een tabel met criteria en de zaken naast elkaar','in één lange zin','als tijdlijn','als woordweb zonder structuur'], a:0}]);
+htopic('n12','exam',3,'Vergelijken in teksten en reclame',2,'Kijk of de vergelijking eerlijk is: worden dezelfde criteria gebruikt?',[
+  {c:'Vul in met de juiste trap en het juiste voegwoord: <i>Een alpaca is klein. Een lama is [[0]] [[1]] een alpaca.</i>', a:['groter','dan'], nobank:true},
+  {k:'Een brillenwinkel zegt dat zijn bril de goedkoopste is, maar houdt geen rekening met de promoties van de concurrent. Wat is het probleem?', o:['De vergelijking is niet eerlijk.','De bril is te duur.','Er staat geen signaalwoord.','Het is een chronologisch verband.'], a:0},
+  {k:'Welke zin is juist?', o:['Mijn broer is ouder dan ik.','Mijn broer is ouder als ik.','Mijn broer is even oud dan ik.','Mijn broer is ouderst als ik.'], a:0},
+  {k:'Welke zin is juist?', o:['Dit antwoord is het meest logisch.','Dit antwoord is het meest logischst.','Dit antwoord is logischer als dat.','Dit antwoord is meest logischer.'], a:0}]);
+
+/* ------------------------------------------------------------------ LES 17 VOORWERPEN EN BEPALINGEN */
+STORY.n17 = [
+  {t:'Het lijdend voorwerp', h:`<p>Het <b>lijdend voorwerp</b> (LV) geeft noodzakelijke informatie bij het onderwerp en het werkwoordelijk gezegde. Het <b>ondergaat de handeling</b>. Je kunt het altijd vervangen door <b>iets</b> of <b>iemand</b>.</p>
+    <p>Vraag: <b>Wie/wat + WWG + onderwerp?</b> <i>De organisatoren versieren de feestzaal. → Wat versieren de organisatoren? → <b>de feestzaal</b> = LV.</i></p><p>In het Frans heet dit het <b>complément d’objet direct (COD)</b>.</p>`},
+  {t:'Het meewerkend voorwerp', h:`<p>Het <b>meewerkend voorwerp</b> (MV) is een extra aanvulling bij onderwerp, WWG en LV. Het zegt <b>aan wie/wat</b> of <b>voor wie/wat</b> de handeling bedoeld is.</p>
+    <p>Vraag: <b>Aan/voor wie + WWG + O + LV?</b> <i>De leerlingenraad stuurt een uitnodiging aan de eerstejaars. → Aan wie stuurt de raad een uitnodiging? → <b>aan de eerstejaars</b> = MV.</i></p>
+    <p>Vaak begint het MV met <b>aan</b> of <b>voor</b>. Je kunt dat voorzetsel weglaten als je de volgorde wijzigt: <i>De voorzitter geeft <b>de winnaar</b> de prijs.</i> In het Frans: <b>COI</b>.</p>`},
+  {t:'De bijwoordelijke bepaling', h:`<p>Een <b>bijwoordelijke bepaling</b> (BWB) geeft <b>extra informatie</b> over <b>plaats</b> (waar?), <b>tijd</b> (wanneer? hoelang?), <b>wijze</b> (hoe?), <b>reden/oorzaak</b> (waarom?), <b>doel</b> (waarvoor?) … Je kunt ze meestal <b>weglaten</b> zonder dat de zin onvolledig wordt.</p>
+    <p><i><u>Gisteren</u> (tijd) speelden we <u>in het park</u> (plaats) <u>enthousiast</u> (wijze) voetbal.</i></p>
+    <p>Met voorwerpen en bepalingen maak je zinnen <b>aantrekkelijker en duidelijker</b>.</p>`}
+];
+htopic('n17','begr',1,'LV, MV en bijwoordelijke bepaling',0,'LV: wie/wat + WWG + O? MV: aan/voor wie? BWB: waar, wanneer, hoe, waarom?',[
+  {c:'Het [[0]] ondergaat de handeling en kun je vervangen door iets of iemand.', a:['lijdend voorwerp'], x:['meewerkend voorwerp','onderwerp']},
+  {c:'Het meewerkend voorwerp zegt [[0]] wie of voor wie de handeling bedoeld is.', a:['aan'], x:['wanneer','waar']},
+  {c:'Een [[0]] geeft extra informatie over plaats, tijd, wijze of reden.', a:['bijwoordelijke bepaling'], x:['lijdend voorwerp','persoonsvorm']},
+  {m:'Verbind het zinsdeel met de vraag.', p:[['lijdend voorwerp','Wie/wat + WWG + onderwerp?'],['meewerkend voorwerp','Aan/voor wie + WWG + O + LV?'],['bijwoordelijke bepaling van tijd','Wanneer?'],['bijwoordelijke bepaling van plaats','Waar?']]},
+  {m:'Verbind het Nederlandse begrip met het Franse.', p:[['lijdend voorwerp','complément d’objet direct (COD)'],['meewerkend voorwerp','complément d’objet indirect (COI)']]}]);
+htopic('n17','zoek',2,'Voorwerpen zoeken',1,'Zoek eerst O en WWG. Stel dan de vraag voor het LV en daarna voor het MV.',[
+  {k:'Wat is het lijdend voorwerp? <i>De organisatoren versieren de feestzaal.</i>', o:['de feestzaal','de organisatoren','versieren'], a:0},
+  {k:'Wat is het meewerkend voorwerp? <i>Julie gaf een schattig hondje aan haar zoon.</i>', o:['aan haar zoon','een schattig hondje','Julie'], a:0},
+  {k:'Welke zinsdelen staan er? <i>De man stuurt haar een briefje.</i>', o:['MV (haar) en LV (een briefje)','alleen een LV','alleen een MV','geen voorwerpen'], a:0},
+  {k:'Welke zinsdelen staan er? <i>Net als elk jaar bezoekt Nora de plek in het bos.</i>', o:['een LV','een MV','een LV en een MV','geen voorwerp'], a:0},
+  {k:'Staat er een voorwerp in? <i>Dit jaar is ze niet alleen.</i>', o:['nee, er is een naamwoordelijk gezegde','ja, een LV','ja, een MV'], a:0},
+  {k:'Wat is het lijdend voorwerp? <i>Jouw figuren bezorgen elke bezoeker koude rillingen.</i>', o:['koude rillingen','elke bezoeker','jouw figuren'], a:0}]);
+htopic('n17','bwb',2,'Bijwoordelijke bepalingen',2,'Kan je het weglaten en vraagt het waar, wanneer, hoe of waarom? Dan is het een BWB.',[
+  {k:'Welke soort bepaling is <u>gisteren</u> in: <i>Gisteren speelden we voetbal.</i>', o:['tijd','plaats','wijze','reden'], a:0},
+  {k:'Welke soort bepaling is <u>in het park</u> in: <i>We speelden in het park.</i>', o:['plaats','tijd','wijze','doel'], a:0},
+  {k:'Welke soort bepaling is <u>enthousiast</u> in: <i>De kinderen zongen enthousiast.</i>', o:['wijze','plaats','tijd','reden'], a:0},
+  {k:'Welke soort bepaling is <u>door de regen</u> in: <i>Door de regen bleven we binnen.</i>', o:['reden','plaats','wijze','tijd'], a:0}]);
+htopic('n17','exam',3,'Zinnen ontleden en aantrekkelijker maken',3,'Ontleed in deze volgorde: PV, O, gezegde, LV, MV, bepalingen.',[
+  {k:'Ontleed: <i>Mijn oma breit elke winter een trui voor haar kleinkinderen.</i> Wat is <u>voor haar kleinkinderen</u>?', o:['meewerkend voorwerp','lijdend voorwerp','bijwoordelijke bepaling van tijd','onderwerp'], a:0},
+  {k:'Ontleed: <i>Mijn oma breit elke winter een trui voor haar kleinkinderen.</i> Wat is <u>elke winter</u>?', o:['bijwoordelijke bepaling van tijd','lijdend voorwerp','meewerkend voorwerp','onderwerp'], a:0},
+  {k:'Welke zin is het aantrekkelijkst en duidelijkst?', o:['Op een stormachtige nacht gaf het oude huis elke gast een ijskoude begroeting.','Het huis gaf iets.','Het huis was er.','Er gebeurde iets in het huis.'], a:0},
+  {k:'Herschrijf zonder <i>aan</i>: <i>De voorzitter geeft de prijs aan de winnaar.</i>', o:['De voorzitter geeft de winnaar de prijs.','De voorzitter geeft de prijs de winnaar.','De winnaar geeft de voorzitter de prijs.','De prijs geeft de winnaar.'], a:0}]);
+
+/* ------------------------------------------------------------------ LES 10 EN 20 SCHOOLTAALWOORDEN */
+STORY.n20 = [
+  {t:'Schooltaalwoorden les 10', h:`<p>Schooltaalwoorden kom je in elk vak tegen. Ken hun betekenis:</p><ul>
+    <li><b>beschouwen</b>: iets of iemand zo opvatten, zo ervaren;</li><li><b>compenseren</b>: goedmaken, een tekort aanvullen;</li><li><b>coördineren</b>: op elkaar afstemmen, leiden;</li><li><b>motiveren</b>: zin doen krijgen, aanmoedigen; <b>gemotiveerd</b> = enthousiast, met zin;</li><li><b>reconstrueren</b>: opnieuw opbouwen, nagaan hoe iets gebeurd is;</li><li><b>veronderstellen</b>: aannemen, vermoeden;</li><li><b>weerleggen</b>: aantonen dat iets niet klopt;</li>
+    <li><b>destijds</b>: toen, in die tijd;</li><li><b>gevarieerd</b>: afwisselend, verschillend;</li><li><b>moedwillig</b>: met opzet, opzettelijk;</li><li><b>omstreden</b>: waarover men het niet eens is;</li><li><b>overzichtelijk</b>: goed geordend, makkelijk te overzien;</li><li><b>relevant</b>: van belang, ter zake;</li><li><b>stiekem</b>: in het geheim;</li><li><b>uiteenlopend</b>: sterk verschillend.</li></ul>`},
+  {t:'Schooltaalwoorden les 20', h:`<ul><li><b>de analyse</b>: grondig onderzoek, ontleding; <b>analyseren</b>;</li><li><b>het begrip</b>: een idee, de betekenis van een woord; ook: inzicht; <b>begrijpen</b>;</li><li><b>de categorie</b>: een groep, klasse; <b>categoriseren</b>;</li><li><b>het effect</b>: het gevolg, de uitwerking; <b>effectief</b> = doeltreffend;</li><li><b>de fabel</b>: een kort verhaal met dieren en een les (moraal);</li><li><b>het verband</b>: de samenhang; ook: zwachtel;</li>
+    <li><b>compleet</b> = volledig (≠ onvolledig); <b>feilloos</b> = foutloos (≠ feilbaar); <b>gemeenschappelijk</b> = gezamenlijk (≠ individueel); <b>effectief</b> = doeltreffend (≠ ondoeltreffend);</li>
+    <li><b>het symbool</b> / <b>symboliseren</b>: iets voorstellen (een hart symboliseert liefde); <b>de suggestie</b> / <b>suggereren</b>: een voorstel; <b>de focus</b> / <b>focussen</b>: het brandpunt; <b>het type</b> / <b>typeren</b>: kenmerkend zijn voor; <b>verkondigen</b>: overal vertellen.</li></ul>`}
+];
+htopic('n20','bet1',1,'Betekenis: schooltaalwoorden les 10',0,'Leer de woorden met hun betekenis; maak zelf een zin met elk woord.',[
+  {m:'Verbind het woord met de betekenis.', p:[['moedwillig','opzettelijk'],['destijds','toen, in die tijd'],['stiekem','in het geheim'],['relevant','van belang'],['uiteenlopend','sterk verschillend']]},
+  {m:'Verbind het woord met de betekenis.', p:[['weerleggen','aantonen dat iets niet klopt'],['veronderstellen','aannemen, vermoeden'],['reconstrueren','nagaan hoe iets gebeurd is'],['compenseren','goedmaken'],['coördineren','op elkaar afstemmen']]},
+  {c:'Een onderwerp waarover men het niet eens is, is [[0]].', a:['omstreden'], x:['overzichtelijk','gevarieerd']},
+  {c:'Een menu met veel afwisseling is [[0]].', a:['gevarieerd'], x:['omstreden','moedwillig']},
+  {c:'Een schema dat goed geordend is, is [[0]].', a:['overzichtelijk'], x:['uiteenlopend','stiekem']}]);
+htopic('n20','bet2',1,'Betekenis: schooltaalwoorden les 20',1,'Leer synoniem en antoniem samen: compleet – volledig – onvolledig.',[
+  {m:'Verbind het woord met zijn synoniem.', p:[['compleet','volledig'],['feilloos','foutloos'],['gemeenschappelijk','gezamenlijk'],['effectief','doeltreffend']]},
+  {m:'Verbind het woord met zijn antoniem.', p:[['compleet','onvolledig'],['feilloos','feilbaar'],['gemeenschappelijk','individueel'],['effectief','ondoeltreffend']]},
+  {c:'Een kort verhaal met dieren en een les is een [[0]].', a:['fabel'], x:['analyse','categorie']},
+  {c:'Een hart met een pijl erdoor [[0]] verliefdheid.', a:['symboliseert'], x:['suggereert','typeert']},
+  {c:'Behoort de pad tot de [[0]] van de amfibieën of de reptielen?', a:['categorie'], x:['analyse','focus']}]);
+htopic('n20','zin',2,'Het juiste woord in de zin',1,'Lees de hele zin; welk woord past qua betekenis én vorm?',[
+  {c:'Het [[0]] van de medicijnen was meteen voelbaar.', a:['effect'], x:['verband','begrip']},
+  {c:'Zijn terugkeer staat in [[0]] met zijn herstel.', a:['verband'], x:['effect','focus']},
+  {c:'Wie heeft er een [[0]] voor een cadeau voor Maarten?', a:['suggestie'], x:['analyse','categorie']},
+  {c:'Volgens de [[0]] van zijn trainer maakt hij veel kans.', a:['analyse'], x:['fabel','suggestie']},
+  {c:'Zijn [[0]] ligt nu op de volgende wedstrijd.', a:['focus'], x:['symbool','type']},
+  {c:'De politie ging na hoe het ongeval gebeurde. Ze [[0]] de feiten.', a:['reconstrueerde|reconstrueerden'], x:['compenseerde','weerlegde']},
+  {c:'De verdachte loog, maar de rechercheurs konden zijn valse beweringen [[0]].', a:['weerleggen'], x:['motiveren','coördineren']}]);
+htopic('n20','exam',3,'Schooltaalwoorden gebruiken',1,'Woordfamilie: analyse – analyseren; suggestie – suggereren; symbool – symboliseren.',[
+  {c:'Vul de woordfamilie aan: de suggestie → [[0]] (werkwoord)', a:['suggereren'], nobank:true},
+  {c:'Vul de woordfamilie aan: het symbool → [[0]] (werkwoord)', a:['symboliseren'], nobank:true},
+  {c:'Vul de woordfamilie aan: de analyse → [[0]] (werkwoord)', a:['analyseren'], nobank:true},
+  {k:'In welke zin kun je <i>effect</i> gebruiken?', o:['Het resultaat van de medicijnen was meteen voelbaar.','Ik heb weinig inzicht in wiskunde.','Mijn grootouders bezitten aandelen.','Hij begrijpt meteen hoe dingen werken.'], a:0},
+  {k:'Wat betekent <i>Zijn doorgedreven motivatie typeert hem.</i>', o:['is kenmerkend voor hem','verbergt hem','verandert hem','verkondigt hem'], a:0},
+  {k:'Welk woord past? <i>De haas ... aan alle dieren dat het een makkie wordt.</i>', o:['verkondigt','compenseert','reconstrueert','weerlegt'], a:0}]);
+
+/* ===================== LESSEN ALS MODULES ===================== */
+const NED_MODULES = lessonSubject({id:'ned', pre:'n', name:'Nederlands', hdr:'Nederlands · 2de jaar', ic:'book', storyName:'De theorie',
+  desc:'Leesstrategieën, werkwoordspelling, zinsdelen, titels, woordenschat …',
+  lvl:{1:'Ken je het?', 2:'Pas het toe', 3:'Examenniveau'},
+  lvlDesc:{1:'Ken je het? Begrippen, regels en signaalwoorden.', 2:'Pas het toe op zinnen en korte teksten.', 3:'Examenniveau: zoals op het examen, alles door elkaar in de les.'},
+  intro:'Elke les begint met <b>de theorie</b>: die nemen we samen door. Daarna oefen je in drie levels: <b>Ken je het?</b>, <b>Pas het toe</b> en <b>Examenniveau</b>. Haal je 80 %, dan gaat het volgende level open.'}, [
+  ['n2','2','Leesstrategieën','Leesstrategieën op teksten toepassen','Oriënterend, globaal, zoekend en intensief lezen; verbanden en signaalwoorden.'],
+  ['n3','3','Werkwoordspelling','Teksten nalezen met aandacht voor de werkwoordspelling','Spellingstrategieën, PV in tt en vt, imperatief, voltooid deelwoord.'],
+  ['n4','4','Kritisch kijken naar media','Intensief en kritisch kijken naar media','Campagnes, technieken, een affiche beoordelen en maken.'],
+  ['n5','5','De delen van een zin','De delen van een zin onderzoeken','Onderwerp, persoonsvorm, soorten werkwoorden, WWG en NWG.'],
+  ['n6','6','Noodzakelijke informatie geven','Noodzakelijke informatie geven met je smartphone','Noodnummers, een noodgesprek, notities, voicemail.'],
+  ['n7','7','Teksten schematiseren','Teksten schematiseren','Titels en tussentitels, kernzinnen, bevestigend en ontkennend.'],
+  ['n9','9','Online je leesvoorkeur','Online je leesvoorkeur ontdekken','Informatie over boeken, flaptekst, recensies, genres.'],
+  ['n11','11','Precieze woordenschat','Aantrekkelijke en duidelijke woordenschat gebruiken','Weinigzeggende woorden, synoniemen, uitdrukkingen.'],
+  ['n12','12','Vergelijkend verband','Teksten met een vergelijkend verband','Trappen van vergelijking, als of dan, signaalwoorden.'],
+  ['n17','17','Voorwerpen en bepalingen','Zinnen aantrekkelijker maken met voorwerpen en bepalingen','Lijdend en meewerkend voorwerp, bijwoordelijke bepaling.'],
+  ['n20','20','Schooltaalwoorden','Schooltaalwoorden (les 10 en 20)','Betekenis, synoniemen, antoniemen en woordfamilie.']
+]);
+
+/* ===================== ENGELS (2de jaar) · Contact 2 – Unit 1 ===================== */
+CUR_SUBJ = {pre:'e', name:'Engels'};
+
+/* ------------------------------------------------------------------ FILE 1 · VOCABULARY AND COMMUNICATION */
+STORY.e1 = [
+  {t:'Introducing yourself and hobbies', h:`<p>Zo stel je jezelf voor:</p><ul><li>your name: <i>My name is Lucas Carter. / I am Lucas.</i></li><li>basic information: <i>I live in Wuustwezel. I am from Belgium.</i></li><li>hobbies: <i>I <b>play</b> football / basketball / tennis / hockey</i> (balsporten en spelletjes), <i>I <b>do</b> martial arts / ballet / gymnastics / yoga</i>, <i>I <b>go</b> swimming / hiking / bowling / skiing</i> (activiteiten op -ing).</li></ul>
+    <p>Unusual hobbies: <b>bonsai</b> (kleine boompjes kweken, vraagt geduld), <b>competitive eating</b> (zo veel mogelijk eten in korte tijd), <b>geocaching</b> (schattenjacht met gps), <b>parkour</b> (over obstakels springen en klimmen in de stad), <b>board game design</b> (zelf bordspellen ontwerpen), <b>LARPing</b> (live action role playing: verkleden en een personage spelen), <b>beekeeping</b> (bijen houden en honing oogsten).</p>`},
+  {t:'Likes and dislikes', h:`<p>Na werkwoorden van (niet) graag doen komt de <b>-ing form</b>:</p>
+    <table class="t"><tr><th>like + -ing</th><th>don’t like + -ing</th></tr><tr><td>adore, love, like, prefer, enjoy</td><td>dislike, hate, detest</td></tr></table>
+    <p><i>I love <b>playing</b> board games. She hates <b>doing</b> the dishes.</i></p>
+    <p>Andere uitdrukkingen: <i>I am <b>mad about</b> / <b>crazy about</b> / <b>fond of</b> …</i> (positief); <i>I am <b>not a great fan of</b> / <b>not very fond of</b> … ; … <b>isn’t really my thing</b></i> (negatief). Na <i>about</i> en <i>of</i> volgt ook een -ing-vorm: <i>I am fond of <b>dancing</b>.</i></p>`},
+  {t:'Routines, chores and time', h:`<p><b>Routines</b>: to wake up, to get dressed, to have a shower, to have breakfast, to brush your teeth, to comb your hair, to put on your pyjamas, to go to bed.</p>
+    <p><b>Chores</b> (klusjes): to clean (poetsen), to do the dishes (afwassen), to do the laundry (de was doen), to dust (afstoffen), to lay the table (de tafel dekken), to make the bed (het bed opmaken), to sweep the floor (vegen), to take out the rubbish (het vuilnis buitenzetten), to vacuum (stofzuigen).</p>
+    <p><b>Sports</b>: badminton, baseball, boxing, cricket, gymnastics, sailing, skateboarding, snorkelling, table tennis, tennis, volleyball; to compete (concurreren), a competition (een wedstrijd), to exercise (oefenen, sporten).</p>
+    <p><b>Time</b>: <i>at seven o’clock, at quarter past seven (7.15), at half past ten (10.30), at a quarter to nine (8.45), at ten past eight, at twenty-five to three (2.35)</i>. <b>a.m.</b> = van middernacht tot de middag; <b>p.m.</b> = van de middag tot middernacht.</p>`},
+  {t:'A formal email', h:`<p>Een <b>formele e-mail</b> schrijf je aan iemand die je <b>niet kent</b>.</p><ul><li>Begin: <b>Dear Sir or Madam,</b> (naam onbekend) of <b>Dear Mr / Ms Barnes,</b></li><li>Einde: <b>Yours faithfully,</b> (naam onbekend) of <b>Yours sincerely / Kind regards,</b> + je naam.</li><li>Gebruik <b>geen short forms</b> (he is not, niet he isn’t) en <b>geen afkortingen</b> (for your information, niet fyi).</li><li>Vul een duidelijk <b>onderwerp</b> (subject) in en gebruik <b>paragrafen</b>.</li></ul>
+    <p>Handige zinnen: <i>I want to inform you that I am interested in … / I would love to try this because … / Could you tell me when I can come to a free lesson?</i></p>`}
+];
+htopic('e1','hobby',1,'Hobbies: play, do, go',0,'play + ballsports and games, do + martial arts/ballet/yoga, go + -ing activities.',[
+  {c:'I [[0]] football every Saturday.', a:['play'], x:['do','go']},
+  {c:'My sister [[0]] yoga to relax.', a:['does'], x:['plays','goes']},
+  {c:'We [[0]] swimming in the summer.', a:['go'], x:['do','play']},
+  {m:'Match the unusual hobby with its description.', p:[['bonsai','growing small trees in containers'],['geocaching','a treasure hunt with GPS coordinates'],['parkour','jumping and climbing over obstacles in the city'],['beekeeping','caring for bees and harvesting honey'],['LARPing','dressing up and acting as characters']]},
+  {k:'Which hobby requires a lot of patience because the result takes years?', o:['bonsai','competitive eating','parkour','geocaching'], a:0}]);
+htopic('e1','vocab',1,'Routines and chores',2,'Leer de woorden met hun vertaling; bedek het Engels en schrijf het op.',[
+  {m:'Match the chore with the Dutch translation.', p:[['to do the dishes','afwassen'],['to do the laundry','de was doen'],['to lay the table','de tafel dekken'],['to vacuum','stofzuigen'],['to take out the rubbish','het vuilnis buitenzetten']]},
+  {m:'Match the routine with the Dutch translation.', p:[['to wake up','wakker worden'],['to get dressed','zich aankleden'],['to have a shower','een douche nemen'],['to comb your hair','je haar kammen'],['to put on your pyjamas','je pyjama aantrekken']]},
+  {c:'Translate: <i>het bed opmaken</i> = to [[0]] the bed', a:['make'], nobank:true},
+  {c:'Translate: <i>de vloer vegen</i> = to [[0]] the floor', a:['sweep'], nobank:true},
+  {c:'Translate: <i>afstoffen</i> = to [[0]]', a:['dust'], nobank:true},
+  {m:'Match the sport with the Dutch translation.', p:[['sailing','zeilen'],['boxing','boksen'],['gymnastics','turnen'],['table tennis','tafeltennis']]}]);
+htopic('e1','time',1,'Telling the time',2,'past = over, to = voor; a quarter = kwart, half past = half (uur erna!).',[
+  {k:'7.15 a.m. =', o:['quarter past seven in the morning','quarter to seven in the morning','half past seven','quarter past seven in the evening'], a:0},
+  {k:'8.45 =', o:['a quarter to nine','a quarter past eight','half past eight','a quarter to eight'], a:0},
+  {k:'10.30 =', o:['half past ten','half ten (= 9.30)','half past eleven','thirty to ten'], a:0},
+  {k:'2.35 =', o:['twenty-five to three','twenty-five past two','thirty-five to three','half past two'], a:0},
+  {c:'<b>p.m.</b> is the time from [[0]] till midnight.', a:['noon'], x:['midnight','morning']}]);
+htopic('e1','likes',2,'Likes and dislikes + -ing',1,'After love, like, hate, enjoy, prefer, dislike, detest, adore and after a preposition (about, of): -ing.',[
+  {c:'I adore [[0]] (play) board games.', a:['playing'], nobank:true},
+  {c:'She hates [[0]] (do) the dishes.', a:['doing'], nobank:true},
+  {c:'Tom is mad about [[0]] (swim).', a:['swimming'], nobank:true},
+  {c:'We are fond of [[0]] (dance).', a:['dancing'], nobank:true},
+  {k:'Which sentence is negative?', o:['Parkour isn’t really my thing.','I am crazy about parkour.','I adore parkour.','I am fond of parkour.'], a:0},
+  {k:'Which sentence is correct?', o:['I enjoy cooking for my family.','I enjoy to cook for my family.','I enjoy cook for my family.','I enjoy cooks for my family.'], a:0}]);
+htopic('e1','mail',2,'Formal email',3,'Unknown person: Dear Sir or Madam … Yours faithfully. No short forms, no abbreviations.',[
+  {k:'You write to a company and you do not know the name of the person. How do you start?', o:['Dear Sir or Madam,','Hi mate,','Hey!','Dear Tom,'], a:0},
+  {k:'How do you end that formal email?', o:['Yours faithfully,','Love,','See ya!','xoxo'], a:0},
+  {mu:'What is NOT allowed in a formal email?', o:['short forms like isn’t','abbreviations like fyi','a clear subject','paragraphs'], a:[0,1]},
+  {k:'Which sentence fits a formal email?', o:['I would love to join a free try-out lesson.','I wanna join ur lesson lol.','Can’t wait, see ya!','Fyi I’m coming.'], a:0},
+  {w:'You use formal language when you do not know the person you are writing to.', a:true}]);
+htopic('e1','exam',3,'Reading and writing',0,'Lees de vraag eerst; zoek dan gericht het antwoord in de tekst.',[
+  {k:'<i>At half past ten I take a break with a cup of coffee. Then I do the laundry and fold the clothes.</i> What does he do after his break?', o:['the laundry','the dishes','the shopping','the vacuuming'], a:0},
+  {k:'<i>Isaiah has parkour practice while Ava and Dad play a game of badminton.</i> Which sport does Ava play?', o:['badminton','parkour','tennis','football'], a:0},
+  {k:'Which hobby is best for someone who loves exploring new places outside and looking for things?', o:['geocaching','bonsai','board game design','competitive eating'], a:0},
+  {k:'Which hobby is perfect if you are creative and strategic and prefer the indoors?', o:['board game design','parkour','beekeeping','geocaching'], a:0},
+  {k:'Complete the formal email: <i>I want to inform you that I ... interested in joining a try-out lesson.</i>', o:['am','’m','is','are'], a:0, s:'In a formal email you write the full form: I am.'}]);
+
+/* ------------------------------------------------------------------ FILE 1 · PRESENT SIMPLE */
+STORY.e2 = [
+  {t:'Present simple: when and how', h:`<p>De <b>present simple</b> gebruik je voor <b>gewoontes, routines en feiten</b>: <i>I play volleyball every Thursday.</i> Signaalwoorden: <b>always, usually, often, sometimes, never, every day, on Mondays, twice a week</b>.</p>
+    <p>Vorm: <b>subject + infinitive without to</b>. Bij <b>he / she / it</b> voeg je <b>-s</b> of <b>-es</b> toe (zelfde regels als het meervoud van zelfstandige naamwoorden):</p><ul>
+    <li>meestal <b>-s</b>: he need<b>s</b>, she play<b>s</b> (klinker + y blijft);</li><li>na een <b>sisklank</b> (-s, -sh, -ch, -x, -z, -o) <b>-es</b>: he watch<b>es</b>, she wash<b>es</b>, he go<b>es</b>, she do<b>es</b>;</li><li><b>medeklinker + y</b> → <b>-ies</b>: she tr<b>ies</b>, he stud<b>ies</b>;</li><li>onregelmatig: have → <b>has</b>.</li></ul>`},
+  {t:'Negative sentences', h:`<p><b>Subject + don’t / doesn’t + infinitive without to</b>. <i>I <b>don’t</b> like losing. He <b>doesn’t</b> have football shoes.</i> Na doesn’t komt <b>geen -s</b> meer: <i>She doesn’t play</i> (niet: plays).</p>
+    <p>Full forms: do not / does not. <b>To be, can</b> en <b>have got</b> gebruiken <b>geen don’t/doesn’t</b>: <i>I’m not / he isn’t / we aren’t; I can’t (cannot); she hasn’t got / I haven’t got.</i> Na <b>can</b> volgt een infinitive without to: <i>She can’t play the flute.</i></p>`},
+  {t:'Questions and short answers', h:`<p><b>Inversion questions</b> (ja/nee-vragen): <b>Do / Does + subject + infinitive without to</b> + rest. <i><b>Does</b> your father <b>make</b> the bed?</i> Short answers: <i>Yes, he does. / No, he doesn’t. Yes, they do. / No, they don’t.</i></p>
+    <p><b>Question word questions</b>: <b>question word + do/does + subject + infinitive</b>. <i>Where <b>do</b> I subscribe? How much <b>does</b> it cost?</i> Een voorzetsel mag achteraan: <i>Who does she work out <b>with</b>?</i></p>
+    <p>Geen do/does bij <b>can, have got</b> en <b>to be</b>: <i>Can I go by bus? Have you got your lunch? Is a routine important? Where is the gym?</i></p>`},
+  {t:'Pronunciation of the final -s', h:`<p>De eind-s spreek je op drie manieren uit:</p><ul><li><b>/s/</b> na een stemloze klank (p, t, k, f): <i>helps, works, laughs</i>;</li><li><b>/z/</b> na een stemhebbende klank en klinkers: <i>plays, runs, goes</i>;</li><li><b>/ɪz/</b> na een sisklank: <i>watches, washes, practises, chooses</i> (een extra lettergreep).</li></ul>`}
+];
+htopic('e2','rules',1,'Rules of the present simple',0,'He/she/it + s. Negative: don’t/doesn’t + infinitive. Question: do/does + subject + infinitive.',[
+  {c:'We use the present simple to talk about habits and [[0]].', a:['routines'], x:['plans','actions happening now']},
+  {c:'For he, she and it we add [[0]] or -es to the verb.', a:['-s|s'], x:['-ing','-ed']},
+  {c:'After a hissing sound (watch, wash, go) we add [[0]].', a:['-es|es'], x:['-s','-ies']},
+  {c:'Consonant + y becomes [[0]]: try → tries.', a:['-ies|ies'], x:['-ys','-es']},
+  {c:'In a negative sentence with he/she/it we use [[0]] + infinitive without to.', a:['doesn’t|doesn\'t|does not'], x:['don’t','isn’t']},
+  {mu:'Which verbs do NOT use do/does in questions and negatives?', o:['to be','can','have got','play','like','go'], a:[0,1,2]}]);
+htopic('e2','form',2,'Present simple: affirmative',1,'Zoek het onderwerp: he/she/it of één persoon/ding? Dan -s/-es/-ies.',[
+  {c:'He [[0]] (watch) a football competition.', a:['watches'], nobank:true},
+  {c:'She [[0]] (try) to run faster.', a:['tries'], nobank:true},
+  {c:'My dad [[0]] (play) the drums in a band.', a:['plays'], nobank:true},
+  {c:'Mo [[0]] (practise) the guitar every day.', a:['practises'], nobank:true},
+  {c:'My friend [[0]] (go) to the dining hall for breakfast.', a:['goes'], nobank:true},
+  {c:'They [[0]] (work) very hard every week.', a:['work'], nobank:true},
+  {c:'My mother [[0]] (have) a shower every morning.', a:['has'], nobank:true},
+  {c:'Patrick [[0]] (do) the dishes after dinner.', a:['does'], nobank:true}]);
+htopic('e2','neg',2,'Present simple: negative',2,'don’t/doesn’t + infinitive without to. Be, can, have got: isn’t, can’t, hasn’t got.',[
+  {c:'I [[0]] (not like) the English breakfast.', a:['don’t like|don\'t like|do not like'], nobank:true},
+  {c:'Ivan [[0]] (not know) how to play chess.', a:['doesn’t know|doesn\'t know|does not know'], nobank:true},
+  {c:'The activities [[0]] (not match) my level.', a:['don’t match|don\'t match|do not match'], nobank:true},
+  {c:'I [[0]] (not be) happy here.', a:['am not|’m not|\'m not'], nobank:true},
+  {c:'He [[0]] (not can) swim.', a:['can’t|can\'t|cannot'], nobank:true},
+  {k:'Choose the correct sentence.', o:['She doesn’t play an instrument.','She doesn’t plays an instrument.','She don’t play an instrument.','She not plays an instrument.'], a:0},
+  {k:'Choose the correct sentence.', o:['We haven’t got a lot in common.','We don’t have got a lot in common.','We hasn’t got a lot in common.','We not have got a lot in common.'], a:0}]);
+htopic('e2','q',2,'Present simple: questions',2,'Do/Does + subject + infinitive. Short answer: Yes, he does. / No, they don’t.',[
+  {c:'[[0]] you train on Mondays?', a:['Do'], x:['Does','Are']},
+  {c:'[[0]] the instructor go easy on you?', a:['Does'], x:['Do','Is']},
+  {c:'[[0]] we subscribe online? (to be able to)', a:['Can'], x:['Do','Does']},
+  {c:'How much [[0]] it cost?', a:['does'], x:['do','is']},
+  {c:'Short answer: <i>Does your father make your bed?</i> – Yes, he [[0]].', a:['does'], x:['do','is']},
+  {c:'Short answer: <i>Do your parents drive you to school?</i> – No, they [[0]].', a:['don’t|don\'t|do not'], x:['doesn’t','aren’t']},
+  {k:'Choose the correct question.', o:['Where is the gym located?','Where does the gym located?','Where do the gym is located?','Where the gym is located?'], a:0}]);
+htopic('e2','pron',2,'Pronunciation of -s',3,'/s/ after p, t, k, f; /ɪz/ after hissing sounds; /z/ after the rest.',[
+  {k:'How do you pronounce the -s in <b>watches</b>?', o:['/ɪz/','/s/','/z/'], a:0},
+  {k:'How do you pronounce the -s in <b>works</b>?', o:['/s/','/z/','/ɪz/'], a:0},
+  {k:'How do you pronounce the -s in <b>plays</b>?', o:['/z/','/s/','/ɪz/'], a:0},
+  {k:'How do you pronounce the -s in <b>practises</b>?', o:['/ɪz/','/s/','/z/'], a:0}]);
+htopic('e2','exam',3,'Present simple: mixed',2,'Bepaal per zin: positief, negatief of vraag? Welk onderwerp? Be/can/have got?',[
+  {c:'Complete: <i>Mo and I really [[0]] (enjoy) playing music. Mo [[1]] (practise) the guitar.</i>', a:['enjoy','practises'], nobank:true},
+  {c:'Complete: <i>[[0]] Ivan play an instrument? – No, he [[1]].</i>', a:['Does','doesn’t|doesn\'t|does not'], nobank:true},
+  {c:'Complete: <i>Who [[0]] she work out with?</i>', a:['does'], nobank:true},
+  {c:'Make negative: <i>He goes to the gym.</i> → He [[0]] to the gym.', a:['doesn’t go|doesn\'t go|does not go'], nobank:true},
+  {c:'Make a question: <i>She likes skiing.</i> → [[0]] she [[1]] skiing?', a:['Does','like'], nobank:true},
+  {k:'Which sentence is correct?', o:['Please, don’t make me go to another camp.','Please, doesn’t make me go to another camp.','Please, not make me go to another camp.','Please, don’t makes me go to another camp.'], a:0},
+  {k:'Which sentence is correct?', o:['Is a good routine important for you?','Does a good routine is important for you?','Do a good routine important for you?','A good routine is important for you does?'], a:0}]);
+
+/* ------------------------------------------------------------------ FILE 2 · MUSIC AND OPINIONS */
+STORY.e3 = [
+  {t:'Musicals and music words', h:`<p>Woorden bij musicals en muziek: <b>an actor</b> (acteur), <b>an audience</b> (publiek), <b>a band</b>, <b>to be based on</b> (gebaseerd zijn op), <b>to be wowed</b> (onder de indruk zijn), <b>a concert</b>, <b>a costume</b>, <b>a leading lady</b> (hoofdrolspeelster), <b>a musical</b>, <b>a musician</b> (muzikant), <b>a stage</b> (podium), <b>a voice</b> (stem), <b>to sing, to listen, to perform, to write</b>.</p>
+    <p>Instruments: <b>a guitar, a piano, a keyboard, a synthesizer, a drum kit, a violin, a flute, a clarinet, a saxophone, a trumpet</b>. Music genres: pop, rock, hip-hop/rap, R&B, disco, electronic, classical, techno, reggae.</p>`},
+  {t:'Preferences and proposals', h:`<ul><li>Expressing a preference: <i>I would prefer watching … because … / I’d love to watch … / The musical … sounds the best to me because …</i></li>
+    <li>Proposing an idea: <i>I propose watching … / I’d like to watch … / I think … is a great option to consider because …</i></li>
+    <li>Something instead of something else: <i>I prefer watching … <b>rather than</b> … / I don’t really care for …, I want to watch …</i></li></ul>`},
+  {t:'Likes, dislikes and opinions', h:`<ul><li>Likes: <i>I like the musical because … / I love it as it shows … / I was a big fan of the film so …</i></li><li>Dislikes: <i>I don’t like the musical because the story is … / I am not a fan as it shows … / I already know the story so …</i></li>
+    <li>Saying what is (not) important: <i>The most crucial thing is … / … is the most important part for me. / I do not mind … / I do not focus on … because …</i></li></ul>
+    <p>Geef altijd een <b>argument</b>: <i>because, as, so</i>. Een <b>review</b> (recensie) geeft een mening: bv. <i>The costumes are incredible … Although some scenes feel a bit long, the performance is unforgettable.</i></p>`}
+];
+htopic('e3','vocab',1,'Music and musical words',0,'Leer de woorden met hun vertaling; groepeer de instrumenten.',[
+  {m:'Match the word with the Dutch translation.', p:[['an audience','een publiek'],['a leading lady','een hoofdrolspeelster'],['to be based on','gebaseerd zijn op'],['to be wowed','onder de indruk zijn'],['a stage','een podium']]},
+  {m:'Match the word with the Dutch translation.', p:[['a musician','een muzikant'],['a voice','een stem'],['a costume','een kostuum'],['an actor','een acteur']]},
+  {mu:'Which of these are wind instruments (blaasinstrumenten)?', o:['a flute','a clarinet','a trumpet','a saxophone','a violin','a drum kit'], a:[0,1,2,3]},
+  {c:'You hit a [[0]] kit with sticks.', a:['drum'], x:['violin','flute']},
+  {c:'The people watching a show are the [[0]].', a:['audience'], x:['actors','stage']}]);
+htopic('e3','pref',2,'Preferences, proposals and opinions',1,'Preference: I would prefer / I’d love to. Proposal: I propose / I think … is a great option. Instead of: rather than.',[
+  {k:'Which sentence <b>proposes</b> an idea?', o:['I propose watching The Lion King.','I was a big fan of the film.','I don’t like the story.','The costumes are amazing.'], a:0},
+  {k:'Which sentence says you like something <b>instead of</b> something else?', o:['I prefer watching Matilda rather than Mamma Mia.','I like Matilda.','I propose watching Matilda.','I do not mind Matilda.'], a:0},
+  {c:'I would prefer [[0]] (watch) Matilda because I love the books.', a:['watching'], nobank:true},
+  {c:'I prefer musicals [[0]] than films.', a:['rather'], x:['better','more']},
+  {k:'Which sentence gives a <b>dislike</b> with an argument?', o:['I am not a fan as the story is too long.','I love it.','I’d like to watch it.','I propose watching it.'], a:0},
+  {k:'<i>The most crucial thing is the music.</i> What does the speaker say?', o:['Music is the most important thing for him.','He doesn’t care about the music.','He hates music.','He plays music.'], a:0}]);
+htopic('e3','exam',3,'Reading a review',2,'Zoek de mening van de schrijver en zijn argumenten. Let op although/but.',[
+  {k:'<i>The costumes are incredible and the actors sing beautifully. Although some scenes feel a bit long, the performance is unforgettable!</i> What is the author’s opinion?', o:['It was a great show.','It was a disappointing show.','The author does not give his opinion.'], a:0},
+  {k:'In that same review, what disturbs the author most?', o:['Some scenes feel a bit long.','The costumes.','The singing.','The music.'], a:0},
+  {k:'What kind of text gives an opinion about a show?', o:['a review','a newsletter','a recipe','a timetable'], a:0},
+  {k:'Which instrument do you hear in a typical rock song?', o:['an electric guitar','a flute','a harp','a violin'], a:0}]);
+
+/* ------------------------------------------------------------------ FILE 2 · PRESENT CONTINUOUS */
+STORY.e4 = [
+  {t:'Present continuous: form', h:`<p>De <b>present continuous</b> gebruik je voor iets dat <b>nu, op dit moment</b> bezig is: <i>I <b>am writing</b> to you from our sleeping hall.</i> Signaalwoorden: <b>now, right now, at the moment, look!, listen!, today, this week</b>.</p>
+    <p>Vorm: <b>subject + am / is / are + verb-ing</b>. <i>I am singing, you are singing, he/she/it is singing, we/they are singing.</i> Short forms: I’m, you’re, he’s, we’re, they’re.</p>`},
+  {t:'Spelling of -ing', h:`<ul><li>meestal gewoon <b>-ing</b>: play → playing, sing → singing;</li><li>stomme <b>-e</b> valt weg: dance → danc<b>ing</b>, write → writ<b>ing</b>, practise → practis<b>ing</b>;</li><li><b>korte klinker + één medeklinker</b> (beklemtoond): de medeklinker <b>verdubbelt</b>: swim → swi<b>mm</b>ing, run → ru<b>nn</b>ing, sit → si<b>tt</b>ing, stop → sto<b>pp</b>ing;</li><li><b>-ie</b> wordt <b>-y</b>: lie → l<b>y</b>ing, die → d<b>y</b>ing.</li></ul>`},
+  {t:'Negatives and questions', h:`<p><b>Negative</b>: subject + <b>am not / isn’t / aren’t</b> + verb-ing. <i>She isn’t playing the piano now.</i></p>
+    <p><b>Questions</b>: <b>Am / Is / Are + subject + verb-ing</b>? <i>Are you listening? Is he singing?</i> Short answers: <i>Yes, I am. / No, I’m not. Yes, she is. / No, she isn’t.</i> Met vraagwoord: <i>What are you doing? Why is she crying?</i></p>
+    <p><b>Present simple of continuous?</b> Gewoonte of feit → present simple (<i>She plays the guitar every day</i>). Nu bezig → present continuous (<i>She is playing the guitar now</i>).</p>`}
+];
+htopic('e4','rules',1,'Rules of the present continuous',0,'am/is/are + verb-ing; now, at the moment, look!',[
+  {c:'We use the present continuous for actions happening [[0]].', a:['now|right now|at the moment'], x:['every day','always']},
+  {c:'Form: subject + am / is / are + verb + [[0]].', a:['-ing|ing'], x:['-s','-ed']},
+  {c:'A silent -e disappears: dance → [[0]].', a:['dancing'], nobank:true},
+  {c:'Short vowel + one consonant: swim → [[0]].', a:['swimming'], nobank:true},
+  {mu:'Which words are signal words for the present continuous?', o:['now','at the moment','Look!','every day','usually','never'], a:[0,1,2]}]);
+htopic('e4','form',2,'Present continuous: all forms',1,'Choose am/is/are according to the subject; check the -ing spelling.',[
+  {c:'Look! The band [[0]] (play) on stage.', a:['is playing|’s playing'], nobank:true},
+  {c:'I [[0]] (write) a WhatsApp message right now.', a:['am writing|’m writing|\'m writing'], nobank:true},
+  {c:'The actors [[0]] (sing) at the moment.', a:['are singing|’re singing'], nobank:true},
+  {c:'Shh! My brother [[0]] (practise) the trumpet.', a:['is practising|’s practising|is practicing'], nobank:true},
+  {c:'She [[0]] (not sit) in the front row now.', a:['isn’t sitting|isn\'t sitting|is not sitting|’s not sitting'], nobank:true},
+  {c:'[[0]] you [[1]] (listen) to me?', a:['Are','listening'], nobank:true},
+  {c:'Short answer: <i>Is he dancing?</i> – No, he [[0]].', a:['isn’t|isn\'t|is not'], x:['doesn’t','aren’t']},
+  {c:'What [[0]] you [[1]] (do) right now?', a:['are','doing'], nobank:true}]);
+htopic('e4','mix',3,'Present simple or present continuous?',2,'Gewoonte/feit → present simple. Nu bezig → present continuous.',[
+  {k:'Choose: <i>My sister ... the guitar every day.</i>', o:['plays','is playing'], a:0},
+  {k:'Choose: <i>Listen! My sister ... the guitar.</i>', o:['is playing','plays'], a:0},
+  {k:'Choose: <i>We usually ... to musicals in London.</i>', o:['go','are going'], a:0},
+  {k:'Choose: <i>At the moment the audience ... loudly.</i>', o:['is clapping','claps'], a:0},
+  {c:'Complete: <i>I [[0]] (go) to the gym twice a week, but today I [[1]] (stay) at home.</i>', a:['go','am staying|’m staying|\'m staying'], nobank:true},
+  {c:'Complete: <i>She [[0]] (not like) rap, so she [[1]] (listen) to classical music now.</i>', a:['doesn’t like|doesn\'t like|does not like','is listening|’s listening'], nobank:true},
+  {k:'Which sentence is correct?', o:['Are you watching the trailer now?','Do you watching the trailer now?','Are you watch the trailer now?','You are watching the trailer now?'], a:0}]);
+
+/* ===================== LESSEN ALS MODULES ===================== */
+const ENG_MODULES = lessonSubject({id:'eng', pre:'e', name:'Engels', hdr:'Engels · Contact 2 – Unit 1', ic:'globe', storyName:'The theory',
+  desc:'Contact 2 – Unit 1: hobbies, routines, present simple en continuous, music',
+  lvl:{1:'Ken je het?', 2:'Pas het toe', 3:'Examenniveau'},
+  lvlDesc:{1:'Ken je het? Woorden, regels en uitdrukkingen.', 2:'Pas het toe in zinnen.', 3:'Examenniveau: gemengde opdrachten zoals op het examen.'},
+  intro:'Elke les begint met <b>the theory</b>: die nemen we samen door. Daarna oefen je in drie levels: <b>Ken je het?</b>, <b>Pas het toe</b> en <b>Examenniveau</b>.'}, [
+  ['e1','1','Hobbies, routines and emails','File 1 · The ball is in your court: vocabulary and communication','Hobbies, likes and dislikes, routines, chores, time, formal email.'],
+  ['e2','2','Present simple','File 1 · Present simple','Affirmative, negative, questions, short answers, pronunciation of -s.'],
+  ['e3','3','Music and opinions','File 2 · Change your tune: vocabulary and communication','Musicals, instruments, preferences, proposals, opinions.'],
+  ['e4','4','Present continuous','File 2 · Present continuous','Form, spelling of -ing, negatives, questions, simple or continuous.']
+]);
 
 const SC = r => r.frac == null ? (r.ok ? 1 : 0) : r.frac;
 const scoreOf = run => run.res.reduce((t, r) => t + SC(r), 0);
@@ -2255,24 +2926,30 @@ const fmtSc = x => (Math.round(x*10)/10).toString().replace('.', ',');
 /* ===================== SCHERMEN ===================== */
 const VAKKEN = [
   {id:'wis', name:'Wiskunde', ic:'calc', ready:true, desc:'Diagnostische module en modules 1 tot 5'},
-  {id:'ned', name:'Nederlands', ic:'book', ready:false},
+  {id:'ned', name:'Nederlands', ic:'book', ready:false, desc:''},
   {id:'fra', name:'Frans', ic:'chat', ready:false},
-  {id:'eng', name:'Engels', ic:'globe', ready:false},
+  {id:'eng', name:'Engels', ic:'globe', ready:false, desc:''},
   {id:'ges', name:'Geschiedenis', ic:'clock', ready:true, desc:'De klassieke oudheid: les 1 tot 7 en les 12'}
 ];
 const LVLNAME = {1:'basis', 2:'oefenen', 3:'verdieping', T:'theorie', B:'bewijs'};
 const GESLVL = {1:'Ken je het?', 2:'Leg verbanden', 3:'Inzicht'};
+/* vakken met lessen en een verhaal (geschiedenis, Nederlands, Engels …): SUBJ[id] = {name, hdr, ic, lvl, intro, mods} */
+if(typeof SUBJ === 'undefined') var SUBJ = {};
+Object.values(SUBJ).forEach(sj => { const v = VAKKEN.find(x => x.id===sj.id); if(v){ v.ready = true; v.desc = sj.desc; } });
+const isStorySubj = id => !!SUBJ[id];
+const LV = m => (m && SUBJ[m.subject] && SUBJ[m.subject].lvl) || GESLVL;
+const SJ = m => SUBJ[m && m.subject] || {name:'Geschiedenis', hdr:'Geschiedenis'};
 const LVLTITLE = l => l==='T' ? 'Theorie' : l==='B' ? 'Bewijs' : 'Level ' + l;
 const hasLevels = m => !!(m.levels && m.levels[1]);
 const hasTheory = m => !!(THEORY[m.id] && THEORY[m.id].length);
 const usable = m => hasLevels(m) || hasTheory(m);
 const THEORY_N = m => m.theoryN || (m.id==='m05' ? 10 : 8);
 const app = () => document.getElementById('app');
-const ALLMODS = () => [...MODULES, ...GES_MODULES];
+const ALLMODS = () => [...MODULES, ...Object.values(SUBJ).flatMap(sj => sj.mods)];
 const modById = id => ALLMODS().find(m => m.id===id);
-const subjMods = () => S.vak==='ges' ? GES_MODULES : MODULES;
-const isGes = m => m && m.subject==='ges';
-const vakName = m => isGes(m) ? 'Geschiedenis' : (SITE_ID==='w2' ? 'Wiskunde 2de jaar' : SITE_ID==='w1' ? 'Wiskunde 1ste jaar' : 'Wiskunde');
+const subjMods = () => SUBJ[S.vak] ? SUBJ[S.vak].mods : MODULES;
+const isGes = m => !!(m && m.subject && SUBJ[m.subject]);
+const vakName = m => isGes(m) ? SJ(m).name : (SITE_ID==='w2' ? 'Wiskunde 2de jaar' : SITE_ID==='w1' ? 'Wiskunde 1ste jaar' : 'Wiskunde');
 const modLabel = m => m.code==='D' ? 'diagnostische module' : isGes(m) ? (m.code==='H' ? 'herhaling' : 'les ' + m.code) : 'module ' + m.code;
 const modFull = m => m.code==='D' ? 'Diagnostische module' : isGes(m) ? (m.code==='H' ? 'Herhaling alle lessen' : 'Les ' + m.code + ' ' + m.short) : 'M0' + m.code + ' ' + m.short;
 let VIEW = {name:'home'};
@@ -2299,7 +2976,7 @@ function renderNav(){
     if(cur) b.setAttribute('aria-current','page'); if(dis){ b.disabled = true; b.style.opacity = .45; b.style.cursor = 'not-allowed'; }
     b.addEventListener('click', () => leave(fn)); li.append(b); nav.append(li); };
   add('home', '', 'Start', VIEW.name==='home', () => go({name:'home'}));
-  if((S.vak==='wis' || S.vak==='ges') && S.name){
+  if((S.vak==='wis' || isStorySubj(S.vak)) && S.name){
     const vk = VAKKEN.find(v => v.id===S.vak);
     add(vk.ic, '', vk.name, VIEW.name==='subject', () => go({name:'subject'}));
     subjMods().forEach(m => add(m.ic, m.code, m.short, (VIEW.name==='module'||VIEW.name==='run'||VIEW.name==='result'||VIEW.name==='story') && VIEW.mod===m.id, () => go({name:'module', mod:m.id}), !usable(m)));
@@ -2345,7 +3022,7 @@ function viewHome(a){
 
 /* ---- vak: overzicht modules ---- */
 function viewSubject(a){
-  if(S.vak==='ges') return viewGesSubject(a);
+  if(isStorySubj(S.vak)) return viewGesSubject(a);
   setHeader('Wiskunde · proefexamens', 'Wiskunde', 'kies een module');
   a.append(head('calc', 'Kies een module'));
   a.append(el('p','lead','Studeer eerst de theorie van een module en maak de theorietoets. Daarna gaan de oefenlevels open: level 1 (basis), level 2 (oefenen) en level 3 (verdieping).'));
@@ -2358,11 +3035,12 @@ function viewSubject(a){
 }
 
 function viewGesSubject(a){
-  setHeader('Geschiedenis · klassieke oudheid', 'Geschiedenis', 'kies een les');
-  a.append(head('clock', 'Kies een les'));
-  a.append(el('p','lead','Elke les heeft een <b>verhaal</b> om te leren en drie korte levels: <b>Ken je het?</b>, <b>Leg verbanden</b> en <b>Inzicht</b>. Haal je 80 %, dan gaat het volgende level open. Twijfel je nog? Lees dan eerst het verhaal.'));
+  const sj = SUBJ[S.vak], L3 = sj.lvl || GESLVL;
+  setHeader(sj.hdr, sj.name, 'kies een les');
+  a.append(head(sj.ic || 'clock', 'Kies een les'));
+  a.append(el('p','lead', sj.intro || `Elke les heeft een <b>verhaal</b> om te leren en drie korte levels: <b>${L3[1]}</b>, <b>${L3[2]}</b> en <b>${L3[3]}</b>. Haal je 80 %, dan gaat het volgende level open. Twijfel je nog? Lees dan eerst het verhaal.`));
   const tiles = el('div','tiles');
-  GES_MODULES.forEach(m => { const pips = [1,2,3].map(l => { const p = lp(m.id,l); return `<span class="pip ${p.passed?'on':p.tries?'half':''}"></span>`; }).join('');
+  sj.mods.forEach(m => { const pips = [1,2,3].map(l => { const p = lp(m.id,l); return `<span class="pip ${p.passed?'on':p.tries?'half':''}"></span>`; }).join('');
     const t = el('button','tile', `<span class="t-ic">${ICON(m.ic)}</span><b>${m.code==='H' ? '' : 'Les '+m.code+' · '}${m.short}</b><small>${m.desc}</small><span class="pips">${pips}</span>`);
     t.type='button'; t.addEventListener('click', () => go({name:'module', mod:m.id})); tiles.append(t); });
   a.append(tiles);
@@ -2370,7 +3048,7 @@ function viewGesSubject(a){
 }
 function viewStory(a, m, sec){
   const st = STORY[m.id] || [];
-  setHeader('Geschiedenis · ' + modLabel(m), 'Het verhaal', m.short);
+  setHeader(SJ(m).name + ' · ' + modLabel(m), SJ(m).storyName || 'Het verhaal', m.short);
   a.append(head('book', `${m.code}. ${m.title}`));
   a.append(el('p','lead','Lees rustig. De belangrijke woorden staan in het vet: die moet je kennen en kunnen uitleggen.'));
   const c = el('div','card story');
@@ -2384,7 +3062,7 @@ function viewStory(a, m, sec){
 
 /* ---- module: de drie levels ---- */
 function viewModule(a, m){
-  if(isGes(m)) setHeader('Geschiedenis · klassieke oudheid', m.code==='H' ? 'Herhaling' : 'Les ' + m.code, m.short);
+  if(isGes(m)) setHeader(SJ(m).hdr, m.code==='H' ? 'Herhaling' : 'Les ' + m.code, m.short);
   else setHeader('Wiskunde · proefexamens', m.code==='D' ? 'Wiskunde' : 'Module ' + m.code, m.code==='D' ? 'diagnostische module' : m.short.toLowerCase());
   a.append(head(m.ic, m.title, m.code==='D' || m.code==='H' ? '' : m.code + '.'));
   if(m.intro) a.append(el('p','lead', m.intro));
@@ -2417,7 +3095,7 @@ function viewModule(a, m){
     const row = el('div','lvl-row' + (open?'':' locked') + (p.passed?' done':''));
     row.append(el('span','lnum', p.passed ? '✓' : String(l)));
     const status = !open ? (l===1 ? '🔒 Gaat open als je de theorietoets haalt (6 op 8).' : `🔒 Gaat open als je level ${l-1} haalt (80 %).`) : p.tries ? `Beste score: ${Math.round(p.best*100)} % · ${p.tries} keer geprobeerd · ${fmtTime(p.sec)} geoefend` : `${L.items.length} vragen · ongeveer 10 minuten`;
-    row.append(el('div','ltxt', `<b>Level ${l} · ${isGes(m) ? GESLVL[l] : LVLNAME[l]}</b><small>${L.desc}</small><br><small>${status}</small>`));
+    row.append(el('div','ltxt', `<b>Level ${l} · ${isGes(m) ? LV(m)[l] : LVLNAME[l]}</b><small>${L.desc}</small><br><small>${status}</small>`));
     if(open){ const b = el('button','btn big', p.tries ? (p.passed ? 'Opnieuw' : 'Probeer opnieuw') : 'Start'); b.type='button'; b.addEventListener('click', () => startLevel(m.id, l)); row.append(b); }
     list.append(row); });
   a.append(list);
@@ -2442,7 +3120,7 @@ function startLevel(modId, lvl, focus){
 }
 function viewRun(a){
   const m = modById(RUN.mod), sk = SKILLS[RUN.items[RUN.i]];
-  setHeader(vakName(m) + ' · ' + modLabel(m), LVLTITLE(RUN.lvl), (typeof RUN.lvl==='number' ? (isGes(m) ? GESLVL[RUN.lvl].toLowerCase() : LVLNAME[RUN.lvl]) : (isGes(m) ? m.short : m.short.toLowerCase())) + (RUN.retry ? ' · herkansing' : ''));
+  setHeader(vakName(m) + ' · ' + modLabel(m), LVLTITLE(RUN.lvl), (typeof RUN.lvl==='number' ? (isGes(m) ? LV(m)[RUN.lvl].toLowerCase() : LVLNAME[RUN.lvl]) : (isGes(m) ? m.short : m.short.toLowerCase())) + (RUN.retry ? ' · herkansing' : ''));
   const n = RUN.items.length;
   const top = el('div','run-top', `<span>Vraag ${RUN.i+1} van ${n}</span><span>${m.short} · ${LVLTITLE(RUN.lvl).toLowerCase()}</span>`);
   const bar = el('div','bar', `<span style="width:${Math.round(RUN.i/n*100)}%"></span>`);
@@ -2483,7 +3161,7 @@ function finishLevel(){
   RUN.done = true; const m = modById(RUN.mod), n = RUN.items.length, score = scoreOf(RUN), p = score/n;
   const st = lp(RUN.mod, RUN.lvl); st.tries++; st.sec += RUN.sec; st.best = Math.max(st.best, p); if(p >= passOf(RUN.lvl) - 1e-9) st.passed = true; saveS();
   const wrong = [...new Set(RUN.res.filter(r => SC(r) < .5).map(r => r.skill))];
-  sendRow({NAAM:S.name, VAK:vakName(m), MODULE:modFull(m), LEVEL:`${typeof RUN.lvl==='number' ? 'Level '+RUN.lvl+' '+(isGes(m) ? GESLVL[RUN.lvl] : LVLNAME[RUN.lvl]) : LVLTITLE(RUN.lvl)}${RUN.retry?' (herkansing)':''}`,
+  sendRow({NAAM:S.name, VAK:vakName(m), MODULE:modFull(m), LEVEL:`${typeof RUN.lvl==='number' ? 'Level '+RUN.lvl+' '+(isGes(m) ? LV(m)[RUN.lvl] : LVLNAME[RUN.lvl]) : LVLTITLE(RUN.lvl)}${RUN.retry?' (herkansing)':''}`,
     SCORE:`${fmtSc(score)}/${n} (${Math.round(p*100)}%)`, TIJD:(Math.round(RUN.sec/6)/10).toString().replace('.',','), HERHALEN: wrong.map(s => SKILLS[s].name).join('; ') || '-',
     RESULTAAT: p >= passOf(RUN.lvl) - 1e-9 ? 'begrepen' : p >= .6 ? 'bijna' : 'nog niet'});
   if(typeof w2After==='function') w2After(m, p, RUN);
@@ -2494,7 +3172,7 @@ function viewResult(a){
   const num = typeof RUN.lvl==='number';
   if(typeof w2Result==='function' && w2Result(a, m, p)) return;
   setHeader(vakName(m) + ' · ' + modLabel(m), LVLTITLE(RUN.lvl), 'resultaat');
-  a.append(head('chart', num ? `Resultaat level ${RUN.lvl} · ${isGes(m) ? GESLVL[RUN.lvl] : LVLNAME[RUN.lvl]}` : `Resultaat ${LVLTITLE(RUN.lvl).toLowerCase()} · ${m.short}`));
+  a.append(head('chart', num ? `Resultaat level ${RUN.lvl} · ${isGes(m) ? LV(m)[RUN.lvl] : LVLNAME[RUN.lvl]}` : `Resultaat ${LVLTITLE(RUN.lvl).toLowerCase()} · ${m.short}`));
   const lvlTxt = passed ? (p===1 ? 'alles juist!' : 'begrepen') : p >= .6 ? 'bijna' : 'nog niet';
   a.append(el('div','score', `<span class="big">${fmtSc(score)} / ${n}</span><span>${Math.round(p*100)} % · geoefend: ${fmtTime(RUN.sec)}</span><span class="lvl">${lvlTxt}</span>`));
   const c = el('div','card');
@@ -2530,12 +3208,12 @@ function viewResult(a){
 
 /* ---- voortgang (voor leerling en ouder, op dit toestel) ---- */
 function viewProgress(a){
-  setHeader((S.vak==='ges' ? 'Geschiedenis' : 'Wiskunde') + ' · proefexamens', 'Mijn voortgang', S.name || '');
+  setHeader((SUBJ[S.vak] ? SUBJ[S.vak].name : 'Wiskunde') + ' · proefexamens', 'Mijn voortgang', S.name || '');
   a.append(head('chart', 'Mijn voortgang'));
   let tot = 0; const c = el('div','card');
   let rows = '';
   subjMods().filter(usable).forEach(m => (hasTheory(m)?['T']:[]).concat(m.id==='m03'?['B']:[], hasLevels(m)?[1,2,3]:[]).forEach(l => { const p = lp(m.id,l); tot += p.sec;
-    rows += `<tr><td>${m.code==='D'?'Diagnostische module':isGes(m)?(m.code==='H'?'Herhaling':'Les '+m.code):'Module '+m.code}</td><td>${typeof l==='number' ? 'Level '+l+' · '+(isGes(m)?GESLVL[l]:LVLNAME[l]) : LVLTITLE(l)}</td><td>${p.tries ? Math.round(p.best*100)+' %' : '–'}</td><td>${p.passed ? '✅ gehaald' : p.tries ? 'nog niet' : (typeof l!=='number' || levelOpen(m.id,l)) ? 'open' : '🔒'}</td><td>${p.tries}</td><td>${p.sec ? fmtTime(p.sec) : '–'}</td></tr>`; }));
+    rows += `<tr><td>${m.code==='D'?'Diagnostische module':isGes(m)?(m.code==='H'?'Herhaling':'Les '+m.code):'Module '+m.code}</td><td>${typeof l==='number' ? 'Level '+l+' · '+(isGes(m)?LV(m)[l]:LVLNAME[l]) : LVLTITLE(l)}</td><td>${p.tries ? Math.round(p.best*100)+' %' : '–'}</td><td>${p.passed ? '✅ gehaald' : p.tries ? 'nog niet' : (typeof l!=='number' || levelOpen(m.id,l)) ? 'open' : '🔒'}</td><td>${p.tries}</td><td>${p.sec ? fmtTime(p.sec) : '–'}</td></tr>`; }));
   c.append(el('p','', `Totale oefentijd op dit toestel: <b>${fmtTime(tot)}</b>`));
   const wrap = el('div',''); wrap.style.overflowX = 'auto';
   wrap.innerHTML = `<table class="prog"><thead><tr><th>Module</th><th>Level</th><th>Beste score</th><th>Status</th><th>Pogingen</th><th>Oefentijd</th></tr></thead><tbody>${rows}</tbody></table>`;
@@ -2546,6 +3224,210 @@ function viewProgress(a){
   c.append(reset); a.append(c);
 }
 
+
+/* ===================== STUDIECOACH: SAMEN EEN PLANNING MAKEN ===================== */
+/* Bij de eerste aanmelding vraagt de coach wanneer welk examen is, wanneer de herhalingsnamiddag is, welke hobby's er zijn
+   en hoeveel tijd er per dag is. Daarna maakt hij een planning:
+   - nieuwe leerstof is ingestudeerd vóór de herhalingsnamiddag van dat vak;
+   - de dag vóór het examen (en de herhalingsnamiddag) is enkel herhalen, niets nieuws meer. */
+const PL_DAYS = ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'], PL_SH = ['zo','ma','di','wo','do','vr','za'];
+const pad2 = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const pdate = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m-1, d); };
+const addD = (s, n) => { const d = pdate(s); d.setDate(d.getDate() + n); return ymd(d); };
+const todayS = () => ymd(new Date());
+const nice = s => { const d = pdate(s); return `${PL_DAYS[d.getDay()]} ${d.getDate()} ${['jan','feb','maa','apr','mei','jun','jul','aug','sep','okt','nov','dec'][d.getMonth()]}`; };
+const PL_VAKKEN = () => VAKKEN.map(v => ({id:v.id, name:v.name, ready:!!(SUBJ[v.id] || v.id==='wis')}));
+const vakLabel = id => (VAKKEN.find(v => v.id===id) || {name:id}).name;
+
+/* ---- taken per vak ---- */
+function planTasks(ex){
+  const T = [];
+  if(ex.vak==='wis') MODULES.forEach(m => { if(hasTheory(m)) T.push({vak:'wis', mod:m.id, lvl:'T', min:25, label:`Wiskunde · ${m.code==='D' ? 'diagnostische module' : 'module ' + m.code}: theorie doornemen en theorietoets`});
+    if(hasLevels(m)) [1,2,3].forEach(l => T.push({vak:'wis', mod:m.id, lvl:l, min:20, label:`Wiskunde · ${m.code==='D' ? 'diagnostische module' : 'module ' + m.code}: level ${l}`})); });
+  else if(SUBJ[ex.vak]) SUBJ[ex.vak].mods.filter(m => m.code!=='H').forEach(m => {
+    const vn = SUBJ[ex.vak].name; T.push({vak:ex.vak, mod:m.id, lvl:'S', min:20, label:`${vn} · les ${m.code} ${m.short}: de theorie samen doornemen`});
+    [1,2,3].forEach(l => T.push({vak:ex.vak, mod:m.id, lvl:l, min:l===1 ? 15 : 20, label:`${vn} · les ${m.code}: level ${l} (${LV(m)[l]})`})); });
+  else { const n = Math.max(1, +ex.lessen || 6); for(let i = 1; i <= n; i++){ T.push({vak:ex.vak, min:30, label:`${ex.name || vakLabel(ex.vak)}: les/hoofdstuk ${i} instuderen`}); T.push({vak:ex.vak, min:20, label:`${ex.name || vakLabel(ex.vak)}: les/hoofdstuk ${i} inoefenen (oefeningen, kernwoorden)`}); } }
+  return T.filter(t => !(t.mod && t.lvl!=='S' && lp(t.mod, t.lvl).passed));
+}
+function planReview(ex, kind){
+  const nm = ex.name || vakLabel(ex.vak), H = SUBJ[ex.vak] && SUBJ[ex.vak].mods.find(m => m.code==='H');
+  return kind==='herh'
+    ? {vak:ex.vak, min:60, review:true, mod:H && H.id, lvl:H ? 1 : null, label:`${nm}: herhalingsnamiddag. Herhaal je samenvattingen en je fouten (Mijn voortgang). Niets nieuws meer!`}
+    : {vak:ex.vak, min:90, review:true, mod:H && H.id, lvl:H ? 2 : null, label:`${nm}: herhalen voor het examen van morgen. Alles door elkaar, je moeilijke punten nog eens. Niets nieuws instuderen.`};
+}
+/* ---- de planning berekenen ---- */
+function planBuild(P){
+  const start = P.start || todayS(), exams = P.exams.filter(e => e.date && e.date >= start).sort((a,b) => a.date < b.date ? -1 : 1);
+  const days = {}, used = {}, warn = [];
+  if(!exams.length) return {days, warn:['Vul minstens één examendatum in.']};
+  const first = exams[0].date, last = exams[exams.length-1].date;
+  const capOf = s => { const d = pdate(s), wd = d.getDay(); let c = +P.cap[wd] || 0; if(P.freeAfternoon && s >= first && wd!==0 && wd!==6) c = Math.max(c, +P.examCap || 180); return c; };
+  const put = (s, t) => { (days[s] = days[s] || []).push(Object.assign({id: s + '-' + (days[s] ? days[s].length : 0)}, t)); used[s] = (used[s] || 0) + (t.min || 0); };
+  /* 1. examens en herhaalmomenten vastleggen */
+  exams.forEach(e => { put(e.date, {vak:e.vak, min:0, exam:true, label:`Examen ${e.name || vakLabel(e.vak)}`});
+    const before = addD(e.date, -1), herh = e.herh && e.herh < e.date ? e.herh : before;
+    if(before >= start) put(before, planReview(e, 'dag'));
+    if(herh !== before && herh >= start) put(herh, planReview(e, 'herh'));
+    e._deadline = addD(herh, -1); });   /* nieuwe leerstof uiterlijk de dag vóór de herhalingsnamiddag */
+  /* 2. leerstof verdelen: wat het eerst klaar moet zijn, komt eerst; niet meer dan een uur na elkaar hetzelfde vak als er een ander wacht */
+  const Q = exams.map(e => ({e, tasks: planTasks(e)}));
+  for(let s = start; s <= last; s = addD(s, 1)){
+    let free = capOf(s) - (used[s] || 0); const today = {};
+    while(free >= 15){
+      const cand = Q.filter(q => q.tasks.length && q.e._deadline >= s).sort((a,b) => a.e._deadline < b.e._deadline ? -1 : a.e._deadline > b.e._deadline ? 1 : 0);
+      if(!cand.length) break;
+      let pickQ = cand.find(q => (today[q.e.vak] || 0) < 60 && q.tasks[0].min <= free) || cand.find(q => q.tasks[0].min <= free);
+      if(!pickQ) break;
+      const t = pickQ.tasks.shift(); put(s, t); free -= t.min; today[t.vak] = (today[t.vak] || 0) + t.min;
+    }
+  }
+  Q.forEach(q => { if(q.tasks.length){ const m = q.tasks.reduce((a, t) => a + t.min, 0);
+    warn.push(`Voor <b>${q.e.name || vakLabel(q.e.vak)}</b> is er te weinig tijd vóór de herhalingsnamiddag (${nice(q.e._deadline)}): nog ongeveer <b>${Math.round(m/15)/4} uur</b>. Studeer op sommige dagen wat langer of begin vroeger.`); } });
+  return {days, warn};
+}
+/* ---- opslaan en naar het overzicht van de ouder/leerkracht sturen ---- */
+function planSave(P, R){
+  S.plan = Object.assign({}, P, {days:R.days, warn:R.warn, made:Date.now()}); saveS();
+  const ex = P.exams.filter(e => e.date).sort((a,b) => a.date < b.date ? -1 : 1).map(e => `${e.name || vakLabel(e.vak)} ${e.date.slice(8)}/${e.date.slice(5,7)}${e.herh ? ' (herh. ' + e.herh.slice(8) + '/' + e.herh.slice(5,7) + ')' : ''}`).join('; ');
+  const hb = (P.hobbies || []).filter(h => h.name).map(h => `${h.name} (${h.days.map(d => PL_SH[d]).join(',')} ${h.from || ''}-${h.to || ''})`).join('; ');
+  if(typeof sendRow==='function') sendRow({NAAM:S.name, VAK:'Planning', MODULE:'Examens: ' + ex, LEVEL:'Planning gemaakt', SCORE:'-', TIJD:'0', HERHALEN:'Hobby’s: ' + (hb || '-'), RESULTAAT: R.warn.length ? 'te weinig tijd' : 'ok'});
+}
+const taskDone = t => t.done || (t.mod && t.lvl && t.lvl!=='S' && lp(t.mod, t.lvl).passed);
+function planOpen(t){
+  if(t.mod){ S.vak = t.vak; saveS(); if(t.lvl==='S') return go({name:'story', mod:t.mod}); return go({name:'module', mod:t.mod}); }
+}
+/* ---- schermen ---- */
+function viewPlan(a){
+  setHeader('Studiecoach', 'Mijn planning', S.name || '');
+  if(!S.plan || VIEW.edit) return viewPlanWizard(a);
+  const P = S.plan, t0 = todayS(), keys = Object.keys(P.days).sort().filter(k => k >= addD(t0, -1));
+  a.append(head('calc', 'Mijn planning'));
+  a.append(el('p', 'lead', `Zo verdelen we de leerstof. Alles wat nieuw is, ken je <b>vóór de herhalingsnamiddag</b>. De <b>dag voor het examen</b> is enkel <b>herhalen</b>. Vink af wat je gedaan hebt; levels die je haalt, worden vanzelf afgevinkt.`));
+  (P.warn || []).forEach(w => a.append(el('div', 'tip', `${ICON('bulb')}<div>${w}</div>`)));
+  if(!keys.length) a.append(el('p', 'muted', 'Er staat niets meer op je planning. Maak een nieuwe planning voor de volgende examens.'));
+  keys.forEach(k => { const L = P.days[k], tot = L.reduce((s, t) => s + (t.min || 0), 0), dn = L.filter(t => !t.exam && taskDone(t)).length, n = L.filter(t => !t.exam).length;
+    const c = el('div', 'card plday' + (k===t0 ? ' pltoday' : '') + (k < t0 ? ' plpast' : ''));
+    c.append(el('div', 'card-head', `<h3>${k===t0 ? 'Vandaag · ' : ''}${nice(k)}</h3><small class="muted">${tot ? tot + ' min' : ''}${n ? ` · ${dn}/${n} gedaan` : ''}</small>`));
+    L.forEach(t => { const row = el('div', 'pltask' + (t.exam ? ' plexam' : t.review ? ' plrev' : ''));
+      if(t.exam){ row.innerHTML = `<span class="plic">📝</span><b>${t.label}</b> <span class="muted">Veel succes!</span>`; c.append(row); return; }
+      const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!taskDone(t); cb.title = 'gedaan'; cb.onchange = () => { t.done = cb.checked; saveS(); };
+      row.append(cb, el('span', 'pllab', `${t.review ? '🔁 ' : ''}${t.label} <small class="muted">· ${t.min} min</small>`));
+      if(t.mod){ const b = el('button', 'btn ghost', t.lvl==='S' ? 'Samen doornemen' : 'Start'); b.type = 'button'; b.onclick = () => planOpen(t); row.append(b); }
+      c.append(row); });
+    a.append(c); });
+  const act = el('div', 'pt-actions');
+  const b1 = el('button', 'btn big', 'Planning aanpassen'); b1.type = 'button'; b1.onclick = () => go({name:'plan', edit:true, step:1});
+  const b2 = el('button', 'btn big', 'Opnieuw verdelen vanaf vandaag'); b2.type = 'button'; b2.title = 'Handig als je achterstand hebt opgelopen';
+  b2.onclick = () => { const P2 = Object.assign({}, S.plan, {start:todayS()}); const R = planBuild(P2); planSave(P2, R); render(); };
+  act.append(b1, b2); a.append(act);
+}
+function viewPlanWizard(a){
+  const D = VIEW.draft || (VIEW.draft = JSON.parse(JSON.stringify(S.plan ? {exams:S.plan.exams, hobbies:S.plan.hobbies, cap:S.plan.cap, freeAfternoon:S.plan.freeAfternoon, examCap:S.plan.examCap}
+    : {exams: PL_VAKKEN().map(v => ({vak:v.id, name:'', on:false, date:'', herh:'', lessen:6})), hobbies:[{name:'', days:[], from:'', to:''}], cap:null, freeAfternoon:true, examCap:180})));
+  const step = VIEW.step || 1, nav = (n) => { VIEW.step = n; render(); scrollTo(0, 0); };
+  a.append(head('calc', `Samen plannen · stap ${step} van 4`));
+  if(step===1){
+    a.append(el('p', 'lead', `Dag ${esc(S.name || '')}! Ik ben je studiecoach. Voor we beginnen, maken we <b>samen een planning</b>. Wanneer heb je welk examen? Duid de vakken aan en vul de datum in. Weet je ook wanneer de <b>herhalingsnamiddag</b> is? Dan ken je de leerstof tegen dan, en gebruiken we die namiddag en de dag voor het examen enkel om te <b>herhalen</b>.`));
+    const c = el('div', 'card'); const tb = el('div', 'plrows');
+    D.exams.forEach((e, i) => { const known = !!(SUBJ[e.vak] || e.vak==='wis'), r = el('div', 'plrow');
+      r.innerHTML = `<label class="plchk"><input type="checkbox" ${e.on ? 'checked' : ''}> <b>${e.vak.startsWith('x') ? '' : vakLabel(e.vak)}</b></label>${e.vak.startsWith('x') ? '<input class="inp plname" placeholder="naam van het vak">' : ''}
+        <label>examen <input type="date" class="inp pld"></label><label>herhalingsnamiddag <input type="date" class="inp plh"></label>${known ? '' : '<label>aantal lessen <input type="number" min="1" max="30" class="inp pln"></label>'}`;
+      const [cb] = r.querySelectorAll('input[type=checkbox]'), d = r.querySelector('.pld'), h = r.querySelector('.plh'), n = r.querySelector('.pln'), nm = r.querySelector('.plname');
+      d.value = e.date || ''; h.value = e.herh || ''; if(n) n.value = e.lessen || 6; if(nm) nm.value = e.name || '';
+      cb.onchange = () => { e.on = cb.checked; }; d.onchange = () => { e.date = d.value; if(d.value) { e.on = true; cb.checked = true; } }; h.onchange = () => { e.herh = h.value; };
+      if(n) n.onchange = () => { e.lessen = +n.value || 6; }; if(nm) nm.oninput = () => { e.name = nm.value; };
+      tb.append(r); });
+    c.append(tb);
+    const add = el('button', 'linkbtn', '+ ander vak toevoegen'); add.type = 'button'; add.onclick = () => { D.exams.push({vak:'x' + Date.now(), name:'', on:true, date:'', herh:'', lessen:6}); render(); };
+    c.append(add, el('p', 'muted', 'Laat je de herhalingsnamiddag leeg, dan nemen we de dag vóór het examen als herhaaldag. Voor vakken zonder oefeningen op deze site (zoals Frans) plannen we studieblokken per les.'));
+    a.append(c);
+    const fb = el('div', 'fb'); a.append(fb);
+    const nx = el('button', 'btn big', 'Volgende: mijn hobby’s →'); nx.type = 'button';
+    nx.onclick = () => { const on = D.exams.filter(e => e.on); if(!on.length || on.some(e => !e.date)){ fb.className = 'fb info'; fb.textContent = 'Duid minstens één vak aan en vul bij elk aangeduid vak de examendatum in.'; return; }
+      if(on.some(e => e.herh && e.herh >= e.date)){ fb.className = 'fb info'; fb.textContent = 'De herhalingsnamiddag moet vóór het examen liggen.'; return; } nav(2); };
+    a.appendChild(el('div', 'pt-actions')).append(nx);
+  }
+  if(step===2){
+    a.append(el('p', 'lead', 'Studeren is belangrijk, maar je hobby’s ook! Ontspanning helpt je om beter te onthouden. Wat doe je graag en wanneer? Dan houden we daar rekening mee.'));
+    const c = el('div', 'card');
+    D.hobbies.forEach((h, i) => { const r = el('div', 'plrow');
+      r.innerHTML = `<input class="inp plname" placeholder="hobby, bv. voetbaltraining"><span class="pldays">${PL_SH.map((d, k) => `<label><input type="checkbox" data-d="${k}" ${h.days.includes(k) ? 'checked' : ''}>${d}</label>`).join('')}</span>
+        <label>van <input type="time" class="inp plf"></label><label>tot <input type="time" class="inp plt"></label>`;
+      const nm = r.querySelector('.plname'), f = r.querySelector('.plf'), t = r.querySelector('.plt'); nm.value = h.name || ''; f.value = h.from || ''; t.value = h.to || '';
+      nm.oninput = () => { h.name = nm.value; }; f.onchange = () => { h.from = f.value; }; t.onchange = () => { h.to = t.value; };
+      r.querySelectorAll('input[data-d]').forEach(x => x.onchange = () => { const k = +x.dataset.d; h.days = x.checked ? [...new Set([...h.days, k])] : h.days.filter(z => z!==k); });
+      const del = el('button', 'linkbtn', '✕'); del.type = 'button'; del.title = 'verwijderen'; del.onclick = () => { D.hobbies.splice(i, 1); render(); }; r.append(del);
+      c.append(r); });
+    const add = el('button', 'linkbtn', '+ nog een hobby'); add.type = 'button'; add.onclick = () => { D.hobbies.push({name:'', days:[], from:'', to:''}); render(); }; c.append(add);
+    a.append(c);
+    const act = a.appendChild(el('div', 'pt-actions'));
+    const bk = el('button', 'btn big', '← Terug'); bk.type = 'button'; bk.onclick = () => nav(1);
+    const nx = el('button', 'btn big', 'Volgende: mijn studietijd →'); nx.type = 'button'; nx.onclick = () => { D.cap = null; nav(3); };
+    act.append(bk, nx);
+  }
+  if(step===3){
+    const hmin = h => { if(!h.from || !h.to) return 90; const [a1, b1] = h.from.split(':').map(Number), [a2, b2] = h.to.split(':').map(Number); return Math.max(30, a2*60 + b2 - a1*60 - b1); };
+    if(!D.cap){ D.cap = [150, 60, 60, 120, 60, 60, 150]; (D.hobbies || []).filter(h => h.name).forEach(h => h.days.forEach(d => { D.cap[d] = Math.max(30, D.cap[d] - Math.round(hmin(h)/30)*15); })); }
+    a.append(el('p', 'lead', 'Hoeveel minuten kan je per dag studeren? Ik deed al een voorstel en hield rekening met je hobby’s. Pas gerust aan. Tip: liever elke dag een beetje dan één keer heel lang.'));
+    const c = el('div', 'card'), g = el('div', 'plcap');
+    [1,2,3,4,5,6,0].forEach(d => { const hb = (D.hobbies || []).filter(h => h.name && h.days.includes(d)).map(h => h.name).join(', ');
+      const r = el('label', 'plcapr', `<b>${PL_DAYS[d]}</b>${hb ? ` <small class="muted">(${esc(hb)})</small>` : ''}`), s = el('select', 'inp');
+      [0,30,45,60,75,90,120,150,180,240].forEach(v => { const o = el('option', '', v ? v + ' min' : 'geen studie'); o.value = v; if(v===D.cap[d]) o.selected = true; s.append(o); });
+      s.onchange = () => { D.cap[d] = +s.value; }; r.append(s); g.append(r); });
+    c.append(g);
+    const fa = el('label', 'plchk', `<input type="checkbox" ${D.freeAfternoon ? 'checked' : ''}> Tijdens de examenperiode heb ik 's namiddags vrij om te studeren (ongeveer 3 uur).`); fa.querySelector('input').onchange = e => { D.freeAfternoon = e.target.checked; };
+    c.append(fa); a.append(c);
+    const act = a.appendChild(el('div', 'pt-actions'));
+    const bk = el('button', 'btn big', '← Terug'); bk.type = 'button'; bk.onclick = () => nav(2);
+    const nx = el('button', 'btn big', 'Maak mijn planning →'); nx.type = 'button'; nx.onclick = () => nav(4);
+    act.append(bk, nx);
+  }
+  if(step===4){
+    const P = {exams: D.exams.filter(e => e.on && e.date).map(e => ({vak:e.vak, name:e.name, date:e.date, herh:e.herh, lessen:e.lessen})), hobbies:(D.hobbies || []).filter(h => h.name), cap:D.cap, freeAfternoon:D.freeAfternoon, examCap:D.examCap || 180, start:todayS()};
+    const R = planBuild(P), keys = Object.keys(R.days).sort();
+    a.append(el('p', 'lead', 'Dit is mijn voorstel. Bekijk het rustig. Akkoord? Klik dan op <b>Dit is mijn planning</b>. Je kan ze later altijd aanpassen.'));
+    R.warn.forEach(w => a.append(el('div', 'tip', `${ICON('bulb')}<div>${w}</div>`)));
+    const c = el('div', 'card'), t = el('table', 't plprev');
+    t.innerHTML = '<tr><th>dag</th><th>wat?</th><th>tijd</th></tr>' + keys.map(k => `<tr><td>${nice(k)}</td><td>${R.days[k].map(x => x.exam ? `<b>📝 ${x.label}</b>` : (x.review ? '🔁 ' : '') + x.label).join('<br>')}</td><td>${R.days[k].reduce((s, x) => s + (x.min || 0), 0) || ''}${R.days[k].some(x => x.min) ? ' min' : ''}</td></tr>`).join('');
+    c.append(t); a.append(c);
+    const act = a.appendChild(el('div', 'pt-actions'));
+    const bk = el('button', 'btn big', '← Aanpassen'); bk.type = 'button'; bk.onclick = () => nav(3);
+    const ok = el('button', 'btn big', 'Dit is mijn planning ✓'); ok.type = 'button'; ok.onclick = () => { planSave(P, R); VIEW = {name:'plan'}; render(); scrollTo(0, 0); };
+    act.append(bk, ok);
+  }
+  if(!S.plan){ const sk = el('button', 'linkbtn', 'Nu even overslaan'); sk.type = 'button'; sk.onclick = () => { S.planSkip = Date.now(); saveS(); go({name:'home'}); }; a.append(sk); }
+}
+/* vandaag op de planning: kaartje bovenaan de startpagina en het vakoverzicht */
+function planTodayCard(){
+  if(!S.plan) return null; const t0 = todayS(), L = (S.plan.days[t0] || []).filter(t => !t.exam), ex = (S.plan.days[t0] || []).filter(t => t.exam);
+  const c = el('div', 'card pltoday'); c.append(el('div', 'card-head', '<h3>📅 Vandaag op je planning</h3>'));
+  ex.forEach(t => c.append(el('div', 'pltask plexam', `<span class="plic">📝</span><b>${t.label}</b> <span class="muted">Veel succes!</span>`)));
+  if(!L.length && !ex.length) c.append(el('p', 'muted', 'Vandaag staat er niets op je planning. Geniet ervan!'));
+  L.forEach(t => { const r = el('div', 'pltask' + (t.review ? ' plrev' : ''), `<span class="pllab">${taskDone(t) ? '✅' : '⬜'} ${t.label} <small class="muted">· ${t.min} min</small></span>`);
+    if(t.mod && !taskDone(t)){ const b = el('button', 'btn ghost', t.lvl==='S' ? 'Samen doornemen' : 'Start'); b.type = 'button'; b.onclick = () => planOpen(t); r.append(b); } c.append(r); });
+  const all = el('button', 'linkbtn', 'Bekijk mijn hele planning →'); all.type = 'button'; all.onclick = () => go({name:'plan'}); c.append(all);
+  return c;
+}
+/* ---- inhaken op de site ---- */
+var w2Render = function(a, v){
+  if(v==='plan' && S.name){ viewPlan(a); return true; }
+  if(S.name && !S.plan && !S.planSkip && (v==='home' || v==='subject')){ VIEW = {name:'plan', step:1}; renderNav(); viewPlan(a); return true; }
+  return false;
+};
+const _plNav = renderNav; renderNav = function(){ _plNav(); if(!S.name) return; const nav = document.getElementById('nav'); if(!nav) return;
+  const li = el('li'), b = el('button', '', `${ICON('calc')}<span class="n"></span><span class="lbl">Mijn planning</span>`); b.type = 'button'; b.title = 'Mijn planning';
+  if(VIEW.name==='plan') b.setAttribute('aria-current', 'page'); b.addEventListener('click', () => leave(() => go({name:'plan'}))); li.append(b);
+  const first = nav.querySelector('li'); if(first) first.after(li); else nav.append(li); };
+const _plRender = render; render = function(){ _plRender.apply(this, arguments); if(S.plan && (VIEW.name==='home' || VIEW.name==='subject')){ const c = planTodayCard(), a = app(); if(c){ const h = a.querySelector('.sec-head'); if(h) h.after(c); else a.prepend(c); } } };
+const plCss = document.createElement('style'); plCss.textContent = `
+.plrows{display:flex;flex-direction:column;gap:8px} .plrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 10px;border:2px solid var(--border);border-radius:10px}
+.plrow label{display:flex;align-items:center;gap:6px} .plrow .inp{width:auto} .plchk{min-width:9em} .plname{min-width:14em} .pldays{display:flex;gap:6px;flex-wrap:wrap} .pldays label{gap:2px}
+.plcap{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px} .plcapr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border:2px solid var(--border);border-radius:10px}
+.pltask{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px dashed var(--border)} .pltask:first-of-type{border-top:0} .pllab{flex:1} .plrev .pllab{color:var(--accent-dark)} .plexam{font-size:1.05em}
+.pltoday{border-color:var(--orange)!important} .plpast{opacity:.65} .plday .card-head{display:flex;justify-content:space-between;align-items:baseline} .plprev td{vertical-align:top}`;
+document.head.append(plCss);
 
 /* ===================== AANMELDEN MET HET SCHOOLACCOUNT (via de Google-pagina die deze site insluit) ===================== */
 const BRIDGE = {on:false, user:null, origin:null, busy:false};
@@ -2586,7 +3468,7 @@ if(SITE_ID==='all'){
   addEventListener('message', e => { if(!fromGoogle(e) || !e.data || e.data.type!=='cl-user' || !e.data.email) return;
     S.synced = S.synced || {}; if(S.synced[e.data.email]) return; let n = 0;
     MODULES.forEach(m => { const P = (S.prog || {})[m.id] || {}; Object.keys(P).forEach(k => { const st = P[k]; if(!st || !st.tries) return; const l = /^\d+$/.test(k) ? +k : k;
-      sendRow({NAAM:S.name, VAK:vakName(m), MODULE:modFull(m), LEVEL:`${typeof l==='number' ? 'Level ' + l + ' ' + (isGes(m) ? GESLVL[l] : LVLNAME[l]) : LVLTITLE(l)} (eerder gemaakt)`,
+      sendRow({NAAM:S.name, VAK:vakName(m), MODULE:modFull(m), LEVEL:`${typeof l==='number' ? 'Level ' + l + ' ' + (isGes(m) ? LV(m)[l] : LVLNAME[l]) : LVLTITLE(l)} (eerder gemaakt)`,
         SCORE:`beste score ${Math.round((st.best || 0)*100)}% (${st.tries}×)`, TIJD:(Math.round((st.sec || 0)/6)/10).toString().replace('.', ','), HERHALEN:'-',
         RESULTAAT: st.passed ? 'begrepen' : (st.best || 0) >= .6 ? 'bijna' : 'nog niet'}); n++; }); });
     S.synced[e.data.email] = Date.now(); saveS(); });
@@ -2594,7 +3476,7 @@ if(SITE_ID==='all'){
 
 /* ---- start ---- */
 window.addEventListener('beforeunload', e => { if(RUN && !RUN.done && RUN.answered){ e.preventDefault(); e.returnValue = ''; } });
-VIEW = S.name && (S.vak==='wis' || S.vak==='ges') ? {name:'subject'} : {name:'home'};
+VIEW = S.name && (S.vak==='wis' || (typeof SUBJ!=='undefined' && !!SUBJ[S.vak])) ? {name:'subject'} : {name:'home'};
 render(); flushQueue();
 
 </script>
