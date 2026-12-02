@@ -318,6 +318,11 @@ sup .mf{ min-width:2.6rem; min-height:1.7rem; font-size:.85rem; padding:.05rem .
 .selfcheck .chk input{ width:1.15rem; height:1.15rem; margin-top:.15rem; accent-color:#3bc1c5; flex:none; }
 .selfcheck svg{ max-width:100%; height:auto; }
 .res-list li.part{ border-color:var(--orange); background:var(--or-soft); }
+/* in te vullen exponent: duidelijk hoger dan het grondtal */
+sup:has(input), sup:has(.mf){ display:inline-block; align-self:flex-start; transform:translateY(-.85em); margin-left:2px; }
+sup:has(input) input.inp, sup:has(.mf) .mf{ min-width:2.4rem; width:2.6rem; min-height:1.6rem; font-size:.85rem; padding:.05rem .25rem; }
+.mf .mpow{ align-self:flex-start; transform:translateY(-.55em); }
+.mf{ overflow:visible; }
 
 </style>
 </head><body>
@@ -808,7 +813,7 @@ const SETDESC = {
   'ℚ⁺':'ℚ⁺ = de positieve rationale getallen, mét 0', 'ℚ⁻':'ℚ⁻ = de negatieve rationale getallen, mét 0', 'ℚ₀':'ℚ₀ = de rationale getallen zonder 0'};
 const INSET = { 'ℕ':f=>f.d===1&&f.n>=0, 'ℕ₀':f=>f.d===1&&f.n>0, 'ℤ':f=>f.d===1, 'ℤ⁺':f=>f.d===1&&f.n>=0, 'ℤ⁻':f=>f.d===1&&f.n<=0, 'ℚ':f=>true, 'ℚ⁺':f=>f.n>=0, 'ℚ⁻':f=>f.n<=0, 'ℚ₀':f=>f.n!==0 };
 
-SKILLS.d_in = {name:'∈ en ∉ bij getallenverzamelingen', ref:'Diagnostische module · 1 Wiskundetaal', tip:'Vereenvoudig eerst: 15/3 = 5 is een natuurlijk getal. Onthoud: ℤ⁺, ℤ⁻, ℚ⁺ en ℚ⁻ bevatten 0.',
+SKILLS.d_in = {name:'∈ en ∉ bij getallenverzamelingen', ref:'Diagnostische module · 1 Wiskundetaal', tip:'Vereenvoudig eerst: <span class="fr"><span class="fn">15</span><span class="fd">3</span></span> = 5 is een natuurlijk getal. Onthoud: ℤ⁺, ℤ⁻, ℚ⁺ en ℚ⁻ bevatten 0.',
   gen(){
     const kind = pick(['int','int','frac','fracint','dec','zero']); let h, f;
     if(kind==='int'){ const n = nz(-12,12); h = mn(n); f = F(n); }
@@ -925,7 +930,7 @@ SKILLS.d_fadd1 = {name:'Breuken optellen en aftrekken', ref:'Diagnostische modul
     const {r, sol} = addSteps(a, b, op);
     return {type:'input', html:`Bereken en vereenvoudig: <span class="stmt">${fh(a)} ${op} ${fp(b)}</span>`, fields:'= [[0:md]]', check:isFrac(r), sol: sol + '<br><small>Een breuk maak je met de knop breuk (of typ /).</small>'};
   }};
-SKILLS.d_fadd2 = {name:'Rationale getallen optellen en aftrekken', ref:'Diagnostische module · 5 Optellen en aftrekken van rationale getallen (D18)', tip:'Zoek het kgv van de noemers als gemeenschappelijke noemer. Een geheel getal schrijf je als breuk: 2 = 2/1.',
+SKILLS.d_fadd2 = {name:'Rationale getallen optellen en aftrekken', ref:'Diagnostische module · 5 Optellen en aftrekken van rationale getallen (D18)', tip:'Zoek het kgv van de noemers als gemeenschappelijke noemer. Een geheel getal schrijf je als breuk: 2 = <span class="fr"><span class="fn">2</span><span class="fd">1</span></span>.',
   gen(){
     const t = ri(1,3);
     if(t===3){ const x = nz(-30,30)/4, y = nz(-30,30)/4, op = pick(['+','−']), r = op==='+'?x+y:x-y;
@@ -959,7 +964,7 @@ SKILLS.d_fword = {name:'Vraagstukken met breuken', ref:'Diagnostische module · 
     const a = randFrac(6), b = randFrac(6), r = fsub(b, a);
     return {type:'input', html:`Bij welke breuk moet je ${fh(a)} optellen om ${fh(b)} te krijgen?`, fields:'[[0:md]]', check:isFrac(r), sol:`x + ${fp(a)} = ${fh(b)}, dus x = ${fh(b)} − ${fp(a)} = <b>${fh(r)}</b>`};
   }};
-SKILLS.d_fdiv = {name:'Delen met kommagetallen en restvraagstukken', ref:'Diagnostische module · 6 Vermenigvuldigen en delen (D23–D26)', tip:'Zet een kommagetal om naar een breuk: 0,5 = 1/2. Bij een vraagstuk met "maximaal" rond je naar beneden af.',
+SKILLS.d_fdiv = {name:'Delen met kommagetallen en restvraagstukken', ref:'Diagnostische module · 6 Vermenigvuldigen en delen (D23–D26)', tip:'Zet een kommagetal om naar een breuk: 0,5 = <span class="fr"><span class="fn">1</span><span class="fd">2</span></span>. Bij een vraagstuk met "maximaal" rond je naar beneden af.',
   gen(){
     if(Math.random()<.5){ const a = randFrac(9), b = pick([F(1,2),F(1,4),F(3,4),F(1,5),F(2,5)]), s = sgn(), bb = F(s*b.n, b.d), r = fdiv(a, bb);
       return {type:'input', html:`Bereken en vereenvoudig: <span class="stmt">${fh(a)} : ${pdec(fval(bb))}</span>`, fields:'= [[0:md]]', check:isFrac(r), sol:`${pdec(fval(bb))} = ${fh(bb)}, dus ${fh(a)} · ${fp(F(bb.d, bb.n))} = <b>${fh(r)}</b>`}; }
@@ -977,7 +982,7 @@ SKILLS.d_pow1 = {name:'Machten en vierkantswortels', ref:'Diagnostische module �
     if(t===4){ const s = ri(2,13); return {type:'input', html:`Bereken: <span class="stmt">−${sqrtH(s*s)}</span>`, fields:'= [[0:xs]]', check:isInt(-s), sol:`${sqrtH(s*s)} = ${s}, dus −${sqrtH(s*s)} = <b>−${s}</b>`}; }
     const n = ri(3,8), r = n%2 ? -1 : 1; return {type:'input', html:`Bereken: <span class="stmt">${sup('(−1)', n)}</span>`, fields:'= [[0:xs]]', check:isInt(r), sol:`Exponent ${n} is ${n%2?'oneven':'even'}, dus <b>${mn(r)}</b>`};
   }};
-SKILLS.d_pow2 = {name:'Machten en wortels van breuken en kommagetallen', ref:'Diagnostische module · 7 Machten en vierkantswortels (D29–D30)', tip:'(2/3)³ = 2³/3³ = 8/27. Bij kommagetallen: 0,2³ = 0,008 (3 · 1 cijfer na de komma).',
+SKILLS.d_pow2 = {name:'Machten en wortels van breuken en kommagetallen', ref:'Diagnostische module · 7 Machten en vierkantswortels (D29–D30)', tip:'(<span class="fr"><span class="fn">2</span><span class="fd">3</span></span>)³ = <span class="fr"><span class="fn">2³</span><span class="fd">3</span></span>³ = <span class="fr"><span class="fn">8</span><span class="fd">27</span></span>. Bij kommagetallen: 0,2³ = 0,008 (3 · 1 cijfer na de komma).',
   gen(){
     const t = ri(1,4);
     if(t===1){ let a, b, n; do{ a = nz(-5,5); b = ri(2,7); n = ri(2,3); }while(gcd(a,b)!==1 || Math.abs(b**n)>350); const f = F(a,b), r = fpow(f,n);
@@ -1364,10 +1369,10 @@ topic('m03','som','Som van de hoeken in een driehoek','M03 · 5 Som van de hoeke
   {w:'Een driehoek kan twee stompe hoeken hebben.', a:false, s:'Twee stompe hoeken zijn samen al meer dan 180°.'}]);
 
 /* ---------- M04 ---------- */
-topic('m04','def','Machten: definities','M04 · 1 Machten met een gehele exponent','a¹ = a, a⁰ = 1 (a ≠ 0), a⁻ᵐ = 1/aᵐ.',[
+topic('m04','def','Machten: definities','M04 · 1 Machten met een gehele exponent','a¹ = a, a⁰ = 1 (a ≠ 0), a⁻ᵐ = <span class="fr"><span class="fn">1</span><span class="fd">aᵐ</span></span>.',[
   {c:'aⁿ = a · a · a · … · a met n [[0]] (n > 1). Daarbij is a het [[1]] en n de [[2]].', a:['factoren','grondtal','exponent'], x:['termen','product']},
-  {m:'Verbind elke macht met wat ze betekent (a ≠ 0).', p:[['a¹','a'],['a⁰','1'],['a⁻¹','1/a'],['a⁻²','1/a²']], x:['0','−a²']},
-  {k:'Waaraan is a⁻ᵐ gelijk (a ≠ 0)?', o:['1/aᵐ','−aᵐ','a/m','−a · m'], a:0},
+  {m:'Verbind wat links staat met de juiste macht (a ≠ 0).', p:[['a','a¹'],['1','a⁰'],['<span class="fr"><span class="fn">1</span><span class="fd">a</span></span>','a⁻¹'],['<span class="fr"><span class="fn">1</span><span class="fd">a²</span></span>','a⁻²']], x:['a²','a⁻³']},
+  {k:'Waaraan is a⁻ᵐ gelijk (a ≠ 0)?', o:['<span class="fr"><span class="fn">1</span><span class="fd">aᵐ</span></span>','−aᵐ','<span class="fr"><span class="fn">a</span><span class="fd">m</span></span>','−a · m'], a:0},
   {k:`Waaraan is (${fr('a','b')})⁻ᵐ gelijk (a ≠ 0, b ≠ 0)?`, o:[`(${fr('b','a')})ᵐ`, `−(${fr('a','b')})ᵐ`, `${fr('a','b')} · (−m)`, `(${fr('a','b')})ᵐ`], a:0, s:'Een breuk tot een negatieve macht: omkeren en de exponent positief maken.'},
   {w:'(−5)⁰ = −1', a:false, s:'Elk getal (≠ 0) tot de macht 0 is 1.'}]);
 topic('m04','regels','Rekenregels voor machten','M04 · 2 t.e.m. 5','Vermenigvuldigen: exponenten optellen. Delen: aftrekken. Macht van een macht: vermenigvuldigen.',[
@@ -1538,7 +1543,7 @@ const isPow = (b, e) => v => { const okB = baseNorm(v[0]) === baseNorm(b), okE =
 const POWF = '[[0:xs]]<sup>[[1:sm]]</sup>';
 const bH = b => /^-|^−/.test(String(b)) ? `(${String(b).replace('-','−')})` : String(b);
 const bTxt = b => String(b).replace('-','−');
-SKILLS.p_def = {name:'Machten met exponent 0, 1 of een negatieve exponent', ref:'M04 · 1 Machten met een gehele exponent', tip:'a⁰ = 1 en a¹ = a. Een negatieve exponent: a⁻ᵐ = 1/aᵐ, bv. 5⁻² = 1/25.',
+SKILLS.p_def = {name:'Machten met exponent 0, 1 of een negatieve exponent', ref:'M04 · 1 Machten met een gehele exponent', tip:'a⁰ = 1 en a¹ = a. Een negatieve exponent: a⁻ᵐ = <span class="fr"><span class="fn">1</span><span class="fd">aᵐ</span></span>, bv. 5⁻² = <span class="fr"><span class="fn">1</span><span class="fd">25</span></span>.',
   gen(){ const t = ri(1,5);
     if(t===1){ const b = pick([rc(2,9), -ri(2,9)]); const e = pick([0,1]), r = e===0 ? 1 : b; return {type:'input', html:`Reken uit: <span class="stmt">${sup(pn(b), e)}</span>`, fields:'= [[0:xs]]', check:isInt(r), sol: e===0 ? 'Elk getal (≠ 0) tot de macht 0 is <b>1</b>.' : `Tot de macht 1 blijft het getal: <b>${mn(b)}</b>.`}; }
     if(t===2 || t===3){ const b = pick([2,3,4,5,10,-2,-3]), e = b===10 ? ri(1,4) : ri(1, Math.abs(b)<=3 ? 4 : 2), r = F(1, b**e);
@@ -1561,7 +1566,7 @@ SKILLS.p_prod = {name:'Macht van een product', ref:'M04 · 4 Macht van een produ
     if(Math.abs(Object.values(r)[0].f.n) > 250) return this.gen();
     return {type:'input', html:`Schrijf zonder haakjes en reken uit: <span class="stmt">${sup('(' + polyH(mono) + ')', m)}</span>`, fields:'= [[0:md]]', check:isPoly(r),
       sol:`Elke factor tot de macht ${m}: ${sup(pn(c), m)} = ${mn(c**m)} en ${Object.keys(l).map(k => `${sup(k, l[k]===1?'':l[k])}`.replace('<sup></sup>','')).join('')} wordt ${letH(Object.fromEntries(Object.entries(l).map(([k,v]) => [k, v*m])))}. Dus <b>${polyH(r)}</b>.<br>${HINT_P}`}; }};
-SKILLS.p_quot = {name:'Macht van een quotiënt of breuk', ref:'M04 · 5 Macht van een quotiënt', tip:'(a/b)ᵐ = aᵐ/bᵐ: teller en noemer allebei tot die macht.',
+SKILLS.p_quot = {name:'Macht van een quotiënt of breuk', ref:'M04 · 5 Macht van een quotiënt', tip:'(<span class="fr"><span class="fn">a</span><span class="fd">b</span></span>)ᵐ = <span class="fr"><span class="fn">aᵐ</span><span class="fd">bᵐ</span></span>: teller en noemer allebei tot die macht.',
   gen(){ let a, b; do{ a = ri(1,5); b = ri(2,6); }while(gcd(a,b)!==1); const s = sgn(), m = ri(2,4), r = fpow(F(s*a,b), m); if(r.d > 1300) return this.gen();
     return {type:'input', html:`Reken uit: <span class="stmt">${sup('(' + fh(F(s*a,b)) + ')', m)}</span>`, fields:'= [[0:md]]', check:isFrac(r), sol:`${(r.n<0?'−':'')}${fr(sup(a,m), sup(b,m))} = <b>${fh(r)}</b>`}; }};
 SKILLS.p_calc = {name:'Rekenregels toepassen en uitrekenen', ref:'M04 · 2 t.e.m. 5 (D1–D5)', tip:'Schrijf eerst als één macht met de rekenregel en reken daarna pas uit.',
@@ -1865,8 +1870,8 @@ const CARDS = {
   t_m03_tbewijs:`<p><b>Eigenschap:</b> overstaande hoeken zijn even groot.</p><p><b>Bewijs met een transformatie:</b> twee rechten snijden elkaar in S. Spiegel de figuur om het punt S (puntspiegeling s<sub>S</sub>). Elke rechte door S wordt op zichzelf afgebeeld, dus de ene hoek wordt afgebeeld op de overstaande hoek. Een puntspiegeling <b>behoudt de hoekgrootte</b>. Dus zijn overstaande hoeken even groot.</p>`,
   t_m03_som:`<p>Eigenschap: de som van de hoeken in een driehoek is <b>180°</b>. Een vierhoek kun je in twee driehoeken verdelen: samen 360°.</p>`,
   proof:`<div class="figwrap">${typeof PROOFFIG!=='undefined' ? PROOFFIG : ''}</div><p><b>Gegeven:</b> ΔABC. <b>Te bewijzen:</b> α + β + γ = 180°.</p><p><b>Bewijs:</b> teken door A de <b>evenwijdige</b> a aan BC.<br>(1) Â<sub>1</sub> = γ (<b>verwisselende binnenhoeken</b> bij a ⫽ BC en snijlijn <b>AC</b>)<br>(2) Â<sub>2</sub> = β (verwisselende binnenhoeken bij a ⫽ BC en snijlijn <b>AB</b>)<br>Â<sub>1</sub> + α + Â<sub>2</sub> = 180° (<b>gestrekte hoek</b>)<br>Uit (1) en (2): γ + α + β = 180°, dus α + β + γ = 180°.</p>`,
-  t_m04_def:`<ul><li>aⁿ = a · a · … · a met n <b>factoren</b>: a is het <b>grondtal</b>, n de <b>exponent</b>.</li><li>a¹ = a en a⁰ = 1 (a ≠ 0).</li><li>a⁻ᵐ = 1/aᵐ: 5⁻² = 1/25.</li><li>(a/b)⁻ᵐ = (b/a)ᵐ: omkeren en de exponent positief maken.</li><li>Negatief grondtal: even exponent → positief, oneven exponent → negatief.</li></ul>`,
-  t_m04_regels:`<table class="stab"><tr><td>aᵐ · aᵖ = aᵐ⁺ᵖ</td><td>zelfde grondtal vermenigvuldigen: exponenten <b>optellen</b></td></tr><tr><td>aᵐ : aᵖ = aᵐ⁻ᵖ</td><td>zelfde grondtal delen: exponenten <b>aftrekken</b></td></tr><tr><td>(aᵐ)ᵖ = aᵐ·ᵖ</td><td>macht van een macht: exponenten <b>vermenigvuldigen</b></td></tr><tr><td>(a · b)ᵐ = aᵐ · bᵐ</td><td>elke <b>factor</b> tot die macht</td></tr><tr><td>(a/b)ᵐ = aᵐ/bᵐ</td><td><b>teller en noemer</b> tot die macht</td></tr></table>`,
+  t_m04_def:`<ul><li>aⁿ = a · a · … · a met n <b>factoren</b>: a is het <b>grondtal</b>, n de <b>exponent</b>.</li><li>a¹ = a en a⁰ = 1 (a ≠ 0).</li><li>a⁻ᵐ = <span class="fr"><span class="fn">1</span><span class="fd">aᵐ</span></span>: 5⁻² = <span class="fr"><span class="fn">1</span><span class="fd">25</span></span>.</li><li>(<span class="fr"><span class="fn">a</span><span class="fd">b</span></span>)⁻ᵐ = (<span class="fr"><span class="fn">b</span><span class="fd">a</span></span>)ᵐ: omkeren en de exponent positief maken.</li><li>Negatief grondtal: even exponent → positief, oneven exponent → negatief.</li></ul>`,
+  t_m04_regels:`<table class="stab"><tr><td>aᵐ · aᵖ = aᵐ⁺ᵖ</td><td>zelfde grondtal vermenigvuldigen: exponenten <b>optellen</b></td></tr><tr><td>aᵐ : aᵖ = aᵐ⁻ᵖ</td><td>zelfde grondtal delen: exponenten <b>aftrekken</b></td></tr><tr><td>(aᵐ)ᵖ = aᵐ·ᵖ</td><td>macht van een macht: exponenten <b>vermenigvuldigen</b></td></tr><tr><td>(a · b)ᵐ = aᵐ · bᵐ</td><td>elke <b>factor</b> tot die macht</td></tr><tr><td>(<span class="fr"><span class="fn">a</span><span class="fd">b</span></span>)ᵐ = <span class="fr"><span class="fn">aᵐ</span><span class="fd">bᵐ</span></span></td><td><b>teller en noemer</b> tot die macht</td></tr></table>`,
   t_m04_wet:`<p>De <b>wetenschappelijke schrijfwijze</b> van een getal (≠ 0) is een product van een decimaal getal met <b>juist één cijfer (niet 0) voor de komma</b> en een <b>macht van 10</b>.</p><p>170 000 000 = 1,7 · 10⁸ (komma 8 plaatsen naar links). 0,000 52 = 5,2 · 10⁻⁴ (komma 4 plaatsen naar rechts).</p>`
 };
 

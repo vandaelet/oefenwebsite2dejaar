@@ -319,6 +319,11 @@ sup .mf{ min-width:2.6rem; min-height:1.7rem; font-size:.85rem; padding:.05rem .
 .selfcheck .chk input{ width:1.15rem; height:1.15rem; margin-top:.15rem; accent-color:#3bc1c5; flex:none; }
 .selfcheck svg{ max-width:100%; height:auto; }
 .res-list li.part{ border-color:var(--orange); background:var(--or-soft); }
+/* in te vullen exponent: duidelijk hoger dan het grondtal */
+sup:has(input), sup:has(.mf){ display:inline-block; align-self:flex-start; transform:translateY(-.85em); margin-left:2px; }
+sup:has(input) input.inp, sup:has(.mf) .mf{ min-width:2.4rem; width:2.6rem; min-height:1.6rem; font-size:.85rem; padding:.05rem .25rem; }
+.mf .mpow{ align-self:flex-start; transform:translateY(-.55em); }
+.mf{ overflow:visible; }
 
 .dash-main{ max-width:1180px; margin:0 auto; padding:1.2rem 16px 3rem; }
 .dash-bar{ display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem; }
