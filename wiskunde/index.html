@@ -475,7 +475,7 @@ function renderQ(box, q, onDone){
   let finished = false;
   function finish(ok, good, total){
     if(finished) return; finished = true;
-    box.querySelectorAll('.steps input').forEach(x => x.readOnly = true); box.querySelectorAll('.steps .addstep, .steps .mhint, .steps .steptools').forEach(x => x.remove()); box.querySelectorAll('.steps').forEach(s => { if(![...s.querySelectorAll('input')].some(x => x.value.trim())) s.remove(); });
+    box.querySelectorAll('.steps input').forEach(x => x.readOnly = true); box.querySelectorAll('.steps .addstep, .steps .mhint, .steps .steptools').forEach(x => x.remove()); box.querySelectorAll('.steps').forEach(s => { if(![...s.querySelectorAll('input')].some(x => x.value.trim())) s.remove(); else s.open = true; });
     const frac = ok ? 1 : (total ? good / total : 0), part = !ok && frac > 0;
     fb.className = 'fb ' + (ok ? 'ok' : part ? 'part' : 'bad');
     fb.innerHTML = ok ? '✅ Juist!' + (q.okmsg ? ' ' + q.okmsg : '') : part ? `🟡 Gedeeltelijk juist: ${good} van ${total} ${q.type==='selfcheck' ? 'punten in orde' : 'juist'}.` + (q.badmsg ? ' ' + q.badmsg : '') + (q.guided ? ' Kies hieronder hoe je wil verbeteren.' : q.sol ? ' Bekijk de oplossing.' : '') : '❌ Nog niet juist.' + (q.badmsg ? ' ' + q.badmsg : '') + (q.guided ? ' Kies hieronder hoe je wil verbeteren.' : q.sol ? ' Bekijk de uitleg hieronder.' : '');
@@ -709,8 +709,10 @@ const STEPS = {
     const t = String(q.html || '') + String(q.fields || '');
     return /\b(herleid|reken uit|bereken|werk uit|vereenvoudig|los op|getalwaarde|schrijf als (één|een) macht|maak gelijknamig|rekenregels)/i.test(t) || (/reken|bereken/i.test(t) && !!MF.wants(q)); },
   make(q){
-    const w = MF.wants(q) || {}, box = document.createElement('div'); box.className = 'steps';
-    box.innerHTML = '<div class="steps-h">✏️ <b>Tussenstappen</b> <span class="muted">Schrijf je berekening stap voor stap. Je tussenstappen worden niet verbeterd: enkel je <b>eindantwoord</b> hieronder telt.</span></div>';
+    const w = MF.wants(q) || {}, box = document.createElement('details'); box.className = 'steps'; box.open = !!STEPS.open;
+    const sm = document.createElement('summary'); sm.innerHTML = '✏️ <b>Tussenstappen noteren</b> <span class="muted">(niet verplicht, klik om te openen)</span>'; box.append(sm);
+    box.addEventListener('toggle', () => { STEPS.open = box.open; if(box.open){ const f = box.querySelector('.mseg') || box.querySelector('.stepinp:not([hidden])'); if(f) setTimeout(() => f.focus(), 60); } });
+    box.insertAdjacentHTML('beforeend', '<div class="steps-h muted">Schrijf je berekening stap voor stap. Je tussenstappen worden niet verbeterd: enkel je <b>eindantwoord</b> hieronder telt.</div>');
     const tools = document.createElement('div'); tools.className = 'mtools steptools';
     tools.innerHTML = `<button type="button" class="mbtn" data-k="fr" title="Breuk invoegen (of typ /)"><span class="fr"><span class="fn">▢</span><span class="fd">▢</span></span> breuk</button><button type="button" class="mbtn" data-k="pow" title="Macht invoegen (of typ ^)"><span>x<sup>n</sup></span> macht</button><span class="mhint">Klik eerst in een regel, kies dan <b>breuk</b> of <b>macht</b>. Of typ <b>/</b> en <b>^</b>.</span>`;
     tools.addEventListener('mousedown', e => e.preventDefault());
@@ -730,7 +732,7 @@ const STEPS = {
     const hint = document.createElement('div'); hint.className = 'mhint'; hint.innerHTML = 'Druk op <b>Enter</b> voor een nieuwe regel.'; box.append(hint);
     return box; }
 };
-const stepsCss = document.createElement('style'); stepsCss.textContent = `.steps{border:2px dashed var(--tq);border-radius:10px;padding:8px 12px;margin:10px 0;background:var(--accent-soft)} .steps-h{margin-bottom:6px} .steps-h .muted{font-size:.9em}
+const stepsCss = document.createElement('style'); stepsCss.textContent = `.steps{border:2px dashed var(--tq);border-radius:10px;padding:6px 12px;margin:10px 0;background:var(--accent-soft)} .steps>summary{cursor:pointer;color:var(--accent-dark);padding:2px 0} .steps:not([open]){background:transparent} .steps[open]>summary{margin-bottom:6px} .steps-h{margin-bottom:6px} .steps-h .muted{font-size:.9em}
 .step{display:flex;align-items:center;gap:6px;margin:4px 0} .step-eq{width:1.2em;text-align:right;font-weight:700} .stepinp{flex:1;max-width:520px;font:inherit;padding:4px 8px;border:2px solid var(--border);border-radius:8px;background:var(--card);color:var(--ink)}
 .step .mf.stepmf{min-width:260px;max-width:520px;border-color:var(--border)} .steps .addstep{margin-top:2px} .steps-end{margin:4px 0 2px} .steptools{margin:2px 0 6px}`;
 document.head.append(stepsCss);
