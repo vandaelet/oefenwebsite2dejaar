@@ -383,11 +383,32 @@ function stageOf(lv){ lv = String(lv);
 const pct = s => { const m = String(s).match(/\((\d+)\s*%\)/); return m ? +m[1] : null; };
 
 const EMBED = window.parent !== window;
+let PLANS = {};
+/* ---- planning van een leerling (gemaakt met de studiecoach op de proefexamensite) ---- */
+const tdS = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; };
+const niceD = s => { const [y,m,dd] = s.split('-').map(Number), d = new Date(y, m-1, dd); return `${['zo','ma','di','wo','do','vr','za'][d.getDay()]} ${dd}/${m}`; };
+function planStats(p){ const t0 = tdS(); let due = 0, done = 0, late = 0, all = 0, alldone = 0, min = 0, mindone = 0;
+  Object.entries(p.days || {}).forEach(([k, L]) => L.filter(t => !t.x).forEach(t => { all++; if(t.d) alldone++; if(k <= t0){ due++; min += t.m; if(t.d){ done++; mindone += t.m; } else if(k < t0) late++; } }));
+  return {due, done, late, all, alldone, min, mindone}; }
+function planCard(email, full){ const p = PLANS[email]; if(!p) return ''; const st = planStats(p), t0 = tdS();
+  const pct = st.due ? Math.round(st.done / st.due * 100) : 100, ok = st.late === 0;
+  let h = `<div class="card"><div class="card-head"><h3>📅 Studieplanning${full ? '' : ' van ' + esc(p.naam || email)}</h3></div>
+    <p class="muted">Gemaakt ${p.made ? fmtD(new Date(p.made)) : '?'} · laatst bijgewerkt ${esc(p.updated || '?')}${(p.hobbies || []).length ? ' · hobby’s: ' + p.hobbies.map(x => esc(x.name)).join(', ') : ''}</p>
+    <p><b>Examens:</b> ${(p.exams || []).map(e => `${esc(e.name)} ${niceD(e.date)}${e.herh ? ` <small class="muted">(herhalingsnamiddag ${niceD(e.herh)})</small>` : ''}`).join(' · ')}</p>
+    <div class="kpis"><div class="kpi"><b>${st.done} / ${st.due}</b><span>taken tot vandaag gedaan</span></div><div class="kpi"><b class="${ok ? '' : 'bad'}">${st.late}</b><span>${ok ? 'geen achterstand' : 'taken achter op schema'}</span></div><div class="kpi"><b>${pct} %</b><span>op schema</span></div><div class="kpi"><b>${st.alldone} / ${st.all}</b><span>taken in totaal gedaan</span></div></div>`;
+  (p.warn || []).forEach(w => h += `<p class="muted">⚠️ ${esc(w)}</p>`);
+  if(full){ h += `<div style="overflow-x:auto"><table class="dt"><thead><tr><th>Dag</th><th>Taken</th><th>Tijd</th></tr></thead><tbody>`;
+    Object.keys(p.days).sort().forEach(k => { const L = p.days[k], past = k < t0, today = k === t0;
+      h += `<tr${today ? ' style="background:var(--or-soft)"' : ''}><td><b>${today ? 'Vandaag ' : ''}${niceD(k)}</b></td><td>${L.map(t => t.x ? `<b>📝 ${esc(t.l)}</b>` : `${t.d ? '✅' : past ? '❌' : '⬜'} ${t.r ? '🔁 ' : ''}${esc(t.l)}`).join('<br>')}</td><td class="num">${L.reduce((s, t) => s + t.m, 0) || ''}</td></tr>`; });
+    h += `</tbody></table></div><p class="muted" style="margin-top:.5rem">✅ gedaan · ❌ niet gedaan (dag voorbij) · ⬜ nog te doen · 🔁 herhalen · 📝 examen. Levels die Emile haalt, worden vanzelf afgevinkt; de rest vinkt hij zelf af. De planning wordt bijgewerkt telkens hij de site opent.</p>`; }
+  else h += `<button class="btn plbtn" data-mail="${esc(email)}">Bekijk de volledige planning</button>`;
+  return h + '</div>'; }
 let EMB_ROWS = null;
 if(EMBED){ addEventListener('message', e => { let ok = false; try{ ok = /\.googleusercontent\.com$/.test(new URL(e.origin).hostname) && e.source===window.parent; }catch(x){} if(!ok) return; const d = e.data || {};
   if(d.type==='cl-data'){ EMB_ROWS = d.rows; load(); }
+  if(d.type==='cl-plans'){ PLANS = {}; (d.plans || []).forEach(x => { try{ PLANS[x.email] = Object.assign({naam:x.naam, updated:x.updated}, JSON.parse(x.plan)); }catch(err){} }); if(EMB_ROWS) load(); }
   if(d.type==='cl-data-error'){ $('#app').innerHTML = `<p class="fb bad">De gegevens konden niet geladen worden: ${esc(d.msg)}</p>`; } }); }
-function askData(){ $('#app').innerHTML = '<p class="muted">Gegevens laden uit je Google Sheet …</p>'; window.parent.postMessage({type:'cl-dash-ready'}, '*'); }
+function askData(){ $('#app').innerHTML = '<p class="muted">Gegevens laden uit je Google Sheet …</p>'; window.parent.postMessage({type:'cl-dash-ready'}, '*'); window.parent.postMessage({type:'cl-plans-ready'}, '*'); }
 async function load(){
   if(EMBED && !EMB_ROWS){ askData(); return; }
   if(EMBED){ const app = $('#app'); app.innerHTML = ''; const top = document.createElement('div'); top.className = 'card';
@@ -442,7 +463,9 @@ function render(rows, app){
     stus.forEach((s,i) => h += `<tr><td><button class="namebtn" data-i="${i}" title="Bekijk alles van ${esc(s.naam)}">${esc(s.naam)} ›</button></td><td>${fmtD(s.last)}</td><td class="num">${fmtM(s.min)}</td><td class="num">${fmtM(s.minWeek)}</td><td class="num">${s.sessions}</td><td class="num">${s.badges.length}</td><td class="num">${s.reviews.length}</td></tr>`);
     h += `</tbody></table></div></div>`;
     if(!EMBED) h += `<p class="muted">Let op: de gepubliceerde Sheet is zichtbaar voor iedereen die de link kent. Deel deze pagina en de link enkel met wie de resultaten mag zien.</p>`;
+    const plk = Object.keys(PLANS); if(plk.length) h = plk.map(m => planCard(m, false)).join('') + h;
     out.innerHTML = h;
+    out.querySelectorAll('.plbtn').forEach(b => b.onclick = () => { const m = b.dataset.mail; const st = stus.find(x => x.mail === m); if(st){ history.pushState({stu:st.naam}, '', '#' + encodeURIComponent(m)); student(st); } else { history.pushState({}, '', '#plan'); out.innerHTML = `<button class="linkbtn back" id="back">← Terug</button>` + planCard(m, true); $('#back').onclick = () => { history.pushState({}, '', location.pathname + location.search); show(); }; scrollTo({top:0}); } });
     out.querySelectorAll('.namebtn').forEach(b => b.onclick = () => { const st = stus[+b.dataset.i]; history.pushState({stu:st.naam}, '', '#' + encodeURIComponent(st.mail || st.naam)); student(st); });
     const want = decodeURIComponent(location.hash.slice(1)).toLowerCase(); if(want){ const st = stus.find(x => x.naam.toLowerCase()===want || x.mail===want); if(st) student(st); }
     window.onpopstate = () => { if(!location.hash) show(); };
@@ -460,6 +483,7 @@ function render(rows, app){
       <p class="muted">${s.mail ? esc(s.mail) + ' · ' : ''}Eerste keer geoefend ${fmtD(first)} · laatst actief ${fmtD(s.last)}</p>
       <div class="kpis"><div class="kpi"><b>${fmtM(s.min)}</b><span>oefentijd in totaal</span></div><div class="kpi"><b>${fmtM(s.minWeek)}</b><span>de laatste 7 dagen</span></div><div class="kpi"><b>${days}</b><span>${days===1?'dag':'dagen'} geoefend</span></div>
       <div class="kpi"><b>${s.sessions}</b><span>toetsen en levels gemaakt</span></div><div class="kpi"><b>${s.badges.length}</b><span>badges</span></div><div class="kpi"><b>${done} / ${mods.length}</b><span>modules volledig rond</span></div></div></div>`;
+    if(s.mail && PLANS[s.mail]) h += planCard(s.mail, true);
     h += `<div class="card"><div class="card-head"><h3>Voortgang per module</h3></div><div style="overflow-x:auto"><table class="dt"><thead><tr><th>Module / les</th>${NM.map(n => `<th>${n[1]}</th>`).join('')}<th>Theorie samen herhaald</th><th>Oefentijd</th><th>Laatst</th></tr></thead><tbody>`;
     mods.forEach(mn => { const m = s.mods[mn];
       h += `<tr><td><b>${esc(mn)}</b></td>${NM.map(([k]) => { const c = m[k]; if(!c) return '<td class="muted">nog niet</td>';
