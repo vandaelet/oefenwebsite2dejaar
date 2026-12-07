@@ -430,7 +430,7 @@ S.prog = S.prog || {};
 const saveS = () => store('state', S);
 function lp(mod, lvl){ const m = S.prog[mod] || (S.prog[mod] = {}); return m[lvl] || (m[lvl] = {best:0, passed:false, tries:0, sec:0}); }
 function levelOpen(mod, lvl){ return lvl===1 ? (!(typeof THEORY!=='undefined' && THEORY[mod] && THEORY[mod].length) || lp(mod,'T').passed) : lp(mod, lvl-1).passed; }
-const PASS = 0.8;
+const PASS = 0.75;   /* 75 % in elke ronde volstaat om verder te gaan */
 const PASS_T = 0.75;   /* theorie: 6 op 8 volstaat */
 const passOf = lvl => lvl==='T' ? PASS_T : PASS;
 
@@ -682,6 +682,7 @@ const MF = {
   /* beslissen of een vraag het wiskundig invoervak krijgt */
   wants(q){ if(q.math===false) return null; if(q.math) return q.math;
     const txt = (q.html||'') + (q.sol||'') + (q.tip||'') + (q.fields||''), fr = /class="fr"|breuk|\d\/\d/i.test(txt), pow = /<sup>|macht|exponent|\^|[²³]/i.test(txt);
+    if(typeof SITE_ID!=='undefined' && SITE_ID==='w1') return fr ? {fr:true, pow:false} : null;   /* 1ste jaar: nog geen machten */
     return fr || pow ? {fr:true, pow} : null; },
   setup(row, box, q){ const w = MF.wants(q); if(!w) return;
     if(row.querySelector('sup input.inp')) w.pow = false;   /* exponent heeft al een eigen vakje */
@@ -714,7 +715,8 @@ const STEPS = {
     box.addEventListener('toggle', () => { STEPS.open = box.open; if(box.open){ const f = box.querySelector('.mseg') || box.querySelector('.stepinp:not([hidden])'); if(f) setTimeout(() => f.focus(), 60); } });
     box.insertAdjacentHTML('beforeend', '<div class="steps-h muted">Schrijf je berekening stap voor stap. Je tussenstappen worden niet verbeterd: enkel je <b>eindantwoord</b> hieronder telt.</div>');
     const tools = document.createElement('div'); tools.className = 'mtools steptools';
-    tools.innerHTML = `<button type="button" class="mbtn" data-k="fr" title="Breuk invoegen (of typ /)"><span class="fr"><span class="fn">▢</span><span class="fd">▢</span></span> breuk</button><button type="button" class="mbtn" data-k="pow" title="Macht invoegen (of typ ^)"><span>x<sup>n</sup></span> macht</button><span class="mhint">Klik eerst in een regel, kies dan <b>breuk</b> of <b>macht</b>. Of typ <b>/</b> en <b>^</b>.</span>`;
+    const noPow = typeof SITE_ID!=='undefined' && SITE_ID==='w1';
+    tools.innerHTML = `<button type="button" class="mbtn" data-k="fr" title="Breuk invoegen (of typ /)"><span class="fr"><span class="fn">▢</span><span class="fd">▢</span></span> breuk</button>` + (noPow ? `<span class="mhint">Klik eerst in een regel en kies <b>breuk</b>, of typ <b>/</b>.</span>` : `<button type="button" class="mbtn" data-k="pow" title="Macht invoegen (of typ ^)"><span>x<sup>n</sup></span> macht</button><span class="mhint">Klik eerst in een regel, kies dan <b>breuk</b> of <b>macht</b>. Of typ <b>/</b> en <b>^</b>.</span>`);
     tools.addEventListener('mousedown', e => e.preventDefault());
     tools.addEventListener('click', e => { const b = e.target.closest('.mbtn'); if(!b) return; const act = document.activeElement;
       const mf = (act && act.closest && act.closest('.stepmf')) || box._last; if(!mf) return;
@@ -726,7 +728,7 @@ const STEPS = {
     const add = (focus) => { const line = document.createElement('div'); line.className = 'step'; line.innerHTML = `<span class="step-eq">${list.children.length ? '=' : ''}</span>`;
       const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'stepinp'; inp.autocomplete = 'off'; inp.spellcheck = false; line.append(inp); list.append(line);
       inp.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); add(true); } });
-      const mf = MF.build(inp, {pow: true}); mf.classList.add('stepmf'); box._last = mf; mf.addEventListener('focusin', () => box._last = mf); if(focus) setTimeout(() => mf.firstElementChild.focus(), 0); };
+      const mf = MF.build(inp, {pow: !(typeof SITE_ID!=='undefined' && SITE_ID==='w1')}); mf.classList.add('stepmf'); box._last = mf; mf.addEventListener('focusin', () => box._last = mf); if(focus) setTimeout(() => mf.firstElementChild.focus(), 0); };
     add(false); add(false);
     const more = document.createElement('button'); more.type = 'button'; more.className = 'linkbtn addstep'; more.textContent = '+ stap toevoegen'; more.onclick = () => add(true); box.append(more);
     const hint = document.createElement('div'); hint.className = 'mhint'; hint.innerHTML = 'Druk op <b>Enter</b> voor een nieuwe regel.'; box.append(hint);

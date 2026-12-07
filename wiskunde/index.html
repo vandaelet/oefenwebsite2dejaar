@@ -430,7 +430,7 @@ S.prog = S.prog || {};
 const saveS = () => store('state', S);
 function lp(mod, lvl){ const m = S.prog[mod] || (S.prog[mod] = {}); return m[lvl] || (m[lvl] = {best:0, passed:false, tries:0, sec:0}); }
 function levelOpen(mod, lvl){ return lvl===1 ? (!(typeof THEORY!=='undefined' && THEORY[mod] && THEORY[mod].length) || lp(mod,'T').passed) : lp(mod, lvl-1).passed; }
-const PASS = 0.8;
+const PASS = 0.75;   /* 75 % in elke ronde volstaat om verder te gaan */
 const PASS_T = 0.75;   /* theorie: 6 op 8 volstaat */
 const passOf = lvl => lvl==='T' ? PASS_T : PASS;
 
@@ -682,6 +682,7 @@ const MF = {
   /* beslissen of een vraag het wiskundig invoervak krijgt */
   wants(q){ if(q.math===false) return null; if(q.math) return q.math;
     const txt = (q.html||'') + (q.sol||'') + (q.tip||'') + (q.fields||''), fr = /class="fr"|breuk|\d\/\d/i.test(txt), pow = /<sup>|macht|exponent|\^|[²³]/i.test(txt);
+    if(typeof SITE_ID!=='undefined' && SITE_ID==='w1') return fr ? {fr:true, pow:false} : null;   /* 1ste jaar: nog geen machten */
     return fr || pow ? {fr:true, pow} : null; },
   setup(row, box, q){ const w = MF.wants(q); if(!w) return;
     if(row.querySelector('sup input.inp')) w.pow = false;   /* exponent heeft al een eigen vakje */
@@ -714,7 +715,8 @@ const STEPS = {
     box.addEventListener('toggle', () => { STEPS.open = box.open; if(box.open){ const f = box.querySelector('.mseg') || box.querySelector('.stepinp:not([hidden])'); if(f) setTimeout(() => f.focus(), 60); } });
     box.insertAdjacentHTML('beforeend', '<div class="steps-h muted">Schrijf je berekening stap voor stap. Je tussenstappen worden niet verbeterd: enkel je <b>eindantwoord</b> hieronder telt.</div>');
     const tools = document.createElement('div'); tools.className = 'mtools steptools';
-    tools.innerHTML = `<button type="button" class="mbtn" data-k="fr" title="Breuk invoegen (of typ /)"><span class="fr"><span class="fn">▢</span><span class="fd">▢</span></span> breuk</button><button type="button" class="mbtn" data-k="pow" title="Macht invoegen (of typ ^)"><span>x<sup>n</sup></span> macht</button><span class="mhint">Klik eerst in een regel, kies dan <b>breuk</b> of <b>macht</b>. Of typ <b>/</b> en <b>^</b>.</span>`;
+    const noPow = typeof SITE_ID!=='undefined' && SITE_ID==='w1';
+    tools.innerHTML = `<button type="button" class="mbtn" data-k="fr" title="Breuk invoegen (of typ /)"><span class="fr"><span class="fn">▢</span><span class="fd">▢</span></span> breuk</button>` + (noPow ? `<span class="mhint">Klik eerst in een regel en kies <b>breuk</b>, of typ <b>/</b>.</span>` : `<button type="button" class="mbtn" data-k="pow" title="Macht invoegen (of typ ^)"><span>x<sup>n</sup></span> macht</button><span class="mhint">Klik eerst in een regel, kies dan <b>breuk</b> of <b>macht</b>. Of typ <b>/</b> en <b>^</b>.</span>`);
     tools.addEventListener('mousedown', e => e.preventDefault());
     tools.addEventListener('click', e => { const b = e.target.closest('.mbtn'); if(!b) return; const act = document.activeElement;
       const mf = (act && act.closest && act.closest('.stepmf')) || box._last; if(!mf) return;
@@ -726,7 +728,7 @@ const STEPS = {
     const add = (focus) => { const line = document.createElement('div'); line.className = 'step'; line.innerHTML = `<span class="step-eq">${list.children.length ? '=' : ''}</span>`;
       const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'stepinp'; inp.autocomplete = 'off'; inp.spellcheck = false; line.append(inp); list.append(line);
       inp.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); add(true); } });
-      const mf = MF.build(inp, {pow: true}); mf.classList.add('stepmf'); box._last = mf; mf.addEventListener('focusin', () => box._last = mf); if(focus) setTimeout(() => mf.firstElementChild.focus(), 0); };
+      const mf = MF.build(inp, {pow: !(typeof SITE_ID!=='undefined' && SITE_ID==='w1')}); mf.classList.add('stepmf'); box._last = mf; mf.addEventListener('focusin', () => box._last = mf); if(focus) setTimeout(() => mf.firstElementChild.focus(), 0); };
     add(false); add(false);
     const more = document.createElement('button'); more.type = 'button'; more.className = 'linkbtn addstep'; more.textContent = '+ stap toevoegen'; more.onclick = () => add(true); box.append(more);
     const hint = document.createElement('div'); hint.className = 'mhint'; hint.innerHTML = 'Druk op <b>Enter</b> voor een nieuwe regel.'; box.append(hint);
@@ -2119,7 +2121,7 @@ function viewHome(a){
   VAKKEN.forEach(vk => { const t = el('button','tile', `<span class="t-ic">${ICON(vk.ic)}</span><b>${vk.name}</b><small>${vk.ready ? vk.desc : '<span class="soon">binnenkort</span>'}</small>`); t.type='button'; t.disabled = !vk.ready;
     t.addEventListener('click', () => { if(!S.name && !saveName()){ inp.focus(); return; } S.vak = vk.id; saveS(); go({name:'subject'}); }); tiles.append(t); });
   c2.append(tiles); a.append(c2);
-  a.append(el('div','info-box', `${ICON('info')}<div>Elke module heeft <strong>3 korte levels</strong> van ongeveer 10 minuten: <strong>basis</strong>, <strong>oefenen</strong> en <strong>verdieping</strong>. Haal je minstens <strong>80 %</strong>, dan gaat het volgende level open. Begin bij elke module met de <strong>theorie</strong>: studeer ze eerst in je werkboek en maak de theorietoets. Pas daarna gaan de oefenlevels open. Werk op kladpapier, net als op een echt examen. Je voortgang wordt bewaard in je browser, op dit toestel.</div>`));
+  a.append(el('div','info-box', `${ICON('info')}<div>Elke module heeft <strong>3 korte levels</strong> van ongeveer 10 minuten: <strong>basis</strong>, <strong>oefenen</strong> en <strong>verdieping</strong>. Haal je minstens <strong>75 %</strong>, dan gaat het volgende level open. Begin bij elke module met de <strong>theorie</strong>: studeer ze eerst in je werkboek en maak de theorietoets. Pas daarna gaan de oefenlevels open. Werk op kladpapier, net als op een echt examen. Je voortgang wordt bewaard in je browser, op dit toestel.</div>`));
 }
 
 /* ---- vak: overzicht modules ---- */
@@ -2133,20 +2135,20 @@ function viewSubject(a){
     const t = el('button','tile', `<span class="t-ic">${ICON(m.ic)}</span><b>${m.code!=='D'?'Module '+m.code+' · ':''}${m.short}</b><small>${hasLevels(m) ? m.desc : 'Theorie staat klaar. <span class="soon">oefenlevels binnenkort</span>'}</small>${usable(m)?`<span class="pips">${pips}</span>`:''}`);
     t.type='button'; t.disabled = !usable(m); t.addEventListener('click', () => go({name:'module', mod:m.id})); tiles.append(t); });
   a.append(tiles);
-  a.append(el('div','tip', `${ICON('bulb')}<div>Het eerste streepje is de theorie, daarna volgen de 3 levels. Blauw: gehaald. Oranje: geprobeerd, maar nog geen 80 %.</div>`));
+  a.append(el('div','tip', `${ICON('bulb')}<div>Het eerste streepje is de theorie, daarna volgen de 3 levels. Blauw: gehaald. Oranje: geprobeerd, maar nog geen 75 %.</div>`));
 }
 
 function viewGesSubject(a){
   const sj = SUBJ[S.vak], L3 = sj.lvl || GESLVL;
   setHeader(sj.hdr, sj.name, 'kies een les');
   a.append(head(sj.ic || 'clock', 'Kies een les'));
-  a.append(el('p','lead', sj.intro || `Elke les heeft een <b>verhaal</b> om te leren en drie korte levels: <b>${L3[1]}</b>, <b>${L3[2]}</b> en <b>${L3[3]}</b>. Haal je 80 %, dan gaat het volgende level open. Twijfel je nog? Lees dan eerst het verhaal.`));
+  a.append(el('p','lead', sj.intro || `Elke les heeft een <b>verhaal</b> om te leren en drie korte levels: <b>${L3[1]}</b>, <b>${L3[2]}</b> en <b>${L3[3]}</b>. Haal je 75 %, dan gaat het volgende level open. Twijfel je nog? Lees dan eerst het verhaal.`));
   const tiles = el('div','tiles');
   sj.mods.forEach(m => { const pips = [1,2,3].map(l => { const p = lp(m.id,l); return `<span class="pip ${p.passed?'on':p.tries?'half':''}"></span>`; }).join('');
     const t = el('button','tile', `<span class="t-ic">${ICON(m.ic)}</span><b>${m.code==='H' ? '' : 'Les '+m.code+' · '}${m.short}</b><small>${m.desc}</small><span class="pips">${pips}</span>`);
     t.type='button'; t.addEventListener('click', () => go({name:'module', mod:m.id})); tiles.append(t); });
   a.append(tiles);
-  a.append(el('div','tip', `${ICON('bulb')}<div>Een blauw streepje betekent: level gehaald. Een oranje streepje: geprobeerd, maar nog geen 80 %.</div>`));
+  a.append(el('div','tip', `${ICON('bulb')}<div>Een blauw streepje betekent: level gehaald. Een oranje streepje: geprobeerd, maar nog geen 75 %.</div>`));
 }
 function viewStory(a, m, sec){
   const st = STORY[m.id] || [];
@@ -2196,7 +2198,7 @@ function viewModule(a, m){
   (hasLevels(m) ? [1,2,3] : []).forEach(l => { const L = m.levels[l], p = lp(m.id,l), open = levelOpen(m.id,l);
     const row = el('div','lvl-row' + (open?'':' locked') + (p.passed?' done':''));
     row.append(el('span','lnum', p.passed ? '✓' : String(l)));
-    const status = !open ? (l===1 ? '🔒 Gaat open als je de theorietoets haalt (6 op 8).' : `🔒 Gaat open als je level ${l-1} haalt (80 %).`) : p.tries ? `Beste score: ${Math.round(p.best*100)} % · ${p.tries} keer geprobeerd · ${fmtTime(p.sec)} geoefend` : `${L.items.length} vragen · ongeveer 10 minuten`;
+    const status = !open ? (l===1 ? '🔒 Gaat open als je de theorietoets haalt (6 op 8).' : `🔒 Gaat open als je level ${l-1} haalt (75 %).`) : p.tries ? `Beste score: ${Math.round(p.best*100)} % · ${p.tries} keer geprobeerd · ${fmtTime(p.sec)} geoefend` : `${L.items.length} vragen · ongeveer 10 minuten`;
     row.append(el('div','ltxt', `<b>Level ${l} · ${isGes(m) ? LV(m)[l] : LVLNAME[l]}</b><small>${L.desc}</small><br><small>${status}</small>`));
     if(open){ const b = el('button','btn big', p.tries ? (p.passed ? 'Opnieuw' : 'Probeer opnieuw') : 'Start'); b.type='button'; b.addEventListener('click', () => startLevel(m.id, l)); row.append(b); }
     list.append(row); });
@@ -2282,10 +2284,11 @@ function viewResult(a){
   const bad = Object.keys(per).filter(s => per[s].ok / per[s].n < .5), almost = Object.keys(per).filter(s => per[s].ok / per[s].n >= .5 && per[s].ok < per[s].n), good = Object.keys(per).filter(s => per[s].ok === per[s].n);
   if(passed){
     c.append(el('div','card-head', `<h3>${p===1 ? 'Super, alles juist!' : 'Goed gedaan!'}</h3>`));
-    c.append(el('p','', !num ? (RUN.lvl==='B' ? 'Je kent het bewijs. Probeer het nu ook eens volledig zelf op te schrijven op papier!' : (hasLevels(m) ? 'Je kent de theorie van deze module. De oefenlevels staan nu open!' : 'Je kent de theorie van deze module.')) : RUN.lvl < 3 ? `Je haalde minstens 80 %. Level ${RUN.lvl+1} staat nu open.` : 'Je haalde ook de verdieping. Deze module zit goed!'));
+    c.append(el('p','', !num ? (RUN.lvl==='B' ? 'Je kent het bewijs. Probeer het nu ook eens volledig zelf op te schrijven op papier!' : (hasLevels(m) ? 'Je kent de theorie van deze module. De oefenlevels staan nu open!' : 'Je kent de theorie van deze module.')) : RUN.lvl < 3 ? `Je haalde minstens 75 %. Level ${RUN.lvl+1} staat nu open.` : 'Je haalde ook de verdieping. Deze module zit goed!'));
+    if(p < 1) c.append(el('div','tip', `${ICON('bulb')}<div><b>Je mag verder!</b> Maar je maakte nog ${n - Math.round(score) > 0 ? 'enkele' : 'kleine'} fouten. Kijk ze hieronder goed na en <b>oefen ze zeker nog</b>, zodat je ze op het examen niet opnieuw maakt.</div>`));
   } else {
     c.append(el('div','card-head','<h3>Nog even oefenen</h3>'));
-    c.append(el('p','', num ? `Je hebt ${RUN.lvl==='T' ? 'minstens 6 op 8' : '80 %'} nodig om verder te gaan. Herhaal eerst de leerstof hieronder in je werkboek (of in het verhaal) en probeer dan de herkansing: die gaat vooral over wat nog niet lukte.` : `Lees de theorie hieronder na in je werkboek en probeer dan opnieuw. Probeer minstens 80 % te halen.`));
+    c.append(el('p','', num ? `Je hebt ${RUN.lvl==='T' ? 'minstens 6 op 8' : '75 %'} nodig om verder te gaan. Herhaal eerst de leerstof hieronder in je werkboek (of in het verhaal) en probeer dan de herkansing: die gaat vooral over wat nog niet lukte.` : `Lees de theorie hieronder na in je werkboek en probeer dan opnieuw. Probeer minstens 75 % te halen.`));
   }
   if(bad.length){
     c.append(el('p','', '<b>Dit moet je nog herhalen:</b>'));
@@ -2375,7 +2378,7 @@ function viewSubject(a){
     const ok = el('button','btn','Start'); ok.type='button'; const fb = el('div','fb'); row.append(inp, ok); c1.append(row, fb); a.append(c1);
     const save = () => { const n = inp.value.trim().replace(/\s+/g,' '); if(n.length < 2){ fb.className='fb info'; fb.textContent='Typ je voornaam (minstens 2 letters).'; return; } S.name = n; S.vak = 'wis'; saveS(); go({name:'subject'}); };
     ok.addEventListener('click', save); inp.addEventListener('keydown', e => { if(e.key==='Enter') save(); });
-    a.append(el('div','info-box', `${ICON('info')}<div>Zo werk je per module: <strong>1. theorie</strong> (studeer ze eerst in je werkboek), <strong>2. basis</strong> en <strong>3. verdieping</strong>. Voor elke stap die je haalt (theorie: 6 op 8, oefeningen: 80 %) krijg je een <strong>badge</strong>. Is de hele module rond, dan krijg je een <strong>gouden badge</strong>. Je voortgang wordt bewaard in je browser, op dit toestel.</div>`));
+    a.append(el('div','info-box', `${ICON('info')}<div>Zo werk je per module: <strong>1. theorie</strong> (studeer ze eerst in je werkboek), <strong>2. basis</strong> en <strong>3. verdieping</strong>. Voor elke stap die je haalt (theorie: 6 op 8, oefeningen: 75 %) krijg je een <strong>badge</strong>. Is de hele module rond, dan krijg je een <strong>gouden badge</strong>. Je voortgang wordt bewaard in je browser, op dit toestel.</div>`));
     return;
   }
   const tot = MODULES.reduce((t,m) => t + Object.keys(earned(m)).length, 0), max = MODULES.reduce((t,m) => t + badgeKeys(m).length, 0);
@@ -2397,23 +2400,40 @@ function renderNav(){
   nav.append(el('li','sep'));
   add('trophy', '', 'Mijn badges', VIEW.name==='badges', () => go({name:'badges'}));
   add('chart', '', 'Mijn voortgang', VIEW.name==='progress', () => go({name:'progress'}));
-  const done = examReady(), li = el('li'), lk = el('a', 'navprint' + (done ? '' : ' locked'), `${ICON(done ? 'print' : 'lock')}<span class="n"></span><span class="lbl">Oefenexamen afdrukken</span>`);
-  lk.href = EXAM_URL(); lk.target = '_blank'; lk.rel = 'noopener'; lk.title = done ? 'Oefenexamen afdrukken' : 'Nog niet beschikbaar: haal eerst alle badges';
-  lk.onclick = e => { if(examReady()) return; e.preventDefault(); go({name:'exam'}); }; li.append(lk); nav.append(li);
+  const li = el('li'), lk = el('a', 'navprint', `${ICON('print')}<span class="n"></span><span class="lbl">Oefenexamen en verbetersleutel</span>`);
+  lk.href = '#'; lk.title = 'Oefenexamen afdrukken en verbetersleutel';
+  lk.onclick = e => { e.preventDefault(); go({name:'exam'}); }; li.append(lk); nav.append(li);
 }
 ICONS.lock = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
 const EXEC_URL = 'https://script.google.com/a/macros/svsl.be/s/AKfycbyOy0KzD5GAY5WNV6-LuDEmqINUiYO3MLNcXuF_luk6_-pOd8Nf8oEx57uNjDwEZnPWzA/exec';
 const EXAM_URL = () => EXEC_URL + '?p=' + (SITE_ID==='w1' ? 'ex1' : 'ex2');
-const examMods = () => MODULES.filter(m => m.ready);
-const examReady = () => examMods().every(m => earned(m).G);
+const OPL_URL = () => EXEC_URL + '?p=' + (SITE_ID==='w1' ? 'opl1' : 'opl2');
+/* vlak voor de examens: het oefenexamen staat voor iedereen open, na twee keer "ja" */
+function examAsk(url){
+  const qs = ['Heb je de <b>theorie</b> van alle modules voldoende gestudeerd?', 'Heb je al <b>voldoende oefeningen</b> gemaakt op deze site?'];
+  const bg = el('div', 'exmodal-bg'), box = el('div', 'exmodal'); bg.append(box); document.body.append(bg);
+  const close = () => bg.remove();
+  const step = i => { box.innerHTML = `<h3>📝 Klaar voor het oefenexamen?</h3><p class="exq">Vraag ${i+1} van 2</p><p>${qs[i]}</p>`;
+    const act = el('div', 'pt-actions'), ja = el('button', 'btn big', 'Ja'), nee = el('button', 'btn big ghost', 'Nee, nog niet'); ja.type = nee.type = 'button';
+    ja.onclick = () => { if(i === 0) return step(1); close(); window.open(url, '_blank', 'noopener'); };
+    nee.onclick = () => { box.innerHTML = `<h3>Prima, eerst nog even oefenen!</h3><p>${i === 0 ? 'Studeer eerst de theorie van elke module: neem ze hier samen door en maak de theorietoets.' : 'Maak eerst nog de levels van de modules, en oefen zeker de fouten die je maakte (kijk bij <b>Mijn toetsen</b>).'} Daarna is het oefenexamen een goede test.</p>`;
+      const ok = el('button', 'btn big', 'Ok'); ok.type = 'button'; ok.onclick = close; box.append(ok); };
+    act.append(ja, nee); box.append(act); };
+  step(0); bg.addEventListener('click', e => { if(e.target === bg) close(); });
+}
 function viewExam(a){
-  const todo = examMods().filter(m => !earned(m).G);
-  const c = el('div','card'); c.innerHTML = `<div class="card-head"><h3>${examReady() ? 'Oefenexamen afdrukken' : '🔒 Oefenexamen: nog even doorwerken'}</h3></div>` + (examReady()
-    ? `<p>Proficiat! Je hebt voor elke module de badges <b>Theorie</b>, <b>Basis</b> en <b>Verdieping</b>. Je mag het oefenexamen afdrukken.</p><p><a class="btn" href="${EXAM_URL()}" target="_blank" rel="noopener">🖨️ Open het oefenexamen</a></p>`
-    : `<p>Het oefenexamen kan je afdrukken zodra je voor <b>elke module</b> de eerste drie badges hebt: <b>Theorie</b>, <b>Basis</b> en <b>Verdieping</b>.</p><p>Nog te doen:</p><ul>${todo.map(m => { const b = earned(m), miss = [hasTheory(m) && !b.T ? 'Theorie' : '', !b.B ? 'Basis' : '', !b.V ? 'Verdieping' : ''].filter(Boolean); return `<li><b>${esc(modFull(m))}</b>: ${miss.join(', ')}</li>`; }).join('')}</ul>`)
-    + `<p class="muted">🔒 De verbeteringssleutel van het oefenexamen gaat pas open op <b>maandag 7 december om 16 uur</b>.</p>`;
+  const c = el('div','card');
+  c.innerHTML = `<div class="card-head"><h3>🖨️ Oefenexamen</h3></div><p>Het examen komt eraan! Het oefenexamen staat nu voor iedereen open. Druk het af en maak het op papier, zoals op het echte examen. Het oefenexamen is <b>niet</b> hetzelfde als het echte examen.</p>
+    <p>Daarna verbeter je jezelf met de <b>verbetersleutel</b>. Wees eerlijk en kijk vooral waarom iets fout was. Oefen die leerstof daarna nog eens hier op de site.</p>`;
+  const act = el('div', 'pt-actions'), b1 = el('button', 'btn big', '🖨️ Open het oefenexamen'), b2 = el('a', 'btn big', '✅ Open de verbetersleutel');
+  b1.type = 'button'; b1.onclick = () => examAsk(EXAM_URL()); b2.href = OPL_URL(); b2.target = '_blank'; b2.rel = 'noopener';
+  act.append(b1, b2); c.append(act);
+  c.append(el('p', 'muted', 'Tip: maak eerst het hele oefenexamen zonder naar de verbetersleutel te kijken.'));
   a.append(c);
 }
+const exCss = document.createElement('style'); exCss.textContent = `.exmodal-bg{position:fixed;inset:0;background:rgba(15,46,48,.45);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.exmodal{background:var(--card);color:var(--ink);border:3px solid var(--tq);border-radius:14px;max-width:460px;width:100%;padding:18px 22px;box-shadow:0 10px 40px rgba(0,0,0,.25)} .exmodal h3{margin:0 0 6px} .exq{color:var(--accent-dark);font-weight:700;margin:0}`;
+document.head.append(exCss);
 ICONS.print = '<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/>';
 ICONS.trophy = '<path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M10 13h4v3h2v3H8v-3h2z"/>';
 ICONS.check = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
@@ -2423,7 +2443,7 @@ function stepRow(m, l, title, desc){
   const p = lp(m.id, l), open = l==='T' || l==='B' ? !reviewOf(m.id) || !reviewOf(m.id).length : levelOpen(m.id, l);
   const row = el('div','lvl-row' + (open?'':' locked') + (p.passed?' done':''));
   row.append(el('span','lnum', p.passed ? '✓' : (l==='T' ? 'T' : l==='B' ? 'B' : l===3 ? 'V' : String(l))));
-  const lockTxt = (l==='T' || l==='B') ? '✋ Neem eerst de theorie samen door.' : l===1 ? `🔒 Gaat open als je de theorie haalt (6 op 8)${needsProof(m) ? ', ook het bewijs' : ''}.` : l===2 ? '🔒 Gaat open als je basis deel 1 haalt (80 %).' : '🔒 Gaat open als je basis deel 2 haalt (80 %).';
+  const lockTxt = (l==='T' || l==='B') ? '✋ Neem eerst de theorie samen door.' : l===1 ? `🔒 Gaat open als je de theorie haalt (6 op 8)${needsProof(m) ? ', ook het bewijs' : ''}.` : l===2 ? '🔒 Gaat open als je basis deel 1 haalt (75 %).' : '🔒 Gaat open als je basis deel 2 haalt (75 %).';
   const status = !open ? lockTxt : p.tries ? `Beste score: ${Math.round(p.best*100)} % · ${p.tries} keer geprobeerd · ${fmtTime(p.sec)} geoefend` : desc[1];
   row.append(el('div','ltxt', `<b>${title}</b><small>${desc[0]}</small><br><small>${status}</small>`));
   if(open){ const b = el('button','btn big', p.tries ? (p.passed ? 'Opnieuw' : 'Probeer opnieuw') : 'Start'); b.type='button'; b.addEventListener('click', () => startLevel(m.id, l)); row.append(b); }
@@ -2528,7 +2548,7 @@ function w2Result(a, m, p){
   a.append(el('div','score', `<span class="big">${fmtSc(score)} / ${n}</span><span>${Math.round(p*100)} % · geoefend: ${fmtTime(RUN.sec)}</span><span class="lvl">nog niet</span>`));
   const c = el('div','card stop-card');
   c.append(el('div','card-head','<h3>✋ Stop! Zo kan je nog niet aan de oefeningen beginnen.</h3>'));
-  c.append(el('p','', `Je haalde ${Math.round(p*100)} %, en je hebt ${RUN.lvl==='T' ? 'minstens 6 op 8 (75 %)' : 'minstens 80 %'} nodig. Zonder theorie lukken de oefeningen niet: je moet de definities, eigenschappen en rekenregels echt kennen. Daarom nemen we nu <b>samen de belangrijkste theorie door</b>. Pas daarna mag je de ${RUN.lvl==='T' ? 'theorietoets' : 'toets over het bewijs'} opnieuw maken.`));
+  c.append(el('p','', `Je haalde ${Math.round(p*100)} %, en je hebt ${RUN.lvl==='T' ? 'minstens 6 op 8 (75 %)' : 'minstens 75 %'} nodig. Zonder theorie lukken de oefeningen niet: je moet de definities, eigenschappen en rekenregels echt kennen. Daarom nemen we nu <b>samen de belangrijkste theorie door</b>. Pas daarna mag je de ${RUN.lvl==='T' ? 'theorietoets' : 'toets over het bewijs'} opnieuw maken.`));
   const tops = reviewOf(m.id) || [];
   c.append(el('p','', '<b>Dit nemen we samen door:</b>'));
   c.append(el('ul','res-list', tops.map(t => `<li class="nok"><b>${t==='proof' ? 'Het bewijs: som van de hoeken in een driehoek' : SKILLS[t].name}</b><small>📖 ${t==='proof' ? 'M03 · 5 Som van de hoeken in een driehoek' : SKILLS[t].ref}</small></li>`).join('')));
@@ -2603,13 +2623,14 @@ function viewProgress(a){
 }
 LVLNAME[1] = 'basis deel 1'; LVLNAME[2] = 'basis deel 2'; LVLNAME[3] = 'verdieping';
 
-/* eenmalig: wie de theorietoets al met 6 op 8 haalde (toen nog 80 % nodig), krijgt alsnog de badge */
+/* eenmalig: wie de theorietoets al met 6 op 8 haalde (toen nog 75 % nodig), krijgt alsnog de badge */
 setTimeout(function upgradeTheory(){
   try{
     let changed = false;
     MODULES.filter(m => m.ready && hasTheory(m)).forEach(m => {
-      const t = lp(m.id, 'T'); if(t.passed || !(t.best >= PASS_T - 1e-9)) return;
-      const before = earned(m); t.passed = true; changed = true; const now = earned(m);
+      const before = earned(m); let up = false;
+      ['T',1,2,3].forEach(l => { const t = lp(m.id, l); if(!t.passed && t.tries && t.best >= passOf(l) - 1e-9){ t.passed = true; up = true; } });   /* ook levels die al 75 % haalden */
+      if(!up) return; changed = true; const now = earned(m);
       Object.keys(now).filter(k => !before[k]).forEach(k => sendRow({NAAM:S.name, VAK:YEAR.vak, MODULE:modFull(m), LEVEL:'Badge: ' + BADGES[k].nm, SCORE:'-', TIJD:'', HERHALEN:'-', RESULTAAT:'badge'}));
     });
     if(changed){ saveS(); render(); }
